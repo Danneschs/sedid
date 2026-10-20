@@ -7,6 +7,17 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
 
+\lstdefinestyle{lst}{
+	keywordstyle=\bfseries,
+	numberstyle=\tiny\color{gray},
+	stringstyle=\color{black},
+    rulecolor=\color{lightgray},
+    frame=tb,
+	basicstyle=\ttfamily\footnotesize,
+	breakatwhitespace=false,
+	breaklines=true
+}
+
 \usetheme{Frankfurt}
 \usecolortheme{whale}
 
@@ -22,6 +33,117 @@
   \titlepage
 \end{frame}
 \section{Úvod}
+
+\begin{frame}{SED -- Stream EDitor}
+    \begin{itemize}
+        \item turingovsky úplný programovací jazyk
+        \item program pro příkazovou řádku
+        \item umožňuje pracovat s proudem textů (nejen) pomocí regulárních výrazů
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Problémy SEDu}
+    \begin{itemize}
+        \item uživatelsky nepřívětivá syntaxe
+        \item složitý na pochopení
+        \item velmi malá možnost debuggingu
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Příklad nativního debuggingu}
+\begin{lstlisting}[style=lst, caption=\texttt{sed 's/nahradit/nahrazeno/g' --debug}]
+SED PROGRAM:
+  s/druha/nahrazeno/g
+INPUT:   'STDIN' line 1
+PATTERN: prvni
+COMMAND: s/druha/nahrazeno/g
+PATTERN: prvni
+END-OF-CYCLE:
+prvni
+INPUT:   'STDIN' line 2
+PATTERN: druha
+COMMAND: s/druha/nahrazeno/g
+MATCHED REGEX REGISTERS
+  regex[0] = 0-5 'druha'
+PATTERN: nahrazeno
+END-OF-CYCLE:
+nahrazeno
+\end{lstlisting}
+
+\end{frame}
+
+\section{Popis práce}
+
+\begin{frame}{Řešení: nástroj SEDid}
+Webová aplikace umožňující:
+    \begin{enumerate}
+        \item interaktivní debug SED příkazů.
+        \item vizuální generování SED příkazů,
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{1. Debugger}
+Po nahrání SED příkazu a vstupního textu:
+    \begin{itemize}
+        \item krokování,
+        \item ukázka hold space a pattern space v daném stavu,
+        \item vysvětlivka aktuálního kroku,
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Příklad SEDid debuggeru}
+\centering
+\begin{tikzpicture}[
+  lab/.style={font=\sffamily\scriptsize\bfseries, text=black!60, anchor=south west},
+  space/.style={draw=black!50, rounded corners=3pt, minimum width=3.2cm, minimum height=0.9cm, fill=white, font=\ttfamily}]
+  \node[lab] at (0,0.5) {Krok};
+  \node[fill=yellow!60, rounded corners=3pt, font=\ttfamily, inner sep=6pt] (c) at (1.2,0) {G};
+  \node[lab] at (3.2,0.55) {Pattern space};
+  \node[space] (ps) at (4.8,0) {b\textcolor{blue!70}{\textbackslash n}a};
+  \node[lab] at (3.2,-1.25) {Hold space};
+  \node[space] (hs) at (4.8,-1.8) {a};
+  \draw[-{Stealth}, thick, black!50] (hs.north) -- (ps.south);
+  \node[font=\sffamily\small, text width=9cm, align=center] at (4,-3.2) {\texttt{G} připojí obsah hold space k pattern space};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{2. Generátor kódu}
+    \begin{itemize}
+        \item cíl: odbourání složité syntaxe SEDu
+        \item tvorba vizuálního prostředí
+        \item namapování na jazyk SED
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Příklad}
+\centering
+\begin{tikzpicture}[
+  blk/.style={rounded corners=3pt, text=white, font=\sffamily\bfseries, minimum height=0.9cm, inner xsep=10pt, anchor=north west},
+  slot/.style={fill=white, text=black, rounded corners=8pt, inner xsep=6pt, font=\ttfamily, minimum height=0.55cm},
+  note/.style={font=\sffamily\scriptsize, text=black!70, align=left, anchor=west},
+  nl/.style={black!40, dashed}]
+  \node[blk,fill=violet!80] (a) at (0,0) {nahraď \tikz[baseline=(n.base)]\node[slot](n){druha}; za \tikz[baseline=(n.base)]\node[slot](n){nahrazeno};};
+  \node[blk,fill=green!50!black,xshift=0.6cm] (b) at (a.south west) {globálně \tikz[baseline=(n.base)]\node[slot](n){g};};
+  \fill[violet!80] ($(a.south west)+(0.5,0)$) -- ++(0.1,-0.12) -- ++(0.5,0) -- ++(0.1,0.12) -- cycle;
+  \node[note] (na) at (7,-0.45) {příkaz \texttt{s}: najde regulární výraz\\a nahradí jej textem};
+  \node[note] (nb) at (7,-1.55) {příznak: nahradí všechny výskyty\\na řádku, ne jen první};
+  \draw[nl] (a.east) -- (na.west);
+  \draw[nl] (b.east) -- (nb.west);
+  \draw[-{Stealth[length=3mm]}, line width=1.2pt] (3,-2.6) -- (3,-3.4);
+  \node[anchor=north, fill=black!85, text=green!70!white, font=\ttfamily, inner sep=7pt, rounded corners=4pt] at (3,-3.5) {sed 's/druha/nahrazeno/g'};
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Možné rozšíření}
+  \begin{itemize}
+    \item výukový materiál,
+    \item podpora LLM:
+    \begin{itemize}
+        \item generování a vysvětlování SED příkazů,
+        \item pomoc při debuggingu
+    \end{itemize}
+  \end{itemize}
+\end{frame}
 
 \section{Závěr}
 \begin{frame}{\small}
