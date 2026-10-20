@@ -1,0 +1,10 @@
+*.aux
+*.fdb_*
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
