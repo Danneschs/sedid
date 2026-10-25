@@ -51,7 +51,7 @@
 \end{frame}
 
 \begin{frame}[fragile]{Příklad nativního debuggingu}
-\begin{lstlisting}[style=lst, caption=\texttt{sed 's/nahradit/nahrazeno/g' --debug}]
+\begin{lstlisting}[style=lst, caption=\texttt{sed 's/druha/nahrazeno/g' --debug}]
 SED PROGRAM:
   s/druha/nahrazeno/g
 INPUT:   'STDIN' line 1
@@ -77,8 +77,8 @@ nahrazeno
 \begin{frame}{Řešení: nástroj SEDid}
 Webová aplikace umožňující:
     \begin{enumerate}
-        \item interaktivní debug SED příkazů.
-        \item vizuální generování SED příkazů,
+        \item interaktivní debug SED příkazů,
+        \item vizuální generování SED příkazů.
     \end{enumerate}
 \end{frame}
 
@@ -87,23 +87,53 @@ Po nahrání SED příkazu a vstupního textu:
     \begin{itemize}
         \item krokování,
         \item ukázka hold space a pattern space v daném stavu,
-        \item vysvětlivka aktuálního kroku,
+        \item vysvětlivka aktuálního kroku
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Příklad SEDid debuggeru}
+% pomocná makra pro krokovaný příklad
+\newcommand<>{\hl}[1]{\alt#2{\colorbox{yellow!60}{\strut#1}}{\colorbox{white}{\strut#1}}}
+\newcommand{\steps}[7]{\only<1>{#1}\only<2>{#2}\only<3>{#3}\only<4>{#4}\only<5>{#5}\only<6>{#6}\only<7>{#7}}
+\newcommand{\empt}{\textcolor{black!40}{\sffamily\itshape prázdný}}
+\tikzset{onslide/.code args={<#1>#2}{\only<#1>{\pgfkeysalso{#2}}}}
+
+\begin{frame}{Ilustrační příklad \steps{1}{2}{3}{4}{5}{6}{7}/7}
 \centering
+\setlength{\fboxsep}{2pt}
 \begin{tikzpicture}[
-  lab/.style={font=\sffamily\scriptsize\bfseries, text=black!60, anchor=south west},
-  space/.style={draw=black!50, rounded corners=3pt, minimum width=3.2cm, minimum height=0.9cm, fill=white, font=\ttfamily}]
-  \node[lab] at (0,0.5) {Krok};
-  \node[fill=yellow!60, rounded corners=3pt, font=\ttfamily, inner sep=6pt] (c) at (1.2,0) {G};
-  \node[lab] at (3.2,0.55) {Pattern space};
-  \node[space] (ps) at (4.8,0) {b\textcolor{blue!70}{\textbackslash n}a};
-  \node[lab] at (3.2,-1.25) {Hold space};
-  \node[space] (hs) at (4.8,-1.8) {a};
-  \draw[-{Stealth}, thick, black!50] (hs.north) -- (ps.south);
-  \node[font=\sffamily\small, text width=9cm, align=center] at (4,-3.2) {\texttt{G} připojí obsah hold space k pattern space};
+  lab/.style={font=\sffamily\scriptsize\bfseries, text=black!60, anchor=south west, inner sep=1pt},
+  code/.style={font=\ttfamily, anchor=north west, inner sep=0pt},
+  space/.style={draw=black!50, rounded corners=3pt, minimum width=4.2cm, minimum height=0.9cm, fill=white, font=\ttfamily},
+  arr/.style={-{Stealth}, thick, black!50}]
+  % příkaz
+  \node[lab] at (0,0.05) {Příkaz};
+  \node[lab, anchor=south east] at (10.5,0.05) {cyklus \alt<1-3>{1}{2}};
+  \node[code] at (0,0) {\hl<2,5-6>{s/druha/nahrazeno/g}};
+  % vstup
+  \node[lab] at (0,-1.15) {Vstup};
+  \node[code] (in1) at (0,-1.2) {\hl<1-3>{prvni}};
+  \node[code] (in2) at (0,-1.75) {\hl<4-7>{druha}};
+  % pattern space
+  \node[lab] at (3.15,-1.15) {Pattern space};
+  \node[space, onslide={<1,4,6>{fill=yellow!20}}] (ps) at (5.25,-1.7) {%
+    \steps{prvni}{prvni}{prvni}{druha}{\colorbox{green!40}{\strut druha}}{nahrazeno}{nahrazeno}};
+  % výstup
+  \node[lab] at (8.3,-1.15) {Výstup};
+  \node[code] (out1) at (8.3,-1.2) {\alt<3->{\hl<3>{prvni}}{\hl<0>{\empt}}};
+  \node[code] (out2) at (8.3,-1.75) {\only<7>{\hl<7>{nahrazeno}}};
+  \draw<1>[arr] (in1.east) -- (ps.west);
+  \draw<4>[arr] (in2.east) -- (ps.west);
+  \draw<3>[arr] (ps.east) -- (out1.west);
+  \draw<7>[arr] (ps.east) -- (out2.west);
+  % vysvětlivka
+  \node[font=\sffamily\small, text width=10cm, align=center] at (5.25,-3.1) {%
+    \steps{Načten 1.~řádek \texttt{prvni} do pattern space}%
+          {\texttt{s} hledá \texttt{druha} -- žádná shoda, pattern space beze změny}%
+          {Konec cyklu: pattern space se vypíše na výstup}%
+          {Načten 2.~řádek \texttt{druha} do pattern space}%
+          {\texttt{s} našel shodu \texttt{druha}}%
+          {Shoda se nahradí textem \texttt{nahrazeno} (\texttt{g} = všechny výskyty)}%
+          {Konec cyklu: pattern space se vypíše na výstup}};
 \end{tikzpicture}
 \end{frame}
 
@@ -126,7 +156,7 @@ Po nahrání SED příkazu a vstupního textu:
   \node[blk,fill=green!50!black,xshift=0.6cm] (b) at (a.south west) {globálně \tikz[baseline=(n.base)]\node[slot](n){g};};
   \fill[violet!80] ($(a.south west)+(0.5,0)$) -- ++(0.1,-0.12) -- ++(0.5,0) -- ++(0.1,0.12) -- cycle;
   \node[note] (na) at (7,-0.45) {příkaz \texttt{s}: najde regulární výraz\\a nahradí jej textem};
-  \node[note] (nb) at (7,-1.55) {příznak: nahradí všechny výskyty\\na řádku, ne jen první};
+  \node[note] (nb) at (7,-1.55) {příznak \texttt{g}: nahradí všechny výskyty\\na řádku, ne jen první};
   \draw[nl] (a.east) -- (na.west);
   \draw[nl] (b.east) -- (nb.west);
   \draw[-{Stealth[length=3mm]}, line width=1.2pt] (3,-2.6) -- (3,-3.4);
@@ -136,7 +166,7 @@ Po nahrání SED příkazu a vstupního textu:
 
 \begin{frame}{Možné rozšíření}
   \begin{itemize}
-    \item výukový materiál,
+    \item výukový materiál
     \item podpora LLM:
     \begin{itemize}
         \item generování a vysvětlování SED příkazů,
@@ -148,7 +178,7 @@ Po nahrání SED příkazu a vstupního textu:
 \section{Závěr}
 \begin{frame}{\small}
   \centering
-  \Huge Děkujeme za pozornost
+  \Huge Děkuji za pozornost
 \end{frame}
 
 \end{document}
