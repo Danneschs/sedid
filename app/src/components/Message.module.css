@@ -1,0 +1,17 @@
+.message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--r-control);
+}
+
+.message p { flex: 1; }
+
+.info { background: var(--signal-soft); }
+.warn { background: var(--warn-soft); }
+.error { background: var(--stop-soft); }
+
+.close { height: 32px; }
+.close:hover:not(:disabled) { background: rgb(255 255 255 / 0.6); }

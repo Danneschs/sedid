@@ -1,0 +1,51 @@
+.editor {
+  display: flex;
+  flex: none;
+  border-radius: var(--r-control);
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: var(--fs-editor);
+  line-height: 24px;
+}
+
+.editor:has(textarea:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.gutter {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0 10px 12px;
+  min-width: 40px;
+  color: var(--graphite);
+  text-align: right;
+  user-select: none;
+}
+
+.gutter .error {
+  margin-right: -4px;
+  padding-right: 4px;
+  border-radius: 4px 0 0 4px;
+  background: var(--stop);
+  color: #fff;
+}
+
+.area {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  resize: none;
+  white-space: pre;
+}
+.area:focus-visible { outline: none; }
+.area::placeholder { color: var(--graphite); font-family: var(--font-ui); }
+/* Prázdný editor nápovědu zalomí, jinak by dlouhá nápověda přidala vodorovný posuvník */
+.area:placeholder-shown { white-space: pre-wrap; overflow: hidden; }
+
+/* Editor vyplní zbytek zóny, aby pod ním nezůstávala prázdná bílá plocha */
+.grow { flex: 1 0 auto; }

@@ -1,0 +1,95 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hidden {
+  padding: 6px 0 6px 38px;
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.cycle {
+  position: relative;
+  padding-bottom: 6px;
+}
+
+/* Svislá linka spojující uzly */
+.cycle::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: -6px;
+  left: 12.5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--sunken);
+}
+.cycle:last-child::before { bottom: 8px; }
+
+.cycleHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps {
+  margin: 0;
+  padding: 2px 0 0 30px;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  text-align: left;
+}
+.step:hover { background: var(--sunken); }
+
+.step[aria-current='step'] {
+  background: var(--marker);
+  font-weight: 600;
+}
+
+.num {
+  min-width: 2.2ch;
+  font-size: 13px;
+  color: var(--graphite);
+  text-align: right;
+}
+
+.label { font-size: var(--fs-label); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-mono); }
+
+.past .label,
+.past .mono { color: var(--graphite); }
+
+.tags {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}

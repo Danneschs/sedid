@@ -1,0 +1,183 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: transparent;
+  transition: background-color var(--t-fast);
+}
+
+.button:disabled {
+  color: var(--rule-strong);
+  cursor: default;
+}
+
+.main { height: var(--h-main); padding: 0 22px; font-size: 16px; }
+.step { height: var(--h-step); }
+.ctl { height: var(--h-ctl); padding: 0 14px; }
+
+.primary {
+  background: var(--signal);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--signal-hover);
+}
+.primary:hover:not(:disabled) { background: var(--signal-hover); }
+.primary:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 var(--signal-hover); }
+
+.marker { background: var(--marker); color: var(--ink); }
+.marker:hover:not(:disabled) { background: var(--marker-hover); }
+
+/* Zakázané barevné tlačítko ztratí barvu, aby nevypadalo jako hlavní akce */
+.primary:disabled,
+.marker:disabled { background: var(--sunken); box-shadow: none; }
+
+.ghost { color: var(--ink); }
+.ghost:hover:not(:disabled) { background: var(--sunken); }
+.ghost:not(:disabled) svg { color: var(--graphite); }
+
+.danger { color: var(--stop); }
+.danger:hover:not(:disabled) { background: var(--stop-soft); }
+
+.iconOnly { padding: 0; aspect-ratio: 1; }
+
+.round {
+  background: var(--surface);
+  color: var(--graphite);
+  box-shadow: var(--shadow-zone);
+}
+.round:hover:not(:disabled) { color: var(--ink); background: var(--sunken); }
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-zone);
+}
+
+/* Přepínač */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-label);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--t-fast);
+}
+.toggle:hover { background: var(--sunken); }
+.toggle input {
+  appearance: none;
+  margin: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rule-strong);
+  cursor: pointer;
+}
+.toggle input:checked { border: 0; background: var(--marker); }
+/* Fokus kolem celé pilulky: kolem tečky na modré zapnuté pilulce by nebyl vidět */
+.toggle input:focus-visible { outline: none; }
+.toggle:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+.toggle:has(input:checked) { background: var(--signal); color: #fff; }
+
+/* Výběr */
+.selectWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.selectWrap svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--graphite);
+}
+.select {
+  appearance: none;
+  height: 32px;
+  padding: 0 32px 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+.select:hover { background-color: var(--sunken); }
+
+/* Záložky */
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto; /* krajní případ: záložky se posunou, ale nevylezou ze zóny */
+  scrollbar-width: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+.tab {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--graphite);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-pressed='true'] { background: var(--ink); color: #fff; }
+
+/* Štítky */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-chip);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.chip_neutral { background: var(--sunken); color: var(--graphite); }
+.chip_pattern { background: var(--pattern-soft); color: var(--pattern); }
+.chip_hold { background: var(--hold-soft); color: var(--hold); }
+.chip_output { background: var(--signal-soft); color: var(--signal); }
+.chip_skipped { background: transparent; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--rule); }
+.chip_changed { background: var(--marker); color: var(--ink); }
+
+.codeChip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--r-chip);
+  background: var(--marker);
+  font-size: 0.9em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.context {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sunken);
+  color: var(--graphite);
+  font-size: 14px;
+  font-weight: 500;
+}
+.contextDark { background: var(--ink); color: #fff; }
