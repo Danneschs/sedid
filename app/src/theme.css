@@ -1,139 +1,142 @@
-@import '@fontsource/lexend/400.css';
-@import '@fontsource/lexend/500.css';
-@import '@fontsource/lexend/600.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@import "@fontsource/lexend/400.css";
+@import "@fontsource/lexend/500.css";
+@import "@fontsource/lexend/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 /* sed debugger design tokens. Every color has one role, see the comments. */
 :root {
-  /* Neutral surfaces: cool blue-grey "notebook" */
-  --paper: #d9dfe7;          /* page background */
-  --surface: #ffffff;        /* zone surfaces, cards */
-  --sunken: #edf0f4;         /* sunken: fields, code, tabs */
-  --ink: #16191f;            /* text, dark pills */
-  --graphite: #525c68;       /* secondary text, icons */
-  --rule: #d3d9e1;           /* fine dividers, disabled elements */
-  --rule-strong: #aab4c1;    /* invisible characters */
+	/* Neutral surfaces: cool blue-grey "notebook" */
+	--paper: #d9dfe7; /* page background */
+	--surface: #ffffff; /* zone surfaces, cards */
+	--sunken: #edf0f4; /* sunken: fields, code, tabs */
+	--ink: #16191f; /* text, dark pills */
+	--graphite: #525c68; /* secondary text, icons */
+	--rule: #d3d9e1; /* fine dividers, disabled elements */
+	--rule-strong: #aab4c1; /* invisible characters */
 
-  /* The only accent: school ink. Main action, enabled options, focus, links */
-  --signal: #1d4ea0;
-  --signal-hover: #163f84;
-  --signal-soft: #e4ebf7;
+	/* The only accent: school ink. Main action, enabled options, focus, links */
+	--signal: #1d4ea0;
+	--signal-hover: #163f84;
+	--signal-soft: #e4ebf7;
 
-  /* Highlighter: only "you are here" and "changed" */
-  --marker: #ffe14d;
-  --marker-hover: #ffd61f;
-  --marker-edge: #c9a300;      /* progress bar */
+	/* Highlighter: only "you are here" and "changed" */
+	--marker: #ffe14d;
+	--marker-hover: #ffd61f;
+	--marker-edge: #c9a300; /* progress bar */
 
-  /* The two sed states */
-  --pattern: #0b7556;
-  --pattern-soft: #dcf0e7;
-  --hold: #7a3aa6;
-  --hold-soft: #f1e6f8;
+	/* The two sed states */
+	--pattern: #0b7556;
+	--pattern-soft: #dcf0e7;
+	--hold: #7a3aa6;
+	--hold-soft: #f1e6f8;
 
-  /* Breakpoints, errors, deleting */
-  --stop: #c3302a;
-  --stop-soft: #fbe9e7;
-  --warn-soft: #fff3d1;
+	/* Breakpoints, errors, deleting */
+	--stop: #c3302a;
+	--stop-soft: #fbe9e7;
+	--warn-soft: #fff3d1;
 
-  /* Puzzle piece groups (white text ≥ 4.5 : 1) */
-  --g-edit: #0b7556;     /* editing, pattern space family */
-  --g-print: #1d63b0;    /* printing */
-  --g-hold: #7a3aa6;     /* second state, hold space family */
-  --g-flow: #b0500c;     /* flow */
-  --g-jump: #b3305f;     /* jumps */
-  --g-file: #4f5b69;     /* files */
-  --g-struct: #806300;   /* structure */
+	/* Puzzle piece groups (white text ≥ 4.5 : 1) */
+	--g-edit: #0b7556; /* editing, pattern space family */
+	--g-print: #1d63b0; /* printing */
+	--g-hold: #7a3aa6; /* second state, hold space family */
+	--g-flow: #b0500c; /* flow */
+	--g-jump: #b3305f; /* jumps */
+	--g-file: #4f5b69; /* files */
+	--g-struct: #806300; /* structure */
 
-  /* Typography */
-  --font-ui: 'Lexend', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --fs-base: 15.5px;
-  --fs-mono: 14.5px;
-  --fs-editor: 15px;
-  --fs-hero: 22px;
-  --fs-state: 18px;
-  --fs-zone: 18px;
-  --fs-label: 14.5px;
+	/* Typography */
+	--font-ui: "Lexend", system-ui, sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+	--fs-base: 15.5px;
+	--fs-mono: 14.5px;
+	--fs-editor: 15px;
+	--fs-hero: 22px;
+	--fs-state: 18px;
+	--fs-zone: 18px;
+	--fs-label: 14.5px;
 
-  /* Shapes and spacing */
-  --r-panel: 18px;
-  --r-control: 10px;
-  --r-chip: 7px;
-  --gap-window: 24px;
-  --gap-zone: 16px;
-  --min-column: 330px;       /* narrowest zone column (fits the Script tabs); the splitter won't allow narrower */
-  --pad-zone: 20px;
-  --h-main: 46px;
-  --h-step: 40px;
-  --h-ctl: 36px;
-  --shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
+	/* Shapes and spacing */
+	--r-panel: 18px;
+	--r-control: 10px;
+	--r-chip: 7px;
+	--gap-window: 24px;
+	--gap-zone: 16px;
+	--min-column: 330px; /* narrowest zone column (fits the Script tabs); the splitter won't allow narrower */
+	--pad-zone: 20px;
+	--h-main: 46px;
+	--h-step: 40px;
+	--h-ctl: 36px;
+	--shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
 
-  /* Motion */
-  --t-fast: 120ms;
-  --t-sheet: 160ms;
+	/* Motion */
+	--t-fast: 120ms;
+	--t-sheet: 160ms;
 
-  color-scheme: light;
-  font: 400 var(--fs-base) / 1.5 var(--font-ui);
-  color: var(--ink);
-  background: var(--paper);
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
+	color-scheme: light;
+	font: 400 var(--fs-base) / 1.5 var(--font-ui);
+	color: var(--ink);
+	background: var(--paper);
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
 }
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 html,
 body,
 #root {
-  height: 100%;
+	height: 100%;
 }
 
 body {
-  margin: 0;
-  background: var(--paper);
+	margin: 0;
+	background: var(--paper);
 }
 
-h1, h2, h3, p {
-  margin: 0;
+h1,
+h2,
+h3,
+p {
+	margin: 0;
 }
 
 button,
 input,
 select,
 textarea {
-  font: inherit;
-  color: inherit;
+	font: inherit;
+	color: inherit;
 }
 
 button {
-  cursor: pointer;
+	cursor: pointer;
 }
 
 code,
 kbd,
 pre {
-  font-family: var(--font-mono);
+	font-family: var(--font-mono);
 }
 
 a {
-  color: var(--signal);
+	color: var(--signal);
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
 }

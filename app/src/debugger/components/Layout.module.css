@@ -1,0 +1,146 @@
+.shell {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-zone);
+	height: 100%;
+	padding: 0 var(--gap-window) var(--gap-window);
+	background: var(--paper);
+	overflow: hidden;
+}
+
+.top {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.columns {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	overflow-x: auto; /* when the columns at minimum width don't fit, the window scrolls sideways */
+}
+
+.column {
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: var(--min-column);
+}
+
+.slot {
+	position: relative;
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+.fixed {
+	flex: none;
+}
+
+/* Where a dragged zone lands: dashed area over part of the target zone */
+.drop {
+	position: absolute;
+	z-index: 2;
+	border: 2px dashed var(--signal);
+	border-radius: var(--r-panel);
+	background: rgb(228 235 247 / 0.7);
+	pointer-events: none;
+}
+.before {
+	inset: 0 0 50% 0;
+}
+.after {
+	inset: 50% 0 0 0;
+}
+.left {
+	inset: 0 70% 0 0;
+}
+.right {
+	inset: 0 0 0 70%;
+}
+
+/* The splitter fills the gap between zones; the line shows only on hover or focus */
+.splitter {
+	position: relative;
+	flex: none;
+}
+.betweenColumns {
+	width: var(--gap-zone);
+}
+.betweenRows {
+	height: var(--gap-zone);
+}
+
+.active {
+	touch-action: none;
+}
+.active.betweenColumns {
+	cursor: col-resize;
+}
+.active.betweenRows {
+	cursor: row-resize;
+}
+
+.active::after {
+	content: "";
+	position: absolute;
+	border-radius: 2px;
+	background: transparent;
+	transition: background-color var(--t-fast);
+}
+.active.betweenColumns::after {
+	inset: 8px 6px;
+}
+.active.betweenRows::after {
+	inset: 6px 8px;
+}
+.active:hover::after,
+.active:focus-visible::after {
+	background: var(--rule-strong);
+}
+.active:active::after {
+	background: var(--signal);
+}
+.active:focus-visible {
+	outline: none;
+}
+
+.split {
+	display: grid;
+	/* side by side, stacked in a narrow zone */
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 20px;
+	align-items: start;
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+}
+
+.subsection {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.subhead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	min-height: 36px;
+}
+
+.subhead h3 {
+	margin-right: auto;
+	font-size: var(--fs-label);
+	font-weight: 600;
+}
+
+.grow {
+	flex: 1 0 auto;
+}

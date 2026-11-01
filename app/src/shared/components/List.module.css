@@ -1,0 +1,72 @@
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 16px;
+	border-radius: var(--r-control);
+	background: var(--sunken);
+	color: var(--graphite);
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 8px 10px 14px;
+	border-radius: var(--r-control);
+	background: var(--sunken);
+}
+
+.text {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+}
+
+.title {
+	font-weight: 500;
+}
+
+.detail {
+	overflow: hidden;
+	font-size: 13.5px;
+	color: var(--graphite);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.shortcuts {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+}
+
+.shortcut {
+	display: grid;
+	grid-template-columns: 120px 1fr;
+	align-items: center;
+	gap: 12px;
+}
+
+.shortcut dd {
+	margin: 0;
+}
+
+.shortcut kbd {
+	padding: 2px 8px;
+	border-radius: var(--r-chip);
+	background: var(--sunken);
+	font-size: 13.5px;
+}

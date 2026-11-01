@@ -15,7 +15,7 @@ Design-system catalog page (dev only, route `/catalog`, lazy-loaded by [../App.m
 | Okno při krokování | `DebuggerView` with `sampleState` + `noopActions` |
 | Prázdné okno | `DebuggerView` with `emptyState` |
 | Sbalené zóny | `sampleState` with no notices, options collapsed, `script` and `steps` collapsed |
-| Skládačka | `PuzzleContent` with `sampleState`; empty `Canvas`; canvas with pieces, `DropGap`, nested `Block` |
+| Skládačka | `PuzzleView` with `samplePuzzle` + `noopPuzzleActions`; empty `Canvas`; canvas with pieces, `DropGap`, nested `Block` |
 | Barvy | swatches with token name, live hex, role; group color chips |
 | Písmo | type scale samples (hero, zone heading, body, label, state value, code) |
 | Tlačítka | Button variants/sizes incl. disabled; IconButtons in a ButtonGroup and round ones |
@@ -25,5 +25,5 @@ Design-system catalog page (dev only, route `/catalog`, lazy-loaded by [../App.m
 | Editor a pole | CodeEditor with error line 2, Field with hint, ChoicePills |
 
 ## Side effects / notes
-- Each rendered `DebuggerView` registers its own global keydown listener ([../debugger/shortcuts.md](../debugger/shortcuts.md)); with `noopActions` keys do nothing besides `preventDefault`.
-- Imports: all components, [../debugger/DebuggerView.md](../debugger/DebuggerView.md), [../debugger/initial.md](../debugger/initial.md), `PuzzleContent` from [../debugger/PuzzleSheet.md](../debugger/PuzzleSheet.md), [../debugger/sample.md](../debugger/sample.md).
+- Each rendered `DebuggerView` registers its own global keydown listener ([../debugger/logic/shortcuts.md](../debugger/logic/shortcuts.md)); with `noopActions` keys do nothing besides `preventDefault`.
+- Imports: all components, [../debugger/DebuggerView.md](../debugger/DebuggerView.md), [../debugger/state/initial.md](../debugger/state/initial.md), [../puzzle/PuzzleView.md](../puzzle/PuzzleView.md), [../puzzle/initial.md](../puzzle/initial.md), [../puzzle/sample.md](../puzzle/sample.md), [../debugger/state/sample.md](../debugger/state/sample.md). Components come from all three component folders (shared, debugger, puzzle).

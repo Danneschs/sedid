@@ -29,4 +29,4 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 - `prefers-reduced-motion: reduce` → all transitions and animations `none !important`.
 
 ## Users
-All `*.module.css` files reference these tokens; [pages/CatalogPage.md](pages/CatalogPage.md) reads token values at runtime via `getComputedStyle`; [components/Layout.md](components/Layout.md) reads `--min-column`.
+All `*.module.css` files reference these tokens; [pages/CatalogPage.md](pages/CatalogPage.md) reads token values at runtime via `getComputedStyle`; [debugger/components/Layout.md](debugger/components/Layout.md) reads `--min-column`.

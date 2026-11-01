@@ -1,0 +1,75 @@
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.label {
+	padding: 0;
+	font-size: var(--fs-label);
+	font-weight: 500;
+	color: var(--graphite);
+}
+
+.input {
+	height: 40px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: var(--r-control);
+	background: var(--sunken);
+}
+.input:focus-visible {
+	outline-offset: 0;
+}
+.mono {
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+}
+
+.hint {
+	font-size: 13.5px;
+	color: var(--graphite);
+}
+
+.choice {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.pill {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	height: 32px;
+	padding: 0 13px;
+	border-radius: 999px;
+	background: var(--sunken);
+	font-size: var(--fs-label);
+	cursor: pointer;
+}
+.pill:hover {
+	background: var(--rule);
+}
+.pill input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.pill:has(input:checked) {
+	background: var(--ink);
+	color: #fff;
+}
+.pill:has(input:focus-visible) {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+}

@@ -1,179 +1,224 @@
 /* Styles only for the catalog page, not part of the design system */
 /* The app frame never scrolls, so the catalog page scrolls itself */
 .page {
-  height: 100%;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-  padding: 40px var(--gap-window) 96px;
+	height: 100%;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 56px;
+	padding: 40px var(--gap-window) 96px;
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 70ch;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: 70ch;
 }
-.intro h1 { font-size: 30px; font-weight: 600; line-height: 1.2; }
-.intro p { color: var(--graphite); }
+.intro h1 {
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+.intro p {
+	color: var(--graphite);
+}
 
 /* Main window in a frame; in the app it fills the whole window */
 .frame {
-  height: 860px;
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--rule);
+	height: 860px;
+	border-radius: 22px;
+	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--rule);
 }
 
 .frameShort {
-  height: 560px;
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--rule);
+	height: 560px;
+	border-radius: 22px;
+	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--rule);
 }
 
 .frameSheet {
-  height: 780px;
-  padding: 24px;
-  border-radius: 24px;
-  background: rgb(22 25 31 / 0.4);
+	height: 780px;
+	padding: 24px;
+	border-radius: 24px;
+	background: rgb(22 25 31 / 0.4);
 }
 
 .frameSmall {
-  display: flex;
-  height: 300px;
-  border-radius: 18px;
-  overflow: hidden;
+	display: flex;
+	height: 300px;
+	border-radius: 18px;
+	overflow: hidden;
 }
-.frameSmall > div { flex: 1; }
+.frameSmall > div {
+	flex: 1;
+}
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
 }
 
 .sectionHead {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 70ch;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 70ch;
 }
-.sectionHead h2 { font-size: 22px; font-weight: 600; }
-.sectionHead p { color: var(--graphite); }
+.sectionHead h2 {
+	font-size: 22px;
+	font-weight: 600;
+}
+.sectionHead p {
+	color: var(--graphite);
+}
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
 }
 
 .rowLabel {
-  width: 96px;
-  flex: none;
-  font-size: var(--fs-label);
-  font-weight: 500;
-  color: var(--graphite);
+	width: 96px;
+	flex: none;
+	font-size: var(--fs-label);
+	font-weight: 500;
+	color: var(--graphite);
 }
 
 .rowBody {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
 }
 
 .swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
 }
 
 .swatch {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--surface);
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 12px;
+	background: var(--surface);
 }
 .swatch > span {
-  height: 64px;
-  box-shadow: inset 0 -1px 0 var(--rule);
+	height: 64px;
+	box-shadow: inset 0 -1px 0 var(--rule);
 }
 .swatch figcaption {
-  padding: 10px 12px 12px;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--graphite);
+	padding: 10px 12px 12px;
+	font-size: 13.5px;
+	line-height: 1.4;
+	color: var(--graphite);
 }
-.swatch code { color: var(--ink); font-size: 13px; }
-.hex { font-family: var(--font-mono); font-size: 12.5px; }
+.swatch code {
+	color: var(--ink);
+	font-size: 13px;
+}
+.hex {
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+}
 
 .groupRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 .groupChip {
-  padding: 8px 12px;
-  border-radius: 12px;
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 13px;
+	padding: 8px 12px;
+	border-radius: 12px;
+	color: #fff;
+	font-family: var(--font-mono);
+	font-size: 13px;
 }
 
 .typeScale {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: var(--pad-zone);
-  border-radius: var(--r-panel);
-  background: var(--surface);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: var(--pad-zone);
+	border-radius: var(--r-panel);
+	background: var(--surface);
 }
-.tHero { font-size: var(--fs-hero); font-weight: 500; line-height: 1.35; }
-.tZone { font-size: var(--fs-zone); font-weight: 600; }
-.tLabel { font-size: var(--fs-label); font-weight: 500; color: var(--graphite); }
-.tState { font-family: var(--font-mono); font-size: var(--fs-state); line-height: 28px; }
-.tMono { font-family: var(--font-mono); font-size: var(--fs-mono); }
+.tHero {
+	font-size: var(--fs-hero);
+	font-weight: 500;
+	line-height: 1.35;
+}
+.tZone {
+	font-size: var(--fs-zone);
+	font-weight: 600;
+}
+.tLabel {
+	font-size: var(--fs-label);
+	font-weight: 500;
+	color: var(--graphite);
+}
+.tState {
+	font-family: var(--font-mono);
+	font-size: var(--fs-state);
+	line-height: 28px;
+}
+.tMono {
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+}
 
 .zones {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
-  align-items: start;
-  gap: var(--gap-zone);
-  height: 200px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
+	align-items: start;
+	gap: var(--gap-zone);
+	height: 200px;
 }
-.zones > section:first-child { height: 100%; }
+.zones > section:first-child {
+	height: 100%;
+}
 
 .stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
 .card {
-  padding: var(--pad-zone);
-  border-radius: var(--r-panel);
-  background: var(--surface);
+	padding: var(--pad-zone);
+	border-radius: var(--r-panel);
+	background: var(--surface);
 }
 
 .grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-zone);
-  align-items: start;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--gap-zone);
+	align-items: start;
 }
 
 .grid3 {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-  align-items: start;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 20px;
+	align-items: start;
 }
 
 @media (max-width: 900px) {
-  .grid2, .zones { grid-template-columns: 1fr; }
-  .row { flex-direction: column; align-items: flex-start; }
+	.grid2,
+	.zones {
+		grid-template-columns: 1fr;
+	}
+	.row {
+		flex-direction: column;
+		align-items: flex-start;
+	}
 }

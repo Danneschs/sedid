@@ -4,35 +4,34 @@ Aplikace se sekcemi v horní liště: Průvodce SEDem (`/guide`, zatím prázdn�
 
 - `npm run dev` → `/` přesměruje na `/debugger`; `/catalog` je katalog design systému (okno s ukázkovými daty a každý prvek zvlášť; jen pro vývoj, do buildu nejde).
 - Nasazení: cesty jsou skutečné URL (React Router `BrowserRouter`), server proto musí na každou neznámou cestu vrátit `index.html` (nginx `try_files $uri /index.html`). `npm run dev` a `npm run preview` to dělají samy.
-- `npm run build`, `npm run lint`, `npm run check`
+- `npm run build`, `npm run lint`, `npm run check`, `npm run format` (Prettier)
 
 ## Jak napojit logiku
 
-Rozhraní je celé řízené dvěma objekty z [src/debugger/types.ts](src/debugger/types.ts):
+Rozhraní je celé řízené dvěma objekty z [src/debugger/state/types.ts](src/debugger/state/types.ts):
 
-- `DebuggerState`: co se má ukázat. Logika posílá data, ne hotové věty: krok je `StepEvent` (`read` / `command` / `endCycle`), zpráva je `Notice` s kódem. Texty z nich skládá rozhraní ([src/debugger/describe.ts](src/debugger/describe.ts), [src/cs.ts](src/cs.ts)).
+- `DebuggerState`: co se má ukázat. Logika posílá data, ne hotové věty: krok je `StepEvent` (`read` / `command` / `endCycle`), zpráva je `Notice` s kódem. Texty z nich skládá rozhraní ([src/debugger/logic/describe.ts](src/debugger/logic/describe.ts), [src/cs.ts](src/cs.ts)).
 - `DebuggerActions`: co uživatel udělal (klik, psaní, výběr, tažení).
 
-Stav drží hook [src/debugger/useDebugger.ts](src/debugger/useDebugger.ts). Akce rozhraní v něm fungují doopravdy: záložky, přepínače, sbalování, přesun a roztahování zón (pamatuje se v prohlížeči), skládačka, soubory, knihovna, recepty, breakpointy, okno O programu, klávesové zkratky.
+Stav drží hook [src/debugger/state/useDebugger.ts](src/debugger/state/useDebugger.ts). Akce rozhraní v něm fungují doopravdy: záložky, přepínače, sbalování, přesun a roztahování zón (pamatuje se v prohlížeči), soubory, knihovna, recepty, breakpointy, klávesové zkratky. Skládačka má vlastní stav ([src/puzzle/usePuzzle.ts](src/puzzle/usePuzzle.ts)) a s debuggerem zatím propojená není.
 
-**Běh sedu je zatím ukázkový**: Spustit načte ručně přepsanou stopu skriptu `1!G;h;$!d` na A, B, C a řekne to zprávou. Celá tahle část je `demoEngine` v [src/debugger/demo.ts](src/debugger/demo.ts); napojení sed.wasm nahradí ji a volání v `useDebugger`, komponenty se nemění.
+**Běh sedu je zatím ukázkový**: Spustit načte ručně přepsanou stopu skriptu `1!G;h;$!d` na A, B, C a řekne to zprávou. Celá tahle část je `demoEngine` v [src/debugger/state/demo.ts](src/debugger/state/demo.ts); napojení sed.wasm nahradí ji a volání v `useDebugger`, komponenty se nemění.
 
-Co zatím chybí: skutečný sed, převod textu skriptu zpět na dílky (skládačka umí jen dílky → text), automatické ukládání skriptu a vstupu, sdílení odkazem (tlačítko řekne „není napojené“), přesun zón z klávesnice (jde jen myší; roztahování jde i šipkami).
+Co zatím chybí: skutečný sed, převod textu skriptu zpět na dílky (skládačka umí jen dílky → text), automatické ukládání skriptu a vstupu, sdílení odkazem (okno je zatím prázdné), přenos skriptu ze skládačky do debuggeru, přesun zón z klávesnice (jde jen myší; roztahování jde i šipkami).
 
-`npm run check` ověří čistou logiku rozhraní (přesun zón, strom dílků, převod na text) v [src/debugger/model.check.ts](src/debugger/model.check.ts).
+`npm run check` ověří čistou logiku rozhraní: přesun zón v [src/debugger/logic/model.check.ts](src/debugger/logic/model.check.ts), strom dílků a převod na text v [src/puzzle/model.check.ts](src/puzzle/model.check.ts).
 
 ## Kde co je
 
 | Soubor | Obsah |
 |---|---|
-| `src/main.tsx`, `src/App.tsx`, `src/routes.ts` | start s routerem; horní lišta a všechny cesty; seznam cest |
-| `src/pages/` | jedna stránka = jeden soubor: `GuidePage`, `DebuggerPage`, `PuzzleModal`, `CatalogPage` |
+| `src/main.tsx`, `src/App.tsx`, `src/routes.ts` | start s routerem; všechny cesty; seznam cest |
+| `src/Grid.tsx` | obal celé aplikace: horní lišta, místo pro stránku, modální okna |
+| `src/pages/` | jedna sekce = jeden soubor: `GuidePage`, `DebuggerPage`, `PuzzleModal`, `AboutModal`, `ShareModal`, `CatalogPage` |
 | `src/theme.css` | tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus, `prefers-reduced-motion` |
 | `src/cs.ts` | všechny texty, tabulka příkazů sedu (název, co dělá, parametry) |
-| `src/components/` | design systém: prvky bez logiky, jen props pro vzhled a volitelné `onX` |
-| `src/components/puzzle/` | dílky skládačky, krabička, plocha, nastavení, okno |
-| `src/debugger/` | okno debuggeru složené z prvků: `DebuggerView` a zóny `TopBar`, `ScriptZone`, `InputZone`, `DebuggerZone`, `StepsZone`, `PuzzleSheet`, `AboutSheet`; stav `useDebugger`, tažení `useZoneDrag` a `usePieceDrag`, čistá logika `model.ts` |
-| `src/debugger/commands.ts` | příkazy sedu po skupinách (typ `Command`) |
-| `src/debugger/sample.ts` | ukázková data pro katalog (vzor, jak má vypadat `DebuggerState` z logiky) |
+| `src/shared/` | co používají aspoň dvě sekce: `components/` (tlačítka, ikony, seznamy, modální okno), `sed/commands.ts` (příkazy sedu po skupinách) |
+| `src/puzzle/` | skládačka: dílky, plocha, nastavení, stav `usePuzzle`, čistá logika `model.ts` |
+| `src/debugger/` | okno debuggeru: `zones/` (zóny), `components/` (prvky jen pro debugger), `state/` (stav, ukázkový běh, ukázková data pro katalog), `logic/` (přesun zón, texty kroků, zkratky) |
 
 Pravidla vzhledu jsou v komentářích tokenů a komponent.

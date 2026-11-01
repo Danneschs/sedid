@@ -1,14 +1,17 @@
 # sed-id — project instructions
 
-SEDid: interactive debugger and command generator for the `sed` language. Work folders: `app/` (React + Vite + TypeScript web app), `pres1/` (LaTeX Beamer presentation).
+SEDid: interactive debugger and command generator for the `sed` language. The project structure is described in the wiki (`.claude/wiki/structure.md`), not here.
 
 ## Project rules and conventions
 - Read the project wiki in `.claude/wiki/` first, before the code (see below).
 - When some part of the app is done, propose changes to the wiki first.
-- Lint with `npm run lint` (oxlint, config `app/.oxlintrc.json`). The project has no ESLint or Prettier; do not add them.
-- Run npm commands inside `app/`. After changing `app/src/debugger/model.ts`, run `npm run check`; before finishing, run `npm run build` (type check + build).
+- Lint with `npm run lint` (oxlint). Format with Prettier: `npm run format` (project config, matching the user's editor settings). Do not add ESLint.
+- Run npm commands inside `app/`. After changing a `model.ts` (debugger or puzzle), run `npm run check`; before finishing, run `npm run build` (type check + build).
 - All UI text is Czech and lives only in `app/src/cs.ts`. Logic sends data (event kinds, notice codes), never finished sentences; the UI composes text from `cs.ts`.
-- `app/src/components/` is the design system: presentational only, props for appearance plus optional `onX` callbacks, no app state.
+- Code used by two or more sections goes to the shared folder; code of one section stays in that section's folder. Move it to the shared folder when a second section starts using it.
+- One section = one page file (default export), including sections shown as a modal. The app routes only list pages; the wrapper (navbar, page area, modals) is one component.
+- Components are visual only: props for appearance plus optional `onX` callbacks, no app state.
+- Every component has its own CSS module next to it; only the theme stylesheet is global.
 - Do not read .env files.
 
 ## Code comments
