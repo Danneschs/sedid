@@ -1,6 +1,6 @@
 # src/components/Field.module.css
 
-Styles for [Field.md](Field.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Field.md](Field.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

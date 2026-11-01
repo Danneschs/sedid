@@ -19,4 +19,4 @@ The whole debugger window. Everything shown comes from `state`; everything done 
 - `resizeColumns(i, share)` → `actions.resizeColumns(widths` with `i` and `i+1` replaced`)`.
 - `resizeZones(above, below, share)` → `actions.resizeZones({ [above]: a, [below]: b })`.
 
-Used by [../App.md](../App.md) and [../catalog/Catalog.md](../catalog/Catalog.md) (with `noopActions`).
+Used by [../pages/DebuggerPage.md](../pages/DebuggerPage.md) and [../pages/CatalogPage.md](../pages/CatalogPage.md) (with `noopActions`).

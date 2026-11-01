@@ -1,7 +1,7 @@
 # src/main.tsx
 
-App bootstrap, loaded by [../index.md](../index.md).
+App bootstrap, loaded by [../index.md](../index.md). The only entry point.
 
-- Imports global styles `./styles/theme.css` ([styles/theme.md](styles/theme.md)) once for the app.
-- `createRoot(document.getElementById('root')!)` renders `<StrictMode><App /></StrictMode>` ([App.md](App.md)).
-- No exports. Catalog counterpart: [catalog/main.md](catalog/main.md).
+- Imports global styles `./theme.css` ([theme.md](theme.md)) once.
+- `createRoot(document.getElementById('root')!)` renders `<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>` ([App.md](App.md)). `BrowserRouter` (`react-router`) uses real URL paths (`/debugger`), so the server must answer unknown paths with `index.html` (Vite dev/preview do; [../vite.config.md](../vite.config.md)).
+- No exports.

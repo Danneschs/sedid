@@ -14,8 +14,8 @@ import { Block, Canvas, DropGap, Piece } from '../components/puzzle/Puzzle'
 import { DebuggerView } from '../debugger/DebuggerView'
 import { emptyState, noopActions } from '../debugger/initial'
 import { PuzzleContent } from '../debugger/PuzzleSheet'
-import { sampleState } from './sample'
-import s from './catalog.module.css'
+import { sampleState } from '../debugger/sample'
+import s from './CatalogPage.module.css'
 
 const colors: [string, string][][] = [
   [
@@ -73,7 +73,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Design system page: the debugger window in two states and every element on its own. Development only. */
-export function Catalog() {
+export default function CatalogPage() {
   return (
     <main className={s.page}>
       <header className={s.intro}>

@@ -1,6 +1,6 @@
 # src/components/StateBox.module.css
 
-Styles for [StateBox.md](StateBox.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [StateBox.md](StateBox.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

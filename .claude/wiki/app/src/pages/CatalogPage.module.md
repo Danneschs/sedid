@@ -1,10 +1,10 @@
-# src/catalog/catalog.module.css
+# src/pages/CatalogPage.module.css
 
-Styles only for the catalog page ([Catalog.md](Catalog.md)); not part of the design system. Tokens: [../styles/theme.md](../styles/theme.md).
+Styles only for the catalog page ([CatalogPage.md](CatalogPage.md)); not part of the design system. Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|
-| `.page` | column gap 56, padding `40px --gap-window 96px` |
+| `.page` | `height: 100%`, `overflow-y: auto` (the app frame never scrolls, so the page scrolls itself), column gap 56, padding `40px --gap-window 96px` |
 | `.intro` | column gap 8, max 70ch; `h1` 30px/600; `p` `--graphite` |
 | `.frame` / `.frameShort` | framed full window: height 860 / 560, radius 22, overflow hidden, 1px `--rule` ring (in the app it fills the window) |
 | `.frameSheet` | height 780, padding 24, radius 24, dark translucent bg (imitates the modal backdrop) |

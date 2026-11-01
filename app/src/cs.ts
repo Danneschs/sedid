@@ -68,7 +68,18 @@ const argLabels: Partial<Record<Command, string[]>> = {
 
 /** All UI texts. Several types in debugger/types.ts are derived from its keys. */
 export const cs = {
-  brand: 'debugger',
+  brand: { mark: 'SED', rest: 'id' },
+
+  nav: {
+    label: 'Sekce aplikace',
+    guide: 'Průvodce SEDem',
+    debugger: 'Debugger',
+    puzzle: 'Skládačka',
+    share: 'Sdílet odkazem',
+    about: 'O programu',
+  },
+
+  placeholder: 'Připravujeme.',
 
   toolbar: {
     run: 'Spustit',
@@ -86,8 +97,6 @@ export const cs = {
     play: 'Přehrát',
     pause: 'Pozastavit',
     speed: 'Rychlost přehrávání',
-    share: 'Sdílet odkazem',
-    about: 'O programu',
   },
 
   speeds: { slow: 'Pomalu', medium: 'Středně', fast: 'Rychle' },

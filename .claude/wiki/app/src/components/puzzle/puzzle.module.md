@@ -1,6 +1,6 @@
 # src/components/puzzle/puzzle.module.css
 
-Styles for [Puzzle.md](Puzzle.md). Tokens: [../../styles/theme.md](../../styles/theme.md).
+Styles for [Puzzle.md](Puzzle.md). Tokens: [../../theme.md](../../theme.md).
 
 ## Local variables
 - Group classes set `--c`: `.edit` `--g-edit`, `.print` `--g-print`, `.hold` `--g-hold`, `.flow` `--g-flow`, `.jump` `--g-jump`, `.file` `--g-file`, `.struct` `--g-struct`. Pieces draw their body and tab from `--c`.

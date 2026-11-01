@@ -24,4 +24,4 @@ State right after opening the app — nothing typed, nothing run:
 ## `noopActions: DebuggerActions`
 Every action is `() => {}`. Comment: logic replaces them later, the UI does not change. Used by the catalog to render views without behavior.
 
-Users: [useDebugger.md](useDebugger.md) (`emptyState`), [../catalog/Catalog.md](../catalog/Catalog.md) and [../catalog/sample.md](../catalog/sample.md).
+Users: [useDebugger.md](useDebugger.md) (`emptyState`), [../pages/CatalogPage.md](../pages/CatalogPage.md) and [sample.md](sample.md).

@@ -1,15 +1,15 @@
-# src/catalog/Catalog.tsx
+# src/pages/CatalogPage.tsx
 
-Design-system catalog page (dev only, `/catalog.html`): the debugger window in several states plus every component on its own, all without behavior. Styles: [catalog.module.md](catalog.module.md).
+Design-system catalog page (dev only, route `/catalog`, lazy-loaded by [../App.md](../App.md) and left out of the production bundle): the debugger window in several states plus every component on its own, all without behavior. Styles: [CatalogPage.module.md](CatalogPage.module.md).
 
 ## Module constants and helpers
-- `colors: [token, role][][]` — three swatch groups (neutrals; accent/marker; sed states & stop/warn) with Czech role descriptions mirroring [../styles/theme.md](../styles/theme.md).
+- `colors: [token, role][][]` — three swatch groups (neutrals; accent/marker; sed states & stop/warn) with Czech role descriptions mirroring [../theme.md](../theme.md).
 - `groupColors` — the seven `--g-*` tokens.
 - `opt(...values)` — builds `Choice[]` with `label = value`.
 - `token(name)` — reads the live token value from `getComputedStyle(document.documentElement)` so the catalog never shows different colors than the app.
 - `Section({ title, note?, children })`, `Row({ label, children })` — private layout helpers.
 
-## `Catalog()` sections (in order)
+## `export default function CatalogPage()` sections (in order)
 | Section | Content |
 |---|---|
 | Okno při krokování | `DebuggerView` with `sampleState` + `noopActions` |
@@ -26,4 +26,4 @@ Design-system catalog page (dev only, `/catalog.html`): the debugger window in s
 
 ## Side effects / notes
 - Each rendered `DebuggerView` registers its own global keydown listener ([../debugger/shortcuts.md](../debugger/shortcuts.md)); with `noopActions` keys do nothing besides `preventDefault`.
-- Imports: all components, [../debugger/DebuggerView.md](../debugger/DebuggerView.md), [../debugger/initial.md](../debugger/initial.md), `PuzzleContent` from [../debugger/PuzzleSheet.md](../debugger/PuzzleSheet.md), [sample.md](sample.md).
+- Imports: all components, [../debugger/DebuggerView.md](../debugger/DebuggerView.md), [../debugger/initial.md](../debugger/initial.md), `PuzzleContent` from [../debugger/PuzzleSheet.md](../debugger/PuzzleSheet.md), [../debugger/sample.md](../debugger/sample.md).

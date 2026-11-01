@@ -1,6 +1,6 @@
 # src/debugger/AboutSheet.tsx
 
-"O programu" modal: what the tool is for and keyboard shortcuts.
+"O programu" modal: what the tool is for and keyboard shortcuts. Opened by `state.aboutOpen`; currently no UI control sets it (the info icon moved to the app navbar, [../App.md](../App.md), where it is a placeholder).
 
 - `shortcuts: [key, label][]` (module constant):
 

@@ -4,7 +4,8 @@ Window and in-zone layout primitives. Styles: [Layout.module.md](Layout.module.m
 
 | Export | Props | Behavior |
 |---|---|---|
-| `Shell` | `top`, `children` | full window: top area then content; the page never scrolls, zones scroll |
+| `Frame` | `nav`, `children` | app window: `nav` on top, `children` (the current section) fill the rest; the window never scrolls |
+| `Shell` | `top`, `children` | debugger section: top area then content, `height: 100%` of its parent; the page never scrolls, zones scroll |
 | `Columns` | `children` | `<main>` row of zone columns (with Splitters between) |
 | `Column` | `grow: number`, `children` | vertical column; `flexGrow = grow` (relative width) |
 | `ZoneSlot` | `HTMLAttributes<div>` + `grow?`, `drop?: DropSide \| null` | slot for one zone; `grow` = relative height (absent → collapsed zone, content height only, class `fixed`); `drop` renders the dashed drop overlay on that side; rest props (drag handlers) spread onto the div |
@@ -23,4 +24,4 @@ Window and in-zone layout primitives. Styles: [Layout.module.md](Layout.module.m
 - Pointer: `setPointerCapture`, listens to `pointermove`/`pointerup` on the element.
 - Keyboard: ArrowLeft/ArrowUp = −32 px, ArrowRight/ArrowDown = +32 px.
 
-Used by [../debugger/DebuggerView.md](../debugger/DebuggerView.md) and zones.
+Used by [../App.md](../App.md) (`Frame`), [../debugger/DebuggerView.md](../debugger/DebuggerView.md) and zones.

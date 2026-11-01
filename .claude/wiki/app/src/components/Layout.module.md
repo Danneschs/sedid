@@ -1,9 +1,11 @@
 # src/components/Layout.module.css
 
-Styles for [Layout.md](Layout.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Layout.md](Layout.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|
+| `.frame` | column, `height: 100%`, `overflow: hidden` |
+| `.section` | flex 1, `min-height: 0`, column — gives the `Shell` inside a definite height so zones scroll |
 | `.shell` | column, gap `--gap-zone`, `height: 100%`, padding `0 --gap-window --gap-window`, `--paper` bg, `overflow: hidden` (page never scrolls) |
 | `.top` | column, gap 8 (action bar, options, notices) |
 | `.columns` | flex 1, `min-height: 0`, flex row, `overflow-x: auto` (window scrolls sideways when columns at min width don't fit) |

@@ -1,5 +1,8 @@
 /* Styles only for the catalog page, not part of the design system */
+/* The app frame never scrolls, so the catalog page scrolls itself */
 .page {
+  height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 56px;

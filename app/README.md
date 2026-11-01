@@ -1,8 +1,9 @@
-# sed debugger
+# SEDid
 
-Zatím jen rozhraní: všechno se dá proklikat, ale sed ještě není napojený a Spustit ukazuje ukázkový běh.
+Aplikace se sekcemi v horní liště: Průvodce SEDem (`/guide`, zatím prázdný), Debugger (`/debugger`, výchozí) a Skládačka (okno nad stránkou, zatím prázdné). Debugger je zatím jen rozhraní: všechno se dá proklikat, ale sed ještě není napojený a Spustit ukazuje ukázkový běh.
 
-- `npm run dev` → `/` je aplikace (prázdné okno), `/catalog.html` je katalog design systému (okno s ukázkovými daty a každý prvek zvlášť; jen pro vývoj, do buildu nejde).
+- `npm run dev` → `/` přesměruje na `/debugger`; `/catalog` je katalog design systému (okno s ukázkovými daty a každý prvek zvlášť; jen pro vývoj, do buildu nejde).
+- Nasazení: cesty jsou skutečné URL (React Router `BrowserRouter`), server proto musí na každou neznámou cestu vrátit `index.html` (nginx `try_files $uri /index.html`). `npm run dev` a `npm run preview` to dělají samy.
 - `npm run build`, `npm run lint`, `npm run check`
 
 ## Jak napojit logiku
@@ -24,12 +25,14 @@ Co zatím chybí: skutečný sed, převod textu skriptu zpět na dílky (skláda
 
 | Soubor | Obsah |
 |---|---|
-| `src/styles/theme.css` | tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus, `prefers-reduced-motion` |
+| `src/main.tsx`, `src/App.tsx`, `src/routes.ts` | start s routerem; horní lišta a všechny cesty; seznam cest |
+| `src/pages/` | jedna stránka = jeden soubor: `GuidePage`, `DebuggerPage`, `PuzzleModal`, `CatalogPage` |
+| `src/theme.css` | tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus, `prefers-reduced-motion` |
 | `src/cs.ts` | všechny texty, tabulka příkazů sedu (název, co dělá, parametry) |
 | `src/components/` | design systém: prvky bez logiky, jen props pro vzhled a volitelné `onX` |
 | `src/components/puzzle/` | dílky skládačky, krabička, plocha, nastavení, okno |
 | `src/debugger/` | okno debuggeru složené z prvků: `DebuggerView` a zóny `TopBar`, `ScriptZone`, `InputZone`, `DebuggerZone`, `StepsZone`, `PuzzleSheet`, `AboutSheet`; stav `useDebugger`, tažení `useZoneDrag` a `usePieceDrag`, čistá logika `model.ts` |
 | `src/debugger/commands.ts` | příkazy sedu po skupinách (typ `Command`) |
-| `src/catalog/` | katalog a ukázková data `sample.ts` (vzor, jak má vypadat `DebuggerState` z logiky) |
+| `src/debugger/sample.ts` | ukázková data pro katalog (vzor, jak má vypadat `DebuggerState` z logiky) |
 
 Pravidla vzhledu jsou v komentářích tokenů a komponent.

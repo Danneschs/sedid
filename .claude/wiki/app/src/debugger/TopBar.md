@@ -9,7 +9,7 @@ Action bar, options row and notices under them. Rendered in `Shell top` by [Debu
 ## `TopBar({ state, actions }: ViewProps)`
 Uses `stepping(run)` ([shortcuts.md](shortcuts.md)) for disabled states; `enabled` = pill labels of flags that are on.
 
-1. `ActionBar` ([../components/Toolbar.md](../components/Toolbar.md)); `end` = round IconButtons `link` (share → `actions.share`) and `info` (about → `actions.showAbout`).
+1. `ActionBar` ([../components/Toolbar.md](../components/Toolbar.md)), no `end`. Share and about icons are in the app navbar ([../App.md](../App.md)); no UI control calls `actions.share` or `actions.showAbout` now, so [AboutSheet](AboutSheet.md) is not reachable.
    - Primary main `Button` icon `run`, shortcut Ctrl+Enter → `actions.run` ("Spustit").
    - `ButtonGroup` "Krokování": IconButton `restart` (disabled atStart) → `restart`; Button `stepBack` Shift+F10 (disabled atStart); marker Button `step` F10 (disabled atEnd); IconButton `skipCycle` (disabled atEnd); IconButton `toBreakpoint` F5 (disabled atEnd).
    - `ButtonGroup` "Přehrávání": Button play/pause (icon and label by `state.playing`; disabled when `atEnd && !playing`) → `togglePlay`; `Select` speed → `setSpeed`.

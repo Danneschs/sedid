@@ -15,4 +15,4 @@ Built-in recipes (known GNU sed idioms). Source comment: must be verified agains
 
 (`\t` and `\n` are literal backslash sequences in the sed script.)
 
-Loaded into state by [useDebugger.md](useDebugger.md); shown in the Recipes tab of [ScriptZone.md](ScriptZone.md); used in [../catalog/sample.md](../catalog/sample.md).
+Loaded into state by [useDebugger.md](useDebugger.md); shown in the Recipes tab of [ScriptZone.md](ScriptZone.md); used in [sample.md](sample.md).

@@ -1,7 +1,17 @@
 import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import s from './Layout.module.css'
 
-/** The whole window: bar on top, zone columns below it. The page doesn't scroll, the zones do. */
+/** App window: navigation on top, the current section fills the rest. The window itself never scrolls. */
+export function Frame({ nav, children }: { nav: ReactNode; children: ReactNode }) {
+  return (
+    <div className={s.frame}>
+      {nav}
+      <div className={s.section}>{children}</div>
+    </div>
+  )
+}
+
+/** The debugger section: bar on top, zone columns below it. The page doesn't scroll, the zones do. */
 export function Shell({ top, children }: { top: ReactNode; children: ReactNode }) {
   return (
     <div className={s.shell}>

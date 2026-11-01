@@ -1,6 +1,6 @@
 # src/components/CodeEditor.module.css
 
-Styles for [CodeEditor.md](CodeEditor.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [CodeEditor.md](CodeEditor.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

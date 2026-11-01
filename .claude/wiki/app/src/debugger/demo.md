@@ -37,4 +37,4 @@ Demo run used until real sed is connected: script `1!G;h;$!d` (reverse lines) on
 - `Snapshot.line = cycle`; `patternChanged`/`holdChanged` compare with previous row (first row vs `''`); `outputBefore` = previous output, `outputFresh` = new suffix.
 - `cycles`: 3 `TraceCycle`s; each step's `tags` = `skipped` (skipped command), `pattern`, `hold` (changed), `output` (fresh output), in that order.
 
-Users: [useDebugger.md](useDebugger.md), [../catalog/sample.md](../catalog/sample.md).
+Users: [useDebugger.md](useDebugger.md), [sample.md](sample.md).

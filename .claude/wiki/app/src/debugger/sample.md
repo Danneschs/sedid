@@ -1,4 +1,4 @@
-# src/catalog/sample.ts
+# src/debugger/sample.ts
 
 Example `DebuggerState` for the catalog; also the reference for what a real logic-produced state should look like.
 
@@ -14,4 +14,4 @@ Example `DebuggerState` for the catalog; also the reference for what a real logi
 | `recipes` | built-in `recipes` ([../debugger/recipes.md](../debugger/recipes.md)) |
 | `puzzle` | `open: false`, `selectedId: 'g'`, nodes: `G` (line `1!`), `h`, block `{` (pattern `/^#/`) containing `s` (args `a`,`b`,`g`) and `p`, then `d` (addressKind `last`, address `$!`) |
 
-Used by [Catalog.md](Catalog.md).
+Used by [../pages/CatalogPage.md](../pages/CatalogPage.md).

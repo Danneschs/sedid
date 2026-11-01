@@ -1,6 +1,6 @@
 # src/components/Controls.module.css
 
-Styles for [Controls.md](Controls.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Controls.md](Controls.md). Tokens: [../theme.md](../theme.md).
 
 ## Buttons
 | Class | Rules |

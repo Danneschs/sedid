@@ -3,20 +3,10 @@ import { cs } from '../cs'
 import { Icon } from './Icon'
 import s from './Toolbar.module.css'
 
-/** Brand: the word "sed" in mono on the accent, rotated by −3°. */
-export function Brand() {
-  return (
-    <h1 className={s.brand}>
-      <code className={s.brandMark}>sed</code> {cs.brand}
-    </h1>
-  )
-}
-
-/** 72 px action bar: brand, controls, global icons on the right. */
+/** 72 px action bar: controls, optional icons on the right. */
 export function ActionBar({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className={s.bar}>
-      <Brand />
       {children}
       <div className={s.end}>{end}</div>
     </div>

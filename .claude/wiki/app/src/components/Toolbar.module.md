@@ -1,11 +1,9 @@
 # src/components/Toolbar.module.css
 
-Styles for [Toolbar.md](Toolbar.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Toolbar.md](Toolbar.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|
-| `.brand` | inline-flex gap 8, margin-right 12, 20px/600, nowrap |
-| `.brandMark` | `sed` mark: padding 0 8, `--r-chip`, `--signal` bg, white, 500, `rotate(-3deg)` |
 | `.bar` | row gap 12, min-height 72 |
 | `.end` | row gap 8, `margin-left: auto` |
 | `.options` | wrapping row gap 6 |

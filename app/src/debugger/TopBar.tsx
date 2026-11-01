@@ -31,14 +31,7 @@ export function TopBar({ state, actions }: ViewProps) {
 
   return (
     <>
-      <ActionBar
-        end={
-          <>
-            <IconButton variant="round" icon="link" label={t.share} onClick={actions.share} />
-            <IconButton variant="round" icon="info" label={t.about} onClick={actions.showAbout} />
-          </>
-        }
-      >
+      <ActionBar>
         <Button variant="primary" size="main" icon="run" shortcut={t.runKey} onClick={actions.run}>
           {t.run}
         </Button>

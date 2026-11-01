@@ -1,6 +1,6 @@
 # src/components/Panel.module.css
 
-Styles for [Panel.md](Panel.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Panel.md](Panel.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

@@ -1,6 +1,6 @@
 # src/components/Message.module.css
 
-Styles for [Message.md](Message.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Message.md](Message.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

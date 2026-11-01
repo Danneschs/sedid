@@ -1,7 +1,7 @@
-import { demoInput, demoRun, demoScript } from '../debugger/demo'
-import { emptyState } from '../debugger/initial'
-import { recipes } from '../debugger/recipes'
-import type { DebuggerState } from '../debugger/types'
+import { demoInput, demoRun, demoScript } from './demo'
+import { emptyState } from './initial'
+import { recipes } from './recipes'
+import type { DebuggerState } from './types'
 
 /** Sample state for the catalog: demo run stopped at step 6, puzzle in progress. */
 export const sampleState: DebuggerState = {

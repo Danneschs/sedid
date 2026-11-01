@@ -1,6 +1,6 @@
 # src/components/Program.module.css
 
-Styles for [Program.md](Program.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Program.md](Program.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|

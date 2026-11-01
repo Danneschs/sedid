@@ -1,6 +1,6 @@
 # src/components/Hero.module.css
 
-Styles for [Hero.md](Hero.md). Tokens: [../styles/theme.md](../styles/theme.md).
+Styles for [Hero.md](Hero.md). Tokens: [../theme.md](../theme.md).
 
 | Class | Rules |
 |---|---|
