@@ -1,0 +1,14 @@
+# src/components/Sheet.module.css
+
+Styles for [Sheet.md](Sheet.md). Tokens: [../styles/theme.md](../styles/theme.md).
+
+| Class | Rules |
+|---|---|
+| `.sheet` | `<dialog>` reset: no max sizes, padding, border; radius 24; transparent bg |
+| `.large` | 94vw × 90vh |
+| `.small` | width `min(560px, 94vw)`, max-height 90vh |
+| `.sheet::backdrop` | `rgb(22 25 31 / 0.4)` + `backdrop-filter: blur(4px)` |
+| `.sheet[open]` | `rise` animation (`--t-sheet`, ease-out): from opacity 0, translateY 12px |
+| `.card` | white column, radius 24 |
+| `.cardHead` | 64px row, space-between, padding `0 16px 0 24px`; `h2` 20px/600 |
+| `.cardBody` | column gap 14, padding `0 24px 24px` |
