@@ -10,7 +10,7 @@ import type { ViewProps, ZoneProps } from './types'
 
 const modes = choices(cs.inputModes)
 
-/** Zóna Vstup: text pro sed, nebo virtuální soubory. */
+/** Input zone: text for sed, or virtual files. */
 export function InputZone({ state, actions, headProps }: ZoneProps) {
   return (
     <Panel
@@ -42,7 +42,7 @@ function Files({ state, actions }: ViewProps) {
         hidden
         onChange={e => {
           actions.addFiles([...(e.target.files ?? [])])
-          e.target.value = '' // stejný soubor půjde vybrat znovu
+          e.target.value = '' // so the same file can be picked again
         }}
       />
     </>

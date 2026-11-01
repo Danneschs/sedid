@@ -1,4 +1,4 @@
-/* Styl jen pro stránku katalogu, ne součást design systému */
+/* Styles only for the catalog page, not part of the design system */
 .page {
   display: flex;
   flex-direction: column;
@@ -15,7 +15,7 @@
 .intro h1 { font-size: 30px; font-weight: 600; line-height: 1.2; }
 .intro p { color: var(--graphite); }
 
-/* Hlavní okno v rámečku; v aplikaci zabírá celé okno */
+/* Main window in a frame; in the app it fills the whole window */
 .frame {
   height: 860px;
   border-radius: 22px;

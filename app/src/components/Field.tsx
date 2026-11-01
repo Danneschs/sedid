@@ -10,7 +10,7 @@ type FieldProps = {
   hint?: string
 }
 
-/** Pole s viditelným popiskem nad sebou (nikdy jen placeholder). */
+/** Field with a visible label above it (never just a placeholder). */
 export function Field({ label, value, onChange, mono, hint }: FieldProps) {
   const id = useId()
   return (
@@ -30,7 +30,7 @@ export function Field({ label, value, onChange, mono, hint }: FieldProps) {
   )
 }
 
-/** Volba jedné z možností jako pilulky (aktivní tmavá). Skutečné radio inputy. */
+/** Choice of one option as pills (the active one dark). Real radio inputs. */
 export function ChoicePills<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
   const name = useId()
   return (

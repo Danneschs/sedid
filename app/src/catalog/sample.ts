@@ -3,7 +3,7 @@ import { emptyState } from '../debugger/initial'
 import { recipes } from '../debugger/recipes'
 import type { DebuggerState } from '../debugger/types'
 
-// Ukázkový stav pro katalog: ukázkový běh zastavený na kroku 6, rozpracovaná skládačka.
+/** Sample state for the catalog: demo run stopped at step 6, puzzle in progress. */
 export const sampleState: DebuggerState = {
   ...emptyState,
   script: demoScript,

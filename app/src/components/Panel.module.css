@@ -4,7 +4,7 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  overflow: hidden; /* nic z obsahu nesmí přetéct do sousední zóny */
+  overflow: hidden; /* no content may overflow into a neighboring zone */
   border-radius: var(--r-panel);
   background: var(--surface);
   box-shadow: var(--shadow-zone);
@@ -14,7 +14,7 @@
 
 .head {
   display: flex;
-  flex-wrap: wrap; /* v úzké zóně skočí záložky na druhý řádek */
+  flex-wrap: wrap; /* in a narrow zone the tabs wrap to a second line */
   align-items: center;
   gap: 8px 12px;
   min-height: 56px;
@@ -25,7 +25,7 @@
 .draggable { cursor: grab; }
 .draggable:active { cursor: grabbing; }
 
-/* Úchyt je vidět jen při najetí na hlavičku, aby nepřidával šum */
+/* The grip shows only on header hover so it doesn't add noise */
 .grip {
   display: flex;
   margin-left: auto;
@@ -69,7 +69,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  padding: 4px var(--pad-zone) var(--pad-zone); /* 4 px nahoře: místo pro fokus editoru, jinak ho overflow uřízne */
+  padding: 4px var(--pad-zone) var(--pad-zone); /* 4 px on top: room for the editor focus ring, otherwise overflow clips it */
 }
 
 .rail {

@@ -8,7 +8,7 @@ type ProgramProps = {
   onToggleBreakpoint?: (line: number) => void
 }
 
-/** Program s breakpointy. Řádky číslované od 1, aktuální žlutě. */
+/** Program with breakpoints. Lines numbered from 1, the current one in yellow. */
 export function Program({ lines, current, breakpoints, onToggleBreakpoint }: ProgramProps) {
   return (
     <ol className={s.program}>

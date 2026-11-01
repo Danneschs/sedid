@@ -1,8 +1,10 @@
-// Ukázkový běh, dokud není napojený skutečný sed: 1!G;h;$!d (obrácení řádků) na vstupu A, B, C.
-// Stopa je přepsaná ručně podle toho, co dělá GNU sed; slouží jen k předvedení rozhraní.
+// Demo run until real sed is connected: 1!G;h;$!d (reverse lines) on input A, B, C.
+// The trace is written by hand from what GNU sed does; it only serves to demonstrate the UI.
 import type { DebuggerState, Run, Snapshot, StepEvent, TraceCycle } from './types'
 
+/** Script of the demo run. */
 export const demoScript = '1!G\nh\n$!d'
+/** Input of the demo run. */
 export const demoInput = 'A\nB\nC'
 
 const read = (line: number): StepEvent => ({ kind: 'read', line })
@@ -12,7 +14,7 @@ const d = (skipped: boolean): StepEvent => ({ kind: 'command', command: 'd', cod
 
 type Row = [cycle: number, programLine: number | undefined, event: StepEvent, pattern: string, hold: string, output: string]
 
-// Stav po každém kroku
+// State after each step
 const rows: Row[] = [
   [1, undefined, read(1), 'A', '', ''],
   [1, 1, G(true), 'A', '', ''],
@@ -62,9 +64,10 @@ const cycles: TraceCycle[] = [1, 2, 3].map(n => ({
     })),
 }))
 
+/** Number of steps of the demo run. */
 export const demoTotal = snapshots.length
 
-/** Ukázkový běh zastavený na kroku step (od 1). */
+/** Demo run stopped at step `step` (from 1). */
 export function demoRun(step: number): Run {
   return {
     program: ['1!G', 'h', '$!d'],
@@ -77,17 +80,18 @@ export function demoRun(step: number): Run {
   }
 }
 
-// ---------- Krokování nad ukázkovým během ----------
-// shortcut: přechody mezi kroky počítá ukázka, ne sed; po napojení sed.wasm se nahradí celý tento blok.
+// ---------- Stepping over the demo run ----------
+// shortcut: transitions between steps are computed by the demo, not by sed; this whole block is replaced once sed.wasm is connected.
 
 const clamp = (step: number) => Math.min(Math.max(step, 1), demoTotal)
 
-/** Další krok po current, na jehož řádku programu je breakpoint; jinak poslední krok. */
+/** Next step after current whose program line has a breakpoint; otherwise the last step. */
 function nextBreakpoint(current: number, breakpoints: number[]) {
   const hit = snapshots.find(s => s.step > current && s.programLine !== undefined && breakpoints.includes(s.programLine))
   return hit?.step ?? demoTotal
 }
 
+/** Stand-in for sed: run and stepping as state transformations over the demo run. */
 export const demoEngine = {
   run: (s: DebuggerState): DebuggerState => ({
     ...s,
@@ -111,7 +115,7 @@ export const demoEngine = {
   toBreakpoint: (s: DebuggerState): DebuggerState =>
     s.run ? demoEngine.goTo(s, nextBreakpoint(s.run.current.step, s.breakpoints)) : s,
 
-  /** Jeden krok přehrávání. Zastaví se na breakpointu nebo na konci. */
+  /** One playback step. Stops at a breakpoint or at the end. */
   playTick: (s: DebuggerState): DebuggerState => {
     if (!s.run || s.run.current.step >= demoTotal) return { ...s, playing: false }
     const next = s.run.current.step + 1

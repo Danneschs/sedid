@@ -1,10 +1,10 @@
-// Převod dat ze stopy na texty rozhraní. Jediné místo, kde se z událostí skládají věty.
+// Turns trace data into UI texts. The only place where sentences are composed from events.
 import type { Step } from '../components/Timeline'
 import { cs } from '../cs'
 import { commandExplain } from './commands'
 import type { Snapshot, TraceStep } from './types'
 
-/** Hlavní věta: kód příkazu do štítku a co se stalo. */
+/** Main sentence: the command code for the chip and what happened. */
 export function heroSentence(snap: Snapshot): { code?: string; text: string } {
   const { event } = snap
   const changed = cs.hero.changed(snap.patternChanged, snap.holdChanged)
@@ -20,7 +20,7 @@ export function heroSentence(snap: Snapshot): { code?: string; text: string } {
   }
 }
 
-/** Řádek časové osy. */
+/** Timeline row. */
 export function timelineStep({ n, event, tags }: TraceStep): Step {
   switch (event.kind) {
     case 'read':

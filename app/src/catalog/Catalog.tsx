@@ -48,7 +48,7 @@ const groupColors = ['--g-edit', '--g-print', '--g-hold', '--g-flow', '--g-jump'
 
 const opt = <T extends string>(...values: T[]) => values.map(value => ({ value, label: value }))
 
-// Čte hodnoty přímo z theme.css, aby katalog nikdy neukazoval jiné barvy než aplikace.
+// Reads values directly from theme.css so the catalog never shows different colors than the app.
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -72,7 +72,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Stránka design systému: okno debuggeru ve dvou stavech a každý prvek zvlášť. Jen pro vývoj. */
+/** Design system page: the debugger window in two states and every element on its own. Development only. */
 export function Catalog() {
   return (
     <main className={s.page}>

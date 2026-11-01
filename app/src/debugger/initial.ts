@@ -1,6 +1,6 @@
 import type { DebuggerActions, DebuggerState } from './types'
 
-/** Stav po otevření aplikace: nic nenapsáno, nic neběželo. */
+/** State after opening the app: nothing typed, nothing run. */
 export const emptyState: DebuggerState = {
   script: '',
   input: '',
@@ -33,7 +33,7 @@ export const emptyState: DebuggerState = {
 
 const noop = () => {}
 
-/** Akce, které zatím nic nedělají. Logika je později nahradí, rozhraní se nemění. */
+/** Actions that do nothing yet. The logic replaces them later, the UI does not change. */
 export const noopActions: DebuggerActions = {
   run: noop,
   restart: noop,

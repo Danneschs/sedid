@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { DebuggerActions, ZoneId, ZoneSide } from './types'
 
-/** Kam by zapadla zóna podle polohy kurzoru nad cílem: kraje = nový sloupec, jinak nad/pod. */
+/** Where a zone would land by the cursor position over the target: edges = new column, otherwise above/below. */
 function sideAt(e: DragEvent<HTMLElement>): ZoneSide {
   const r = e.currentTarget.getBoundingClientRect()
   const x = (e.clientX - r.left) / r.width
@@ -13,12 +13,12 @@ function sideAt(e: DragEvent<HTMLElement>): ZoneSide {
 type ZoneTarget = { zone: ZoneId; side: ZoneSide }
 
 /**
- * Přetahování zón za hlavičku. Kam zóna zapadne, je jen stav zobrazení;
- * teprve puštění zavolá actions.moveZone.
+ * Dragging zones by their header. Where a zone lands is only view state;
+ * only the drop calls actions.moveZone.
  */
 export function useZoneDrag(actions: DebuggerActions) {
-  // Tažená zóna i cíl v ref: události tahu přicházejí rychleji, než React překreslí.
-  // Stav target je jen kopie pro vykreslení čárkované plochy.
+  // Dragged zone and target in refs: drag events arrive faster than React re-renders.
+  // The target state is only a copy for rendering the dashed area.
   const dragging = useRef<ZoneId | null>(null)
   const shown = useRef<ZoneTarget | null>(null)
   const [target, setTarget] = useState<ZoneTarget | null>(null)
@@ -32,22 +32,22 @@ export function useZoneDrag(actions: DebuggerActions) {
     show(null)
   }
 
-  /** Props hlavičky zóny: začátek tahu. */
+  /** Props of a zone header: drag start. */
   const headProps = (zone: ZoneId) => ({
     draggable: true,
     onDragStart: (e: DragEvent<HTMLElement>) => {
       e.dataTransfer.effectAllowed = 'move'
-      e.dataTransfer.setData('text/plain', zone) // Firefox bez dat tah nezačne
+      e.dataTransfer.setData('text/plain', zone) // Firefox won't start a drag without data
       dragging.current = zone
     },
     onDragEnd: end,
   })
 
-  /** Props místa zóny: cíl puštění. Reaguje jen na tah zóny, ne na jiné tažené věci. */
+  /** Props of a zone slot: drop target. Reacts only to zone drags, not to other dragged things. */
   const slotProps = (zone: ZoneId) => {
     const over = (e: DragEvent<HTMLElement>) => {
       if (!dragging.current || dragging.current === zone) return
-      e.preventDefault() // dragenter i dragover, jinak Chromium puštění odmítne
+      e.preventDefault() // both dragenter and dragover, otherwise Chromium refuses the drop
       const side = sideAt(e)
       if (shown.current?.zone !== zone || shown.current.side !== side) show({ zone, side })
     }

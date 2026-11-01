@@ -7,12 +7,12 @@ type CodeEditorProps = {
   onChange?: (value: string) => void
   errorLine?: number
   placeholder?: string
-  /** Vyplnit zbytek výšky rodiče (zóny). */
+  /** Fill the rest of the parent's (zone's) height. */
   grow?: boolean
   ref?: Ref<HTMLTextAreaElement>
 }
 
-/** Editor: čísla řádků v okraji bez čáry, řádek s chybou červeně, pole na prohlubni. */
+/** Editor: line numbers in a margin without a divider, error line in red, field on a sunken surface. */
 export function CodeEditor({ label, value, onChange, errorLine, placeholder, grow, ref }: CodeEditorProps) {
   const count = value.split('\n').length
   return (

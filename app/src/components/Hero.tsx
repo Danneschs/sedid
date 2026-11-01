@@ -4,14 +4,14 @@ import { CodeChip, ContextPill } from './Controls'
 import s from './Hero.module.css'
 
 type HeroProps = {
-  /** Bez progress je hero ve stavu „ještě nic neběželo“. */
+  /** Without progress the hero is in the "nothing has run yet" state. */
   progress?: { step: number; total: number }
   context?: string[]
   code?: string
   children: ReactNode
 }
 
-/** Hlavní věta „co se právě stalo“: kontext, věta s kódem ve štítku, pruh postupu. */
+/** Main "what just happened" sentence: context, sentence with the code in a chip, progress bar. */
 export function Hero({ progress, context = [], code, children }: HeroProps) {
   const ratio = progress?.total ? progress.step / progress.total : 0
   return (

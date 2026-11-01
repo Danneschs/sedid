@@ -23,7 +23,7 @@ const noticeKind: Record<NoticeCode, 'info' | 'warn' | 'error'> = {
   outputSaved: 'info',
 }
 
-/** Lišta akcí, řádek přepínačů a zprávy pod nimi. */
+/** Action bar, options row and the notices under them. */
 export function TopBar({ state, actions }: ViewProps) {
   const { run, options } = state
   const { atStart, atEnd } = stepping(run)

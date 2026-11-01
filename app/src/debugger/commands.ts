@@ -1,7 +1,7 @@
 import type { Group } from '../components/puzzle/Puzzle'
 import { cs } from '../cs'
 
-/** Obsah krabičky dílků: příkazy sedu po skupinách, v pořadí zobrazení. */
+/** Contents of the piece palette: sed commands by group, in display order. */
 export const palette = {
   edit: ['s', 'y', 'a', 'i', 'c'],
   print: ['p', 'P', 'l', '='],
@@ -12,16 +12,21 @@ export const palette = {
   struct: ['{', '#'],
 } as const satisfies Record<Group, readonly string[]>
 
-/** Jednopísmenný příkaz sedu. */
+/** Single-character sed command. */
 export type Command = (typeof palette)[Group][number]
 
+/** Palette groups in display order. */
 export const groups = Object.keys(palette) as Group[]
 
 const groupByCommand = Object.fromEntries(
   groups.flatMap(g => palette[g].map(cmd => [cmd, g])),
 ) as Record<Command, Group>
 
+/** Palette group of a command. */
 export const groupOf = (command: Command) => groupByCommand[command]
+/** Short Czech name of a command. */
 export const commandName = (command: Command) => cs.commands[command][0]
+/** What the command does (lowercase, written after the command code). */
 export const commandExplain = (command: Command) => cs.commands[command][1]
+/** Labels of the command's parameters; empty for commands without parameters. */
 export const commandArgs = (command: Command) => cs.argLabels[command] ?? []

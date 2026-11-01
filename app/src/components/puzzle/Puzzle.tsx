@@ -3,7 +3,7 @@ import { cs } from '../../cs'
 import { Button, IconButton } from '../Controls'
 import s from './puzzle.module.css'
 
-/** Skupina dílků; každá má svou barvu (--g-*) a název v cs.puzzle.groups. */
+/** Piece group; each has its own color (--g-*) and a name in cs.puzzle.groups. */
 export type Group = 'edit' | 'print' | 'hold' | 'flow' | 'jump' | 'file' | 'struct'
 
 type PieceProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -14,7 +14,7 @@ type PieceProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   selected?: boolean
 }
 
-/** Dílek: písmeno příkazu, český název, bílé štítky s adresou a parametry. Ostatní props jdou na tlačítko (tažení). */
+/** Piece: command letter, Czech name, white chips with address and parameters. Other props go to the button (dragging). */
 export function Piece({ group, letter, name, params, selected, ...rest }: PieceProps) {
   return (
     <button type="button" className={`${s.piece} ${s[group]}`} aria-pressed={selected} {...rest}>
@@ -30,13 +30,13 @@ type BlockProps = {
   params?: string[]
   selected?: boolean
   children?: ReactNode
-  /** Props hlavičky (výběr, tažení), vnitřku a spodní čelisti (cíle puštění). */
+  /** Props of the header (selection, dragging), the inside and the bottom jaw (drop targets). */
   headProps?: ButtonHTMLAttributes<HTMLButtonElement>
   innerProps?: HTMLAttributes<HTMLDivElement>
   jawProps?: HTMLAttributes<HTMLDivElement>
 }
 
-/** Blok s obsahem ve tvaru C: hlavička, levé rameno, vnitřek, spodní čelist se závorkou. */
+/** C-shaped block with contents: header, left arm, inside, bottom jaw with the closing brace. */
 export function Block({ name, params, selected, children, headProps, innerProps, jawProps }: BlockProps) {
   return (
     <div className={`${s.block} ${s.struct}`}>
@@ -51,12 +51,12 @@ export function Block({ name, params, selected, children, headProps, innerProps,
   )
 }
 
-/** Čárkovaná mezera ve tvaru dílku: sem zapadne tažený dílek. */
+/** Dashed piece-shaped gap: the dragged piece lands here. */
 export function DropGap(props: HTMLAttributes<HTMLDivElement>) {
   return <div className={s.gap} {...props}>{cs.puzzle.dropHere}</div>
 }
 
-/** Skupina v krabičce dílků: barevný čtvereček u nadpisu, dílky v plné šířce. */
+/** Group in the piece palette: colored square by the heading, full-width pieces. */
 export function PaletteGroup({ group, children }: { group: Group; children: ReactNode }) {
   return (
     <section className={s.paletteGroup}>
@@ -69,7 +69,7 @@ export function PaletteGroup({ group, children }: { group: Group; children: Reac
   )
 }
 
-/** Plocha s tečkovanou mřížkou. Prázdná ukazuje výzvu. Ostatní props (cíl puštění, klávesy) jdou na plochu. */
+/** Canvas with a dotted grid. When empty it shows a prompt. Other props (drop target, keys) go to the canvas. */
 export function Canvas({ children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={s.canvas} {...rest}>
@@ -92,7 +92,7 @@ type SettingsProps = {
   onRemove?: () => void
 }
 
-/** Nastavení vybraného dílku: barevná hlavička s vysvětlením, volby, akce. */
+/** Settings of the selected piece: colored header with explanation, options, actions. */
 export function Settings(props: SettingsProps) {
   const { group, letter, name, explain, children, canMoveUp, canMoveDown, onUp, onDown, onDuplicate, onRemove } = props
   return (
@@ -112,7 +112,7 @@ export function Settings(props: SettingsProps) {
   )
 }
 
-/** Nastavení bez vybraného dílku. */
+/** Settings with no piece selected. */
 export function SettingsEmpty() {
   return <p className={s.settingsEmpty}>{cs.puzzle.noSelection}</p>
 }
@@ -125,7 +125,7 @@ type PuzzleWindowProps = {
   onClose?: () => void
 }
 
-/** Okno skládačky: krabička | plocha | nastavení, dole živý text skriptu. */
+/** Puzzle window: palette | canvas | settings, live script text at the bottom. */
 export function PuzzleWindow({ palette, canvas, settings, script, onClose }: PuzzleWindowProps) {
   return (
     <div className={s.window}>

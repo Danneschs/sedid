@@ -15,7 +15,7 @@
   padding-bottom: 6px;
 }
 
-/* Svislá linka spojující uzly */
+/* Vertical line connecting the nodes */
 .cycle::before {
   content: '';
   position: absolute;

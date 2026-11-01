@@ -11,7 +11,7 @@ const playDelay: Record<Speed, number> = { slow: 1200, medium: 600, fast: 200 }
 
 const newId = () => crypto.randomUUID()
 
-/** Rozložení z prohlížeče, jen pokud sedí na současné zóny (uložené může být staré nebo poškozené). */
+/** Layout from the browser, only if it matches the current zones (the saved one may be old or corrupted). */
 function loadLayout(): Layout | null {
   try {
     const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null') as Layout | null
@@ -46,26 +46,26 @@ function initialState(): DebuggerState {
   }
 }
 
-/** Přidá zprávu; stejná zpráva se neopakuje, jen se posune na konec. */
+/** Adds a notice; the same notice is not repeated, it just moves to the end. */
 function withNotice(s: DebuggerState, code: NoticeCode, detail?: string): DebuggerState {
   return { ...s, notices: [...s.notices.filter(n => n.code !== code), { id: newId(), code, detail }] }
 }
 
-/** Po změně skriptu nebo vstupu už kroky neodpovídají; řekne to, místo aby tiše zastaraly. */
+/** After the script or input changes, the steps no longer match; say so instead of letting them go stale silently. */
 const markStale = (s: DebuggerState) => (s.run ? withNotice(s, 'stale') : s)
 
-/** Nové dílky; text skriptu se z nich hned přepíše, aby byl vždy vidět. */
+/** New pieces; the script text is rewritten from them right away so it is always visible. */
 function withPieces(s: DebuggerState, nodes: PuzzleNode[], selectedId = s.puzzle.selectedId): DebuggerState {
   return markStale({ ...s, script: toScript(nodes), puzzle: { ...s.puzzle, nodes, selectedId } })
 }
 
 /**
- * Stav rozhraní debuggeru. Akce rozhraní (záložky, přepínače, rozložení, skládačka, soubory) fungují;
- * běh a krokování zatím obsluhuje demoEngine (ukázkový běh místo sedu).
+ * Debugger UI state. UI actions (tabs, options, layout, puzzle, files) work;
+ * run and stepping are handled by demoEngine for now (a demo run instead of sed).
  */
 export function useDebugger(): { state: DebuggerState; actions: DebuggerActions } {
   const [state, setState] = useState(initialState)
-  // Aktuální stav pro akce s vedlejším účinkem (stažení), které nesmí běžet uvnitř updateru
+  // Current state for actions with a side effect (download) that must not run inside an updater
   const latest = useRef(state)
   useEffect(() => {
     latest.current = state
@@ -76,7 +76,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
     const patch = (p: Partial<DebuggerState>) => setState(s => ({ ...s, ...p }))
 
     return {
-      // Běh (ukázka)
+      // Run (demo)
       run: () => set(demoEngine.run),
       restart: () => set(s => demoEngine.goTo(s, 1)),
       stepBack: () => set(s => demoEngine.goTo(s, (s.run?.current.step ?? 1) - 1)),
@@ -92,7 +92,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
           breakpoints: s.breakpoints.includes(line) ? s.breakpoints.filter(b => b !== line) : [...s.breakpoints, line],
         })),
 
-      // Zadání
+      // Input
       setScript: script => set(s => markStale({ ...s, script })),
       setInput: input => set(s => markStale({ ...s, input })),
       setScriptMode: scriptMode => patch({ scriptMode }),
@@ -120,7 +120,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
         set(s => ({ ...s, files: [...s.files, ...files.map(f => ({ id: newId(), name: f.name, size: f.size }))] })),
       removeFile: id => set(s => ({ ...s, files: s.files.filter(f => f.id !== id) })),
 
-      // Výstup
+      // Output
       setOutputMode: outputMode => patch({ outputMode }),
       saveOutput: () =>
         set(s => {
@@ -133,7 +133,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
         if (run) download('vystup.txt', run.fullOutput)
       },
 
-      // Rozhraní
+      // UI
       toggleZone: zone =>
         set(s => ({ ...s, layout: { ...s.layout, collapsed: { ...s.layout.collapsed, [zone]: !s.layout.collapsed[zone] } } })),
       moveZone: (zone, target, side) => set(s => ({ ...s, layout: moveZone(s.layout, zone, target, side) })),
@@ -145,7 +145,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
       showAbout: () => patch({ aboutOpen: true }),
       closeAbout: () => patch({ aboutOpen: false }),
 
-      // Skládačka
+      // Puzzle
       openPuzzle: () => set(s => ({ ...s, puzzle: { ...s.puzzle, open: true } })),
       closePuzzle: () => set(s => ({ ...s, puzzle: { ...s.puzzle, open: false } })),
       selectPiece: id => set(s => ({ ...s, puzzle: { ...s.puzzle, selectedId: id } })),
@@ -176,7 +176,7 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
             updateNode(s.puzzle.nodes, id, n => ({
               ...n,
               addressKind,
-              // Adresa se drží v souladu s druhem: „Všechny“ žádnou nemá, „Poslední“ je $
+              // The address is kept consistent with the kind: "All" has none, "Last" is $
               address: addressKind === 'all' ? '' : addressKind === 'last' && !address ? '$' : address,
             })),
           ),
@@ -207,19 +207,19 @@ export function useDebugger(): { state: DebuggerState; actions: DebuggerActions 
     }
   }, [])
 
-  // Přehrávání: krok podle zvolené rychlosti, dokud demoEngine nezastaví
+  // Playback: one step at the chosen speed until demoEngine stops
   useEffect(() => {
     if (!state.playing) return
     const timer = setInterval(() => setState(demoEngine.playTick), playDelay[state.speed])
     return () => clearInterval(timer)
   }, [state.playing, state.speed])
 
-  // Rozložení se pamatuje v prohlížeči
+  // The layout is remembered in the browser
   useEffect(() => {
     try {
       localStorage.setItem(LAYOUT_KEY, JSON.stringify(state.layout))
     } catch {
-      // bez úložiště aplikace funguje dál, varování ukazuje notice noStorage
+      // without storage the app keeps working, the noStorage notice shows a warning
     }
   }, [state.layout])
 

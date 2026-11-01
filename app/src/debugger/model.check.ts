@@ -1,8 +1,8 @@
-// Kontrola čisté logiky rozhraní: npm run check (Node spouští TypeScript přímo, bez testovací knihovny)
+// Check of the pure UI logic: npm run check (Node runs TypeScript directly, no test library)
 import { moveNode, moveZone, shiftNode, toScript } from './model.ts'
 import type { Layout, PuzzleNode } from './types.ts'
 
-/** Shoda podle obsahu (deepEqual) nebo totožnost objektu (same), jinak výjimka s popisem. */
+/** Equality by content (deepEqual) or object identity (same), otherwise an exception with a description. */
 const assert = {
   deepEqual(actual: unknown, expected: unknown, note = '') {
     if (JSON.stringify(actual) !== JSON.stringify(expected))
@@ -20,7 +20,7 @@ const layout: Layout = {
   collapsed: { script: false, input: false, debugger: false, steps: false },
 }
 
-// Zóny
+// Zones
 assert.deepEqual(moveZone(layout, 'input', 'script', 'before').columns, [['input', 'script'], ['debugger'], ['steps']])
 assert.deepEqual(moveZone(layout, 'steps', 'debugger', 'after').columns, [['script', 'input'], ['debugger', 'steps']])
 assert.deepEqual(moveZone(layout, 'steps', 'debugger', 'after').widths, [1, 2], 'prázdný sloupec zmizí i se šířkou')
@@ -29,7 +29,7 @@ assert.deepEqual(moveZone(layout, 'input', 'debugger', 'left').widths, [1, 1, 2,
 assert.deepEqual(moveZone(layout, 'script', 'steps', 'right').columns, [['input'], ['debugger'], ['steps'], ['script']])
 assert.same(moveZone(layout, 'steps', 'steps', 'left'), layout, 'zóna na sebe sama')
 
-// Dílky
+// Pieces
 const piece = (id: string, children?: PuzzleNode[]): PuzzleNode =>
   ({ id, command: children ? '{' : 'p', addressKind: 'all', address: '', args: [], children })
 const ids = (nodes: PuzzleNode[]): unknown => nodes.map(n => (n.children ? [n.id, ids(n.children)] : n.id))
@@ -45,7 +45,7 @@ assert.deepEqual(ids(shiftNode(tree, 'b', -1)), ['b', 'a', ['blk', ['c']], 'd'])
 assert.same(shiftNode(tree, 'a', -1), tree, 'první dílek už výš nejde')
 assert.same(shiftNode(tree, 'c', 1), tree, 'poslední v bloku už níž nejde')
 
-// Text skriptu
+// Script text
 assert.deepEqual(
   toScript([
     { id: '1', command: 'G', addressKind: 'line', address: '1!', args: [] },

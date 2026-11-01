@@ -44,8 +44,8 @@
 }
 .area:focus-visible { outline: none; }
 .area::placeholder { color: var(--graphite); font-family: var(--font-ui); }
-/* Prázdný editor nápovědu zalomí, jinak by dlouhá nápověda přidala vodorovný posuvník */
+/* An empty editor wraps the placeholder, otherwise a long placeholder would add a horizontal scrollbar */
 .area:placeholder-shown { white-space: pre-wrap; overflow: hidden; }
 
-/* Editor vyplní zbytek zóny, aby pod ním nezůstávala prázdná bílá plocha */
+/* The editor fills the rest of the zone so no empty white area is left below it */
 .grow { flex: 1 0 auto; }

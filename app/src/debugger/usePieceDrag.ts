@@ -1,19 +1,19 @@
 import { useRef, useState, type DragEvent } from 'react'
 import type { DebuggerActions, DropTarget, PieceSource } from './types'
 
-/** Je kurzor v horní polovině prvku, nad kterým se táhne? */
+/** Is the cursor in the upper half of the element being dragged over? */
 export function upperHalf(e: DragEvent<HTMLElement>) {
   const r = e.currentTarget.getBoundingClientRect()
   return e.clientY - r.top < r.height / 2
 }
 
 /**
- * Přetahování dílků ve skládačce. Kam dílek zapadne (mezera), je jen stav zobrazení;
- * teprve puštění zavolá actions.dropPiece.
+ * Dragging pieces in the puzzle. Where a piece lands (the gap) is only view state;
+ * only the drop calls actions.dropPiece.
  */
 export function usePieceDrag(actions: DebuggerActions) {
-  // Zdroj i cíl v ref: události tahu přicházejí rychleji, než React překreslí.
-  // Stav target je jen kopie pro vykreslení mezery.
+  // Source and target in refs: drag events arrive faster than React re-renders.
+  // The target state is only a copy for rendering the gap.
   const source = useRef<PieceSource | null>(null)
   const shown = useRef<DropTarget | null>(null)
   const [target, setTarget] = useState<DropTarget | null>(null)
@@ -27,26 +27,26 @@ export function usePieceDrag(actions: DebuggerActions) {
     show(null)
   }
 
-  /** Props taženého dílku: z krabičky se kopíruje, z plochy přesouvá. */
+  /** Props of a dragged piece: copied from the palette, moved from the canvas. */
   const sourceProps = (src: PieceSource) => ({
     draggable: true,
     onDragStart: (e: DragEvent<HTMLElement>) => {
       e.stopPropagation()
       e.dataTransfer.effectAllowed = src.from === 'palette' ? 'copy' : 'move'
-      e.dataTransfer.setData('text/plain', '') // Firefox bez dat tah nezačne
+      e.dataTransfer.setData('text/plain', '') // Firefox won't start a drag without data
       source.current = src
     },
     onDragEnd: end,
   })
 
   /**
-   * Props cíle puštění. pick podle polohy kurzoru vrátí, kam dílek zapadne,
-   * nebo null = nechat naposledy ukázané místo (mezera tak neskáče sem a tam).
+   * Props of a drop target. pick returns, from the cursor position, where the piece lands,
+   * or null = keep the last shown place (so the gap doesn't jump back and forth).
    */
   const targetProps = (pick: (e: DragEvent<HTMLElement>) => DropTarget | null) => {
     const over = (e: DragEvent<HTMLElement>) => {
       if (!source.current) return
-      e.preventDefault() // dragenter i dragover, jinak Chromium puštění odmítne
+      e.preventDefault() // both dragenter and dragover, otherwise Chromium refuses the drop
       e.stopPropagation()
       const next = pick(e)
       const cur = shown.current
@@ -67,4 +67,5 @@ export function usePieceDrag(actions: DebuggerActions) {
   return { target, sourceProps, targetProps }
 }
 
+/** Drag state and prop factories returned by usePieceDrag. */
 export type PieceDrag = ReturnType<typeof usePieceDrag>

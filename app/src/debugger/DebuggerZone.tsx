@@ -13,7 +13,7 @@ import type { DebuggerState, Run, ZoneProps } from './types'
 
 const outputModes = choices(cs.outputModes)
 
-/** Zóna Debugger: hlavní věta, program, oba stavy a výstup. */
+/** Debugger zone: main sentence, program, both states and output. */
 export function DebuggerZone({ state, actions, headProps }: ZoneProps) {
   const { run } = state
   const snap = run?.current
@@ -81,7 +81,7 @@ function RunHero({ run }: { run: Run }) {
   )
 }
 
-/** Co ukázat ve výstupu podle režimu Do kroku / Celý. */
+/** What to show in the output for the mode "Do kroku" (to step) / "Celý" (all). */
 function outputView({ run, outputMode }: DebuggerState) {
   if (!run) return { before: '', empty: cs.output.nothingYet }
   if (outputMode === 'all') return { before: run.fullOutput, empty: cs.output.nothingAtAll }

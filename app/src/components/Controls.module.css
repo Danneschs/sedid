@@ -32,7 +32,7 @@
 .marker { background: var(--marker); color: var(--ink); }
 .marker:hover:not(:disabled) { background: var(--marker-hover); }
 
-/* Zakázané barevné tlačítko ztratí barvu, aby nevypadalo jako hlavní akce */
+/* A disabled colored button loses its color so it doesn't look like the main action */
 .primary:disabled,
 .marker:disabled { background: var(--sunken); box-shadow: none; }
 
@@ -62,7 +62,7 @@
   box-shadow: var(--shadow-zone);
 }
 
-/* Přepínač */
+/* Toggle */
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -87,12 +87,12 @@
   cursor: pointer;
 }
 .toggle input:checked { border: 0; background: var(--marker); }
-/* Fokus kolem celé pilulky: kolem tečky na modré zapnuté pilulce by nebyl vidět */
+/* Focus around the whole pill: around the dot on a blue enabled pill it wouldn't be visible */
 .toggle input:focus-visible { outline: none; }
 .toggle:has(input:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
 .toggle:has(input:checked) { background: var(--signal); color: #fff; }
 
-/* Výběr */
+/* Select */
 .selectWrap {
   position: relative;
   display: inline-flex;
@@ -116,11 +116,11 @@
 }
 .select:hover { background-color: var(--sunken); }
 
-/* Záložky */
+/* Tabs */
 .tabs {
   display: inline-flex;
   max-width: 100%;
-  overflow-x: auto; /* krajní případ: záložky se posunou, ale nevylezou ze zóny */
+  overflow-x: auto; /* edge case: the tabs scroll but don't overflow the zone */
   scrollbar-width: none;
   gap: 2px;
   padding: 3px;
@@ -141,7 +141,7 @@
 .tab:hover { color: var(--ink); }
 .tab[aria-pressed='true'] { background: var(--ink); color: #fff; }
 
-/* Štítky */
+/* Chips */
 .chip {
   display: inline-flex;
   align-items: center;

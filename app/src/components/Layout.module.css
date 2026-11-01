@@ -18,7 +18,7 @@
   flex: 1;
   min-height: 0;
   display: flex;
-  overflow-x: auto; /* když se sloupce v nejmenší šířce nevejdou, okno se posune do strany */
+  overflow-x: auto; /* when the columns at minimum width don't fit, the window scrolls sideways */
 }
 
 .column {
@@ -38,7 +38,7 @@
 }
 .fixed { flex: none; }
 
-/* Kam zapadne tažená zóna: čárkovaná plocha přes část cílové zóny */
+/* Where a dragged zone lands: dashed area over part of the target zone */
 .drop {
   position: absolute;
   z-index: 2;
@@ -52,7 +52,7 @@
 .left { inset: 0 70% 0 0; }
 .right { inset: 0 0 0 70%; }
 
-/* Táhlo zabírá mezeru mezi zónami; čára se ukáže až při najetí nebo fokusu */
+/* The splitter fills the gap between zones; the line shows only on hover or focus */
 .splitter {
   position: relative;
   flex: none;
@@ -80,7 +80,7 @@
 
 .split {
   display: grid;
-  /* vedle sebe, v úzké zóně pod sebou */
+  /* side by side, stacked in a narrow zone */
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
   align-items: start;

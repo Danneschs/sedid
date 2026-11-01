@@ -1,8 +1,10 @@
 import { DebuggerView } from './debugger/DebuggerView'
 import { useDebugger } from './debugger/useDebugger'
 
-// Stav a akce rozhraní. Běh sedu je zatím ukázkový (demoEngine v useDebugger);
-// napojení sed.wasm nahradí jen tu část, rozhraní se nemění.
+/**
+ * Root component: UI state and actions. The sed run is a demo for now (demoEngine in useDebugger);
+ * connecting sed.wasm replaces only that part, the UI does not change.
+ */
 export default function App() {
   const { state, actions } = useDebugger()
   return <DebuggerView state={state} actions={actions} />

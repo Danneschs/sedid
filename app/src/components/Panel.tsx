@@ -8,13 +8,13 @@ type PanelProps = {
   onToggle?: () => void
   extras?: ReactNode
   children?: ReactNode
-  /** Props hlavičky, třeba draggable a obsluha tažení zóny. */
+  /** Header props, e.g. draggable and zone drag handlers. */
   headProps?: HTMLAttributes<HTMLElement>
-  /** Popisek úchytu; s ním se v hlavičce ukáže ikona, za kterou jde zónu přetáhnout. */
+  /** Grip label; with it the header shows an icon to drag the zone by. */
   dragHint?: string
 }
 
-/** Zóna: bílá plocha, nadpis se šipkou jako jedno tlačítko, vpravo doplňky. */
+/** Zone: white surface, heading with chevron as one button, extras on the right. */
 export function Panel({ title, collapsed, onToggle, extras, children, headProps, dragHint }: PanelProps) {
   return (
     <section className={`${s.panel} ${collapsed ? s.collapsed : ''}`} aria-label={title}>
@@ -37,7 +37,7 @@ export function Panel({ title, collapsed, onToggle, extras, children, headProps,
   )
 }
 
-/** Sbalený celý sloupec: svislá lišta 48 px s otočeným názvem. */
+/** A whole collapsed column: 48 px vertical rail with a rotated title. */
 export function Rail({ title, onClick }: { title: string; onClick?: () => void }) {
   return (
     <button type="button" className={s.rail} aria-expanded={false} onClick={onClick}>

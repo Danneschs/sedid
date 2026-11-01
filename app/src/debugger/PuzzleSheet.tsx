@@ -11,7 +11,7 @@ import { upperHalf, usePieceDrag, type PieceDrag } from './usePieceDrag'
 
 const addressKinds = choices(cs.puzzle.addressKinds)
 
-/** Skládačka v modálním okně. */
+/** Puzzle in a modal window. */
 export function PuzzleSheet({ state, actions }: ViewProps) {
   return (
     <Sheet open={state.puzzle.open} label={cs.puzzle.title} onClose={actions.closePuzzle}>
@@ -20,7 +20,7 @@ export function PuzzleSheet({ state, actions }: ViewProps) {
   )
 }
 
-/** Obsah skládačky: krabička dílků, plocha, nastavení vybraného dílku. */
+/** Puzzle content: piece palette, canvas, settings of the selected piece. */
 export function PuzzleContent({ state, actions }: ViewProps) {
   const { puzzle } = state
   const drag = usePieceDrag(actions)
@@ -46,7 +46,7 @@ export function PuzzleContent({ state, actions }: ViewProps) {
       ))}
       canvas={
         <Canvas
-          // Jen opravdu prázdná plocha znamená „na konec“; mezery mezi dílky drží poslední místo
+          // Only the truly empty canvas means "at the end"; gaps between pieces keep the last place
           {...drag.targetProps(e => (e.target === e.currentTarget ? { parentId: null, index: puzzle.nodes.length } : null))}
           onKeyDown={e => {
             if (e.key === 'Delete' && puzzle.selectedId) actions.removePiece(puzzle.selectedId)
@@ -81,11 +81,11 @@ type PiecesProps = {
   drag: PieceDrag
 }
 
-/** Dílky jednoho seznamu (plochy nebo bloku), bloky rekurzivně. Na cílovém místě čárkovaná mezera. */
+/** Pieces of one list (canvas or block), blocks recursively. A dashed gap at the drop place. */
 function Pieces({ nodes, parentId, selectedId, actions, drag }: PiecesProps) {
   const gapAt = (index: number) =>
     drag.target?.parentId === parentId && drag.target.index === index && (
-      // Mezera drží místo i pod kurzorem, jinak by dílky uhýbaly a mezera skákala
+      // The gap keeps its place even under the cursor, otherwise the pieces would dodge and the gap would jump
       <DropGap {...drag.targetProps(() => null)} />
     )
 
@@ -111,7 +111,7 @@ function Pieces({ nodes, parentId, selectedId, actions, drag }: PiecesProps) {
                 {...common}
                 headProps={{
                   ...pieceProps,
-                  // Horní polovina hlavičky = před blok, dolní = dovnitř na začátek
+                  // Upper half of the header = before the block, lower half = inside at the start
                   ...drag.targetProps(e => (upperHalf(e) ? before : { parentId: node.id, index: 0 })),
                 }}
                 innerProps={drag.targetProps(e =>
@@ -140,7 +140,7 @@ function Pieces({ nodes, parentId, selectedId, actions, drag }: PiecesProps) {
 
 type PieceSettingsProps = { node: PuzzleNode; canMoveUp: boolean; canMoveDown: boolean; actions: DebuggerActions }
 
-/** Nastavení vybraného dílku: adresa a parametry příkazu s popisky nad poli. */
+/** Settings of the selected piece: address and command parameters with labels above the fields. */
 function PieceSettings({ node, canMoveUp, canMoveDown, actions }: PieceSettingsProps) {
   return (
     <Settings

@@ -14,7 +14,7 @@ const shortcuts: [string, string][] = [
   [cs.about.deleteKey, cs.about.deletePiece],
 ]
 
-/** Okno „O programu“: k čemu nástroj je a klávesové zkratky. */
+/** "O programu" (About) window: what the tool is for and the keyboard shortcuts. */
 export function AboutSheet({ state, actions }: ViewProps) {
   return (
     <Sheet open={state.aboutOpen} label={cs.about.title} size="small" onClose={actions.closeAbout}>

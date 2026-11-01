@@ -2,19 +2,19 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import s from './Controls.module.css'
 
-/** „Krok (F10)“: popisek se zkratkou pro title. */
+/** "Krok (F10)": label with its shortcut, for title. */
 const withShortcut = (label: string, shortcut?: string) => (shortcut ? `${label} (${shortcut})` : label)
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'marker' | 'ghost' | 'danger'
   size?: 'main' | 'step' | 'ctl'
   icon?: IconName
-  /** Klávesová zkratka, ukáže se v title. */
+  /** Keyboard shortcut, shown in title. */
   shortcut?: string
   children: string
 }
 
-/** Tlačítko s textem. Primary = jediná hlavní akce, marker = jen „Krok“. */
+/** Button with text. Primary = the single main action, marker = only "Krok" (Step). */
 export function Button({ variant = 'ghost', size = 'ctl', icon, shortcut, children, className, ...rest }: ButtonProps) {
   return (
     <button
@@ -37,7 +37,7 @@ type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'ghost' | 'round'
 }
 
-/** Vzácnější akce: jen ikona, popisek v aria-label a title (se zkratkou). */
+/** Rarer actions: icon only, label in aria-label and title (with shortcut). */
 export function IconButton({ icon, label, shortcut, size = 'ctl', variant = 'ghost', className, ...rest }: IconButtonProps) {
   return (
     <button
@@ -52,7 +52,7 @@ export function IconButton({ icon, label, shortcut, size = 'ctl', variant = 'gho
   )
 }
 
-/** Bílá pilulka s průhlednými tlačítky uvnitř. */
+/** White pill with transparent buttons inside. */
 export function ButtonGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label} className={s.group}>
@@ -63,7 +63,7 @@ export function ButtonGroup({ label, children }: { label: string; children: Reac
 
 type ToggleProps = { label: string; hint?: string; checked: boolean; onChange?: (checked: boolean) => void }
 
-/** Přepínač jako pilulka. Skutečné zaškrtávátko zůstává, jen je restylované. */
+/** Toggle as a pill. The real checkbox stays, it is only restyled. */
 export function TogglePill({ label, hint, checked, onChange }: ToggleProps) {
   return (
     <label className={s.toggle} title={hint}>
@@ -71,7 +71,7 @@ export function TogglePill({ label, hint, checked, onChange }: ToggleProps) {
         type="checkbox"
         title={hint}
         checked={checked}
-        // bez onChange je přepínač jen ukázka; readOnly utiší varování Reactu
+        // without onChange the toggle is only a demo; readOnly silences the React warning
         readOnly={!onChange}
         onChange={e => onChange?.(e.target.checked)}
       />
@@ -80,10 +80,10 @@ export function TogglePill({ label, hint, checked, onChange }: ToggleProps) {
   )
 }
 
-/** Možnost pro Select, Tabs a ChoicePills: hodnota pro logiku, popisek pro člověka. */
+/** Option for Select, Tabs and ChoicePills: value for the logic, label for humans. */
 export type Choice<T extends string> = { value: T; label: string }
 
-/** Společné props všech výběrů jedné možnosti. */
+/** Common props of all single-choice selectors. */
 export type ChoiceProps<T extends string> = {
   label: string
   options: Choice<T>[]
@@ -91,7 +91,7 @@ export type ChoiceProps<T extends string> = {
   onChange?: (value: T) => void
 }
 
-/** Výběr jako pilulka (rychlost přehrávání, kódování). */
+/** Select as a pill (playback speed, encoding). */
 export function Select<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
   return (
     <span className={s.selectWrap}>
@@ -110,9 +110,9 @@ export function Select<T extends string>({ label, options, value, onChange }: Ch
 }
 
 /**
- * Záložky v hlavičce zóny. Aktivní je tmavá pilulka.
- * Pro čtečky je to skupina přepínacích tlačítek (aria-pressed): plný vzor tablist by
- * potřeboval tabpanely a ovládání šipkami, které tu nemá smysl.
+ * Tabs in a zone header. The active one is a dark pill.
+ * For screen readers it is a group of toggle buttons (aria-pressed): the full tablist pattern would
+ * need tabpanels and arrow-key control, which make no sense here.
  */
 export function Tabs<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
   return (
@@ -132,19 +132,20 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Choi
   )
 }
 
+/** Color variant of a Chip. */
 export type ChipKind = 'pattern' | 'hold' | 'output' | 'skipped' | 'changed' | 'neutral'
 
-/** Malý štítek. Barvy stavů stejné jako rámečky hodnot. */
+/** Small chip. State colors match the value boxes. */
 export function Chip({ kind = 'neutral', children }: { kind?: ChipKind; children: ReactNode }) {
   return <span className={`${s.chip} ${s[`chip_${kind}`]}`}>{children}</span>
 }
 
-/** Kód příkazu ve žlutém štítku (hero, nápovědy). */
+/** Command code in a yellow chip (hero, hints). */
 export function CodeChip({ children }: { children: ReactNode }) {
   return <code className={s.codeChip}>{children}</code>
 }
 
-/** Kontextová pilulka nad hero větou. První je tmavá. */
+/** Context pill above the hero sentence. The first one is dark. */
 export function ContextPill({ dark, children }: { dark?: boolean; children: ReactNode }) {
   return <span className={`${s.context} ${dark ? s.contextDark : ''}`}>{children}</span>
 }

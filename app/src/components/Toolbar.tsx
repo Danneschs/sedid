@@ -3,7 +3,7 @@ import { cs } from '../cs'
 import { Icon } from './Icon'
 import s from './Toolbar.module.css'
 
-/** Značka: slovo „sed“ v mono na akcentu, pootočené o −3°. */
+/** Brand: the word "sed" in mono on the accent, rotated by −3°. */
 export function Brand() {
   return (
     <h1 className={s.brand}>
@@ -12,7 +12,7 @@ export function Brand() {
   )
 }
 
-/** Lišta akcí 72 px: značka, ovladače, vpravo globální ikony. */
+/** 72 px action bar: brand, controls, global icons on the right. */
 export function ActionBar({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <div className={s.bar}>
@@ -25,7 +25,7 @@ export function ActionBar({ children, end }: { children: ReactNode; end?: ReactN
 
 type OptionsRowProps = { collapsed?: boolean; onToggle?: () => void; summary: string; children: ReactNode }
 
-/** Sbalitelný řádek přepínačů. Sbalený ukazuje souhrn zapnutých voleb. */
+/** Collapsible options row. When collapsed it shows a summary of the enabled options. */
 export function OptionsRow({ collapsed, onToggle, summary, children }: OptionsRowProps) {
   return (
     <div className={s.options}>

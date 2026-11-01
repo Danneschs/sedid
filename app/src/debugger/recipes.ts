@@ -1,6 +1,6 @@
 import type { Recipe } from './types'
 
-// Známé idiomy GNU sedu. Před vydáním je ověřit proti skutečnému sedu (viz brief: každý recept ověřený).
+/** Well-known GNU sed idioms. Verify them against real sed before release (see brief: every recipe verified). */
 export const recipes: Recipe[] = [
   { id: 'tac', title: 'Obrátit pořadí řádků', script: '1!G;h;$!d' },
   { id: 'count', title: 'Spočítat řádky', script: '$=' },

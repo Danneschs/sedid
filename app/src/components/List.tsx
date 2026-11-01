@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import s from './List.module.css'
 
-/** Prázdný stav: výzva k akci, volitelně s tlačítkem. */
+/** Empty state: call to action, optionally with a button. */
 export function EmptyNote({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className={s.empty}>
@@ -11,15 +11,16 @@ export function EmptyNote({ children, action }: { children: ReactNode; action?: 
   )
 }
 
+/** Item of ItemList; detail is shown in mono under the title. */
 export type ListItem = { id: string; title: string; detail?: string }
 
 type ItemListProps = {
   items: ListItem[]
-  /** Akce u každé položky, třeba tlačítko „Vložit recept“. */
+  /** Action for each item, e.g. the "Vložit recept" (Insert recipe) button. */
   action?: (item: ListItem) => ReactNode
 }
 
-/** Seznam položek (recepty, uložené skripty, soubory): název, ukázka v mono, akce vpravo. */
+/** List of items (recipes, saved scripts, files): title, mono preview, actions on the right. */
 export function ItemList({ items, action }: ItemListProps) {
   return (
     <ul className={s.list}>
@@ -36,7 +37,7 @@ export function ItemList({ items, action }: ItemListProps) {
   )
 }
 
-/** Klávesové zkratky: klávesa vlevo, co dělá vpravo. */
+/** Keyboard shortcuts: key on the left, what it does on the right. */
 export function ShortcutList({ items }: { items: [key: string, label: string][] }) {
   return (
     <dl className={s.shortcuts}>

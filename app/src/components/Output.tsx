@@ -3,13 +3,13 @@ import s from './Output.module.css'
 
 type OutputProps = {
   before: string
-  /** Výstup aktuálního kroku, zvýrazní se žlutě. */
+  /** Output of the current step, highlighted in yellow. */
   fresh?: string
-  /** Text, když není co ukázat. */
+  /** Text when there is nothing to show. */
   empty: string
 }
 
-/** Plocha výstupu. Přepínač Do kroku / Celý a akce patří do nadpisu nad ní. */
+/** Output area. The "Do kroku / Celý" switch and the actions belong in the heading above it. */
 export function Output({ before, fresh, empty }: OutputProps) {
   return (
     <pre className={s.text}>

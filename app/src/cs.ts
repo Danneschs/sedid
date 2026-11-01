@@ -1,14 +1,14 @@
-// Všechny texty rozhraní na jednom místě. Tabulka příkazů je společná pro hero, skládačku i nápovědy.
+// All UI texts in one place. The command table is shared by the hero, the puzzle and hints.
 import type { Group } from './components/puzzle/Puzzle'
 import type { Command } from './debugger/commands'
 
-/** Český plurál: 1 krok, 2–4 kroky, 0 a 5+ kroků. */
+/** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
 function plural(n: number, one: string, few: string, many: string) {
   if (n === 1) return one
   return n >= 2 && n <= 4 ? few : many
 }
 
-// Krátký název a „co příkaz dělá“ (malým písmenem, píše se za dvojtečku za kód příkazu)
+// Short name and "what the command does" (lowercase, written after a colon following the command code)
 const commands: Record<Command, [name: string, explain: string]> = {
   s: ['Nahradit', 'nahradí text odpovídající vzoru.'],
   y: ['Přepsat znaky', 'nahradí každý znak z první sady odpovídajícím znakem z druhé.'],
@@ -44,7 +44,7 @@ const commands: Record<Command, [name: string, explain: string]> = {
   '#': ['Komentář', 'poznámka pro lidi, sed ji přeskočí.'],
 }
 
-// Popisky parametrů v nastavení dílku, v pořadí jako v zápisu příkazu. Příkazy bez parametrů chybí.
+// Parameter labels in piece settings, in the order of the command syntax. Commands without parameters are missing.
 const argLabels: Partial<Record<Command, string[]>> = {
   s: ['Hledaný vzor', 'Náhrada', 'Příznaky'],
   y: ['Znaky', 'Nahradit znaky'],
@@ -66,6 +66,7 @@ const argLabels: Partial<Record<Command, string[]>> = {
   '#': ['Text'],
 }
 
+/** All UI texts. Several types in debugger/types.ts are derived from its keys. */
 export const cs = {
   brand: 'debugger',
 
@@ -97,7 +98,7 @@ export const cs = {
     encoding: 'Jak číst znaky',
   },
 
-  // [popisek pilulky, vysvětlení]
+  // [pill label, explanation]
   optionLabels: {
     n: ['-n', 'Nevypisovat pattern space na konci cyklu'],
     E: ['-E', 'Rozšířené regulární výrazy'],

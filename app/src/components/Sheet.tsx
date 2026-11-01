@@ -6,16 +6,16 @@ type SheetProps = {
   open: boolean
   label: string
   onClose?: () => void
-  /** large = skládačka přes skoro celé okno, small = krátký obsah (O programu). */
+  /** large = puzzle over almost the whole window, small = short content (About). */
   size?: 'large' | 'small'
   children: ReactNode
 }
 
-/** Modální okno nad rozmazaným pozadím. Nativní <dialog>, Esc zavře. */
+/** Modal window over a blurred background. Native <dialog>, Esc closes it. */
 export function Sheet({ open, label, onClose, size = 'large', children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
-  // <dialog> se otevírá imperativně; tady se jen srovná s prop open.
+  // <dialog> opens imperatively; here it is only synced with the open prop.
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -29,11 +29,11 @@ export function Sheet({ open, label, onClose, size = 'large', children }: SheetP
       className={`${s.sheet} ${s[size]}`}
       aria-label={label}
       onCancel={e => {
-        // Esc: o zavření rozhoduje stav, ne prohlížeč
+        // Esc: the state decides about closing, not the browser
         e.preventDefault()
         onClose?.()
       }}
-      // Prohlížeč může dialog zavřít i sám (druhé Esc); stav se pak musí dozvědět.
+      // The browser may close the dialog by itself (second Esc); the state must then learn about it.
       onClose={() => {
         if (open) onClose?.()
       }}
@@ -45,7 +45,7 @@ export function Sheet({ open, label, onClose, size = 'large', children }: SheetP
 
 type SheetCardProps = { title: string; closeLabel: string; onClose?: () => void; children: ReactNode }
 
-/** Obsah malého okna: nadpis s křížkem a text pod ním. */
+/** Content of a small window: heading with a close button and text below it. */
 export function SheetCard({ title, closeLabel, onClose, children }: SheetCardProps) {
   return (
     <div className={s.card}>

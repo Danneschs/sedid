@@ -1,7 +1,7 @@
 import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import s from './Layout.module.css'
 
-/** Celé okno: lišta nahoře, sloupce zón pod ní. Stránka se neposouvá, posouvají se zóny. */
+/** The whole window: bar on top, zone columns below it. The page doesn't scroll, the zones do. */
 export function Shell({ top, children }: { top: ReactNode; children: ReactNode }) {
   return (
     <div className={s.shell}>
@@ -11,26 +11,27 @@ export function Shell({ top, children }: { top: ReactNode; children: ReactNode }
   )
 }
 
-/** Řada sloupců zón, hlavní obsah stránky. Mezi sloupci jsou táhla (Splitter). */
+/** Row of zone columns, the main page content. Splitters sit between the columns. */
 export function Columns({ children }: { children: ReactNode }) {
   return <main className={s.columns}>{children}</main>
 }
 
-/** Sloupec zón pod sebou. grow = poměrná šířka vůči ostatním sloupcům. */
+/** Column of zones stacked vertically. grow = width relative to the other columns. */
 export function Column({ grow, children }: { grow: number; children: ReactNode }) {
   return <div className={s.column} style={{ flexGrow: grow }}>{children}</div>
 }
 
+/** Side of a zone where a dragged zone would land. */
 export type DropSide = 'before' | 'after' | 'left' | 'right'
 
 type ZoneSlotProps = HTMLAttributes<HTMLDivElement> & {
-  /** Poměrná výška ve sloupci; bez ní (sbalená zóna) má slot jen výšku obsahu. */
+  /** Relative height in the column; without it (collapsed zone) the slot only has its content's height. */
   grow?: number
-  /** Kam by tažená zóna zapadla; ukáže se čárkovaná plocha. */
+  /** Where a dragged zone would land; a dashed area is shown. */
   drop?: DropSide | null
 }
 
-/** Místo pro jednu zónu ve sloupci. Přijímá puštění tažené zóny. */
+/** Slot for one zone in a column. Accepts a dropped zone. */
 export function ZoneSlot({ grow, drop, children, ...rest }: ZoneSlotProps) {
   return (
     <div className={`${s.slot} ${grow === undefined ? s.fixed : ''}`} style={{ flexGrow: grow }} {...rest}>
@@ -41,29 +42,29 @@ export function ZoneSlot({ grow, drop, children, ...rest }: ZoneSlotProps) {
 }
 
 type SplitterProps = {
-  /** columns = táhlo mezi sloupci (táhne se do stran), rows = mezi zónami nad sebou. */
+  /** columns = handle between columns (dragged sideways), rows = between stacked zones. */
   direction: 'columns' | 'rows'
   label: string
-  /** Nový podíl předchozího souseda na velikosti obou sousedů (0–1). */
+  /** New share of the previous neighbor in the size of both neighbors (0–1). */
   onResize?: (share: number) => void
-  /** Bez táhla, jen mezera (vedle sbalené zóny není co roztahovat). */
+  /** No handle, just a gap (nothing to resize next to a collapsed zone). */
   disabled?: boolean
-  /** Nejmenší velikost souseda v px; u sloupců výchozí --min-column. */
+  /** Minimum neighbor size in px; defaults to --min-column for columns. */
   min?: number
 }
 
 const KEY_STEP: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 
-/** Nejmenší šířka sloupce z tokenu, aby CSS a táhlo říkaly totéž. */
+/** Minimum column width from the token, so CSS and the splitter agree. */
 const minColumn = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--min-column')) || 330
 
-/** Táhlo mezi dvěma sousedními prvky (předchozím a následujícím). Myší i šipkami. */
+/** Handle between two neighboring elements (previous and next). Works with mouse and arrow keys. */
 export function Splitter({ direction, label, onResize, disabled, min }: SplitterProps) {
   const horizontal = direction === 'columns'
   const base = `${s.splitter} ${horizontal ? s.betweenColumns : s.betweenRows}`
   if (disabled || !onResize) return <div className={base} aria-hidden="true" />
 
-  // Velikosti obou sousedů v px
+  // Sizes of both neighbors in px
   const measure = (el: HTMLElement) => {
     const prev = el.previousElementSibling!.getBoundingClientRect()
     const next = el.nextElementSibling!.getBoundingClientRect()
@@ -110,17 +111,17 @@ export function Splitter({ direction, label, onResize, disabled, min }: Splitter
   )
 }
 
-/** Dvě části vedle sebe uvnitř zóny (program | stavy). */
+/** Two parts side by side inside a zone (program | states). */
 export function Split({ children }: { children: ReactNode }) {
   return <div className={s.split}>{children}</div>
 }
 
-/** Svislý sled bloků uvnitř zóny s jednotnou mezerou. grow = vyplnit zbytek výšky zóny. */
+/** Vertical sequence of blocks inside a zone with a uniform gap. grow = fill the rest of the zone height. */
 export function Stack({ gap = 20, grow, children }: { gap?: number; grow?: boolean; children: ReactNode }) {
   return <div className={`${s.stack} ${grow ? s.grow : ''}`} style={{ gap }}>{children}</div>
 }
 
-/** Část zóny s malým nadpisem a doplňky vpravo (Program, Výstup). */
+/** Part of a zone with a small heading and extras on the right (Program, Output). */
 export function Subsection({ title, extras, children }: { title: string; extras?: ReactNode; children: ReactNode }) {
   return (
     <div className={s.subsection}>

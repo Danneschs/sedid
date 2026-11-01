@@ -6,7 +6,7 @@ import { cs } from '../cs'
 import { timelineStep } from './describe'
 import type { ZoneProps } from './types'
 
-/** Zóna Kroky: časová osa po cyklech, klik skočí na krok. */
+/** Steps zone: timeline by cycles, a click jumps to the step. */
 export function StepsZone({ state, actions, headProps }: ZoneProps) {
   const { run } = state
   return (

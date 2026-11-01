@@ -3,7 +3,7 @@ import s from './Visible.module.css'
 
 const invisible: Record<string, string> = { ' ': '·', '\t': '⇥', '\r': '␍', '\0': '␀' }
 
-/** Text s viditelnými neviditelnými znaky: ↵ konec řádku, · mezera, ⇥ tab, ␍ CR, ␀ NUL. */
+/** Text with invisible characters made visible: ↵ newline, · space, ⇥ tab, ␍ CR, ␀ NUL. */
 export function Visible({ text }: { text: string }) {
   const out: ReactNode[] = []
   ;[...text].forEach((ch, i) => {

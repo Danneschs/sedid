@@ -1,4 +1,4 @@
-// Ikony 24×24, tah 2 px, barva z currentColor.
+// Icons 24×24, 2 px stroke, color from currentColor.
 const paths = {
   run: <path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none" />,
   restart: <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></>,
@@ -22,8 +22,10 @@ const paths = {
   grip: <><circle cx="9" cy="6" r="1.2" /><circle cx="15" cy="6" r="1.2" /><circle cx="9" cy="12" r="1.2" /><circle cx="15" cy="12" r="1.2" /><circle cx="9" cy="18" r="1.2" /><circle cx="15" cy="18" r="1.2" /></>,
 }
 
+/** Name of an available icon. */
 export type IconName = keyof typeof paths
 
+/** Decorative inline SVG icon (aria-hidden); the label belongs to its button. */
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg

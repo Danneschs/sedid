@@ -1,4 +1,4 @@
-/* Barvy skupin: každá třída nastaví --c, dílek z ní kreslí plochu i výstupek */
+/* Group colors: each class sets --c, the piece draws its body and tab from it */
 .edit { --c: var(--g-edit); }
 .print { --c: var(--g-print); }
 .hold { --c: var(--g-hold); }
@@ -7,7 +7,7 @@
 .file { --c: var(--g-file); }
 .struct { --c: var(--g-struct); }
 
-/* --bg = barva plochy pod dílkem; zářez se kreslí v ní */
+/* --bg = color of the surface under the piece; the notch is drawn in it */
 .palette { --bg: var(--sunken); }
 .canvas { --bg: var(--surface); }
 
@@ -37,11 +37,11 @@
   outline-offset: 2px;
 }
 
-/* Fokus musí být vidět i na vybraném dílku */
+/* Focus must be visible on a selected piece too */
 .piece[aria-pressed='true']:focus-visible,
 .blockHead[aria-pressed='true']:focus-visible { outline-color: var(--signal); }
 
-/* Zářez nahoře */
+/* Notch on top */
 .piece::before,
 .blockHead::before {
   content: '';
@@ -54,7 +54,7 @@
   background: var(--bg);
 }
 
-/* Výstupek dole */
+/* Tab at the bottom */
 .piece::after,
 .blockHead::after,
 .blockJaw::after {
@@ -85,14 +85,14 @@
   font-size: 13.5px;
 }
 
-/* Na ploše dílky na sebe dosedají, výstupek vyplní zářez dalšího. V krabičce jsou volně. */
+/* On the canvas pieces sit on each other, the tab fills the next piece's notch. In the palette they are spaced out. */
 .stack {
   display: flex;
   flex-direction: column;
 }
 .palette .stack { gap: 12px; }
 
-/* C-blok */
+/* C-block */
 .block {
   display: flex;
   flex-direction: column;
@@ -115,7 +115,7 @@
   border-top-left-radius: 0;
 }
 
-/* Cílová mezera */
+/* Drop gap */
 .gap {
   margin: 12px 0;
   display: flex;
@@ -128,7 +128,7 @@
   font-size: var(--fs-label);
 }
 
-/* Krabička */
+/* Palette */
 .paletteGroup {
   display: flex;
   flex-direction: column;
@@ -151,7 +151,7 @@
   background: var(--c);
 }
 
-/* Okno */
+/* Window */
 .window {
   display: flex;
   flex-direction: column;
@@ -218,7 +218,7 @@
 .result span { color: var(--graphite); font-size: var(--fs-label); }
 .result code { font-size: 16px; white-space: pre-wrap; }
 
-/* Nastavení dílku */
+/* Piece settings */
 .settings {
   display: flex;
   flex-direction: column;

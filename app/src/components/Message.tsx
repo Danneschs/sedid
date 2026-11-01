@@ -10,7 +10,7 @@ type MessageProps = {
   onClose?: () => void
 }
 
-/** Zpráva pod lištou nebo v zóně. Bez rámečku, rozlišená pozadím. Křížek jen s onClose. */
+/** Message under the toolbar or in a zone. No border, distinguished by background. Close button only with onClose. */
 export function Message({ kind, children, action, onClose }: MessageProps) {
   return (
     <div className={`${s.message} ${s[kind]}`} role={kind === 'error' ? 'alert' : 'status'}>

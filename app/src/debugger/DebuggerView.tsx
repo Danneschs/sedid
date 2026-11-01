@@ -20,15 +20,15 @@ const zoneViews: Record<ZoneId, ComponentType<ZoneProps>> = {
   steps: StepsZone,
 }
 
-/** Rozdělí společnou velikost dvou sousedů podle podílu prvního (0–1). */
+/** Splits the combined size of two neighbors by the share of the first one (0–1). */
 const split = (a: number, b: number, share: number) => [(a + b) * share, (a + b) * (1 - share)]
 
-/** Celé okno debuggeru. Všechno, co ukazuje, je ve state; všechno, co dělá, jde přes actions. */
+/** The whole debugger window. Everything it shows is in state; everything it does goes through actions. */
 export function DebuggerView({ state, actions }: ViewProps) {
   useShortcuts({ state, actions })
   const drag = useZoneDrag(actions)
   const { columns, widths, heights, collapsed } = state.layout
-  // Sloupec se všemi zónami sbalenými se zúží na svislou lištu
+  // A column with all zones collapsed narrows to a vertical rail
   const isRail = (col: ZoneId[]) => col.every(z => collapsed[z])
 
   function resizeColumns(i: number, share: number) {

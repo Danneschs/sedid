@@ -3,9 +3,11 @@ import { cs } from '../cs'
 import { Chip } from './Controls'
 import s from './Timeline.module.css'
 
+/** Tag of a timeline step: what changed, or that it was skipped. */
 export type StepTag = keyof typeof cs.steps.tags
-/** Řádek časové osy. mono = popisek je kód (příkaz), ne věta. */
+/** Timeline row. mono = the label is code (a command), not a sentence. */
 export type Step = { n: number; label: string; mono?: boolean; tags: StepTag[] }
+/** Timeline steps of one sed cycle. */
 export type Cycle = { n: number; steps: Step[] }
 
 type TimelineProps = {
@@ -16,9 +18,9 @@ type TimelineProps = {
   onSelect?: (step: number) => void
 }
 
-/** Časová osa kroků po cyklech. Aktuální krok žlutě, minulé šedě. */
+/** Timeline of steps by cycles. Current step in yellow, past ones grey. */
 export function Timeline({ cycles, current, hiddenBefore, hiddenAfter, onSelect }: TimelineProps) {
-  // Aktuální krok se po změně sám posune do zorného pole (při prvním vykreslení ne, posunula by se celá stránka)
+  // The current step scrolls into view after a change (not on first render, the whole page would scroll)
   const currentRef = useRef<HTMLButtonElement>(null)
   const shownStep = useRef(current)
   useEffect(() => {

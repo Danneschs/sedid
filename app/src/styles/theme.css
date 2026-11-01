@@ -4,48 +4,48 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
-/* Design tokeny sed debuggeru. Každá barva má jednu roli, viz komentáře. */
+/* sed debugger design tokens. Every color has one role, see the comments. */
 :root {
-  /* Neutrální plochy: studená modrošedá „sešitová“ */
-  --paper: #d9dfe7;          /* pozadí stránky */
-  --surface: #ffffff;        /* plochy zón, karty */
-  --sunken: #edf0f4;         /* prohlubně: pole, kód, záložky */
-  --ink: #16191f;            /* text, tmavé pilulky */
-  --graphite: #525c68;       /* vedlejší text, ikony */
-  --rule: #d3d9e1;           /* jemné dělení, zakázané prvky */
-  --rule-strong: #aab4c1;    /* neviditelné znaky */
+  /* Neutral surfaces: cool blue-grey "notebook" */
+  --paper: #d9dfe7;          /* page background */
+  --surface: #ffffff;        /* zone surfaces, cards */
+  --sunken: #edf0f4;         /* sunken: fields, code, tabs */
+  --ink: #16191f;            /* text, dark pills */
+  --graphite: #525c68;       /* secondary text, icons */
+  --rule: #d3d9e1;           /* fine dividers, disabled elements */
+  --rule-strong: #aab4c1;    /* invisible characters */
 
-  /* Jediný akcent: školní inkoust. Hlavní akce, zapnuté volby, fokus, odkazy */
+  /* The only accent: school ink. Main action, enabled options, focus, links */
   --signal: #1d4ea0;
   --signal-hover: #163f84;
   --signal-soft: #e4ebf7;
 
-  /* Zvýrazňovač: jen „tady jsi“ a „změněno“ */
+  /* Highlighter: only "you are here" and "changed" */
   --marker: #ffe14d;
   --marker-hover: #ffd61f;
-  --marker-edge: #c9a300;      /* pruh postupu */
+  --marker-edge: #c9a300;      /* progress bar */
 
-  /* Dva stavy sedu */
+  /* The two sed states */
   --pattern: #0b7556;
   --pattern-soft: #dcf0e7;
   --hold: #7a3aa6;
   --hold-soft: #f1e6f8;
 
-  /* Breakpointy, chyby, mazání */
+  /* Breakpoints, errors, deleting */
   --stop: #c3302a;
   --stop-soft: #fbe9e7;
   --warn-soft: #fff3d1;
 
-  /* Skupiny dílků skládačky (bílý text ≥ 4,5 : 1) */
-  --g-edit: #0b7556;     /* úpravy, rodina pattern space */
-  --g-print: #1d63b0;    /* výpis */
-  --g-hold: #7a3aa6;     /* druhý stav, rodina hold space */
-  --g-flow: #b0500c;     /* tok */
-  --g-jump: #b3305f;     /* skoky */
-  --g-file: #4f5b69;     /* soubory */
-  --g-struct: #806300;   /* struktura */
+  /* Puzzle piece groups (white text ≥ 4.5 : 1) */
+  --g-edit: #0b7556;     /* editing, pattern space family */
+  --g-print: #1d63b0;    /* printing */
+  --g-hold: #7a3aa6;     /* second state, hold space family */
+  --g-flow: #b0500c;     /* flow */
+  --g-jump: #b3305f;     /* jumps */
+  --g-file: #4f5b69;     /* files */
+  --g-struct: #806300;   /* structure */
 
-  /* Typografie */
+  /* Typography */
   --font-ui: 'Lexend', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --fs-base: 15.5px;
@@ -56,20 +56,20 @@
   --fs-zone: 18px;
   --fs-label: 14.5px;
 
-  /* Tvary a rozestupy */
+  /* Shapes and spacing */
   --r-panel: 18px;
   --r-control: 10px;
   --r-chip: 7px;
   --gap-window: 24px;
   --gap-zone: 16px;
-  --min-column: 330px;       /* nejužší sloupec zón (vejdou se do něj záložky Skriptu); táhlo užší nedovolí */
+  --min-column: 330px;       /* narrowest zone column (fits the Script tabs); the splitter won't allow narrower */
   --pad-zone: 20px;
   --h-main: 46px;
   --h-step: 40px;
   --h-ctl: 36px;
   --shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
 
-  /* Pohyb */
+  /* Motion */
   --t-fast: 120ms;
   --t-sheet: 160ms;
 

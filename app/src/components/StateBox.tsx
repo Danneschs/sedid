@@ -8,7 +8,7 @@ type StateBoxProps = {
   changed?: boolean
 }
 
-/** Hodnota jednoho ze dvou stavů sedu. Při změně plný rámeček a žlutý štítek. */
+/** Value of one of the two sed states. When changed: full border and a yellow flag. */
 export function StateBox({ kind, value, changed }: StateBoxProps) {
   return (
     <div className={`${s.state} ${s[kind]} ${changed ? s.changed : ''}`}>

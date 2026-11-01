@@ -11,7 +11,7 @@ import type { ViewProps, ZoneProps } from './types'
 
 const modes = choices(cs.scriptModes)
 
-/** Zóna Skript: text, vstup do skládačky, recepty a uložené skripty. */
+/** Script zone: text, entry to the puzzle, recipes and saved scripts. */
 export function ScriptZone({ state, actions, headProps }: ZoneProps) {
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const error = state.scriptError
@@ -58,7 +58,7 @@ function ScriptBody({ state, actions, editorRef }: ViewProps & { editorRef: RefO
     case 'text':
       return editor
     case 'blocks':
-      // Text skriptu zůstává vidět, aby se člověk učil syntaxi.
+      // The script text stays visible so the user learns the syntax.
       return (
         <>
           <div>
@@ -106,7 +106,7 @@ function ScriptBody({ state, actions, editorRef }: ViewProps & { editorRef: RefO
   }
 }
 
-/** Přesune kurzor v editoru na začátek řádku (čísla od 1). Čistě věc zobrazení, logika o tom neví. */
+/** Moves the editor caret to the start of a line (numbered from 1). Purely a view concern, the logic doesn't know about it. */
 function focusLine(ref: RefObject<HTMLTextAreaElement | null>, line: number) {
   const area = ref.current
   if (!area) return

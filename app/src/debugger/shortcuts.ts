@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Run, ViewProps } from './types'
 
-/** Kam se dá krokovat. Sdílí to lišta (zakázaná tlačítka) i klávesové zkratky. */
+/** Where stepping can go. Shared by the toolbar (disabled buttons) and the keyboard shortcuts. */
 export function stepping(run: Run | null) {
   return {
     atStart: !run || run.current.step <= 1,
@@ -9,16 +9,16 @@ export function stepping(run: Run | null) {
   }
 }
 
-/** Klávesové zkratky okna: F10 krok, Shift+F10 zpět, F5 běž, F9 breakpoint, Ctrl+Enter spustit. */
+/** Window keyboard shortcuts: F10 step, Shift+F10 back, F5 run to breakpoint, F9 breakpoint, Ctrl+Enter run. */
 export function useShortcuts({ state, actions }: ViewProps) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      // V otevřeném okně platí jen jeho klávesy (Esc řeší <dialog>)
+      // In an open window only its own keys apply (Esc is handled by <dialog>)
       if (state.puzzle.open || state.aboutOpen) return
       const { atStart, atEnd } = stepping(state.run)
       const line = state.run?.current.programLine
 
-      // [platí pro stisk, akce, smí se teď provést]
+      // [matches the key press, action, allowed right now]
       const bindings: [boolean, () => void, boolean][] = [
         [e.key === 'Enter' && (e.ctrlKey || e.metaKey), actions.run, true],
         [e.key === 'F10' && e.shiftKey, actions.stepBack, !atStart],
@@ -28,7 +28,7 @@ export function useShortcuts({ state, actions }: ViewProps) {
       ]
       const hit = bindings.find(([matches]) => matches)
       if (!hit) return
-      // F5 by jinak obnovil stránku, F10 v některých prohlížečích otevře menu
+      // F5 would otherwise reload the page, F10 opens a menu in some browsers
       e.preventDefault()
       if (hit[2]) hit[1]()
     }
