@@ -1,0 +1,150 @@
+diff --git a/sed/execute.c b/sed/execute.c
+index 485bca7..e9e8fc4 100644
+--- a/sed/execute.c
++++ b/sed/execute.c
+@@ -1272,6 +1272,78 @@ debug_print_line (struct line *ln)
+   putchar ('\n');
+ }
+ 
++/* SEDid trace (env SED_TRACE=<step limit>): one JSON record per step,
++   written to stdout after "\x1e" so it stays in order with the output.
++   A command's record is written once it finished (state after the step). */
++static bool trace;
++static unsigned long trace_left;
++static const struct sed_cmd *trace_cmd;
++static bool trace_skipped;
++
++static void
++trace_str (const struct line *ln)
++{
++  const unsigned char *p = (const unsigned char *)
++                           (ln->active ? ln->active : ln->text);
++  size_t l = ln->length;
++
++  putchar ('"');
++  for (; l--; p++)
++    if (*p == '"' || *p == '\\')
++      printf ("\\%c", *p);
++    else if (*p < 0x20)
++      printf ("\\u%04x", *p);
++    else
++      putchar (*p);
++  putchar ('"');
++}
++
++static void
++trace_begin (const char *event)
++{
++  printf ("\x1e{\"e\":\"%s\"", event);
++}
++
++/* Ends a record with the current line number, pattern and hold space. */
++static void
++trace_state (const struct input *input)
++{
++  printf (",\"line\":%lu,\"p\":", input->line_number);
++  trace_str (&line);
++  fputs (",\"h\":", stdout);
++  trace_str (&hold);
++  fputs ("}\n", stdout);
++}
++
++/* Writes the record of the command that just finished, if any. */
++static void
++trace_flush (const struct vector *vec, const struct input *input)
++{
++  if (!trace_cmd)
++    return;
++  trace_begin ("cmd");
++  printf (",\"i\":%ld,\"skip\":%s", (long) (trace_cmd - vec->v),
++          trace_skipped ? "true" : "false");
++  trace_state (input);
++  trace_cmd = NULL;
++}
++
++/* Remembers the command about to run; stops sed when the step limit is hit
++   (e.g. an endless ":a;ba" loop). */
++static void
++trace_start (const struct sed_cmd *cmd, bool run)
++{
++  if (trace_left-- == 0)
++    {
++      trace_begin ("limit");
++      fputs ("}\n", stdout);
++      exit (EXIT_PANIC);
++    }
++  trace_cmd = cmd;
++  /* '{' jumps past its block when its (negated) address matches */
++  trace_skipped = cmd->cmd == '{' ? run : !run;
++}
++
+ /* Execute the program `vec' on the current input line.
+    Return exit status if caller should quit, -1 otherwise. */
+ static int
+@@ -1290,7 +1362,13 @@ execute_program (struct vector *vec, struct input *input)
+           debug_print_command (vec, cur_cmd);
+         }
+ 
+-      if (match_address_p (cur_cmd, input) != cur_cmd->addr_bang)
++      if (trace)
++        trace_flush (vec, input);
++      bool run = match_address_p (cur_cmd, input) != cur_cmd->addr_bang;
++      if (trace)
++        trace_start (cur_cmd, run);
++
++      if (run)
+         {
+           switch (cur_cmd->cmd)
+             {
+@@ -1646,6 +1724,8 @@ execute_program (struct vector *vec, struct input *input)
+ 
+     if (debug)
+       debug_print_end_of_cycle ();
++    if (trace)
++      trace_flush (vec, input);
+     if (!no_default_output)
+       output_line (line.active, line.length, line.chomped, &output_file);
+     return -1;
+@@ -1678,6 +1758,22 @@ process_files (struct vector *the_program, char **argv)
+   input.read_fn = read_always_fail;
+   input.fp = NULL;
+ 
++  const char *trace_env = getenv ("SED_TRACE");
++  trace = trace_env != NULL;
++  if (trace)
++    {
++      trace_left = strtoul (trace_env, NULL, 10);
++      /* the code of command i is the text up to the next record
++         (a, i, c texts can span lines) */
++      for (size_t i = 0; i < the_program->v_length; ++i)
++        {
++          printf ("\x1e{\"e\":\"code\",\"i\":%zu}\n", i);
++          debug_print_command (the_program, &the_program->v[i]);
++        }
++      trace_begin ("run");
++      fputs ("}\n", stdout);
++    }
++
+   status = EXIT_SUCCESS;
+   while (read_pattern_space (&input, the_program, false))
+     {
+@@ -1686,8 +1782,19 @@ process_files (struct vector *the_program, char **argv)
+           debug_print_input (&input);
+           debug_print_line (&line);
+         }
++      if (trace)
++        {
++          trace_begin ("read");
++          trace_state (&input);
++        }
+ 
+       status = execute_program (the_program, &input);
++      if (trace)
++        {
++          trace_flush (the_program, &input);
++          trace_begin ("end");
++          trace_state (&input);
++        }
+       if (status == -1)
+         status = EXIT_SUCCESS;
+       else

@@ -7,7 +7,7 @@
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"lint": "oxlint",
-		"check": "node --experimental-strip-types --no-warnings src/debugger/logic/model.check.ts && node --experimental-strip-types --no-warnings src/puzzle/model.check.ts",
+		"check": "node --experimental-strip-types --no-warnings src/debugger/logic/model.check.ts && node --experimental-strip-types --no-warnings src/puzzle/model.check.ts && node --experimental-strip-types --no-warnings src/debugger/sed/runSed.check.ts",
 		"preview": "vite preview",
 		"format": "prettier --write ."
 	},

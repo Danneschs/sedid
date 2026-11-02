@@ -9,6 +9,7 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 | Work folder | What | Wiki |
 |---|---|---|
 | `app/` | SEDid web app: sed debugger + (planned) guide and puzzle (React + Vite + TS) | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
 Repo root: `.gitignore` ignores LaTeX build files (`*.aux`, `*.log`, `*.nav`, `*.out`, `*.snm`, `*.toc`, `*.vrb`, `*.synctex.gz`, …). Git branches: `main`, `ui-debugger`.
@@ -22,8 +23,8 @@ Repo root: `.gitignore` ignores LaTeX build files (`*.aux`, `*.log`, `*.nav`, `*
 - App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder), **Debugger** (route `/debugger`, default), **Skládačka** (puzzle in a modal, opened from the navbar), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal).
 - Debugger: shows step by step what GNU `sed` does with each input line (pattern space, hold space, jumps, output).
 - Puzzle: builds a sed script from colored pieces; the resulting script is shown under the canvas. It is not connected to the debugger.
-- Current state: **UI only**. Every UI action works on real state, but running sed is faked: `Spustit` (Run) loads a hand-written trace of `1!G;h;$!d` on input `A\nB\nC` (`demoEngine` in [app/src/debugger/state/demo.md](app/src/debugger/state/demo.md)). The planned sed.wasm integration replaces `demoEngine` and its calls in `useDebugger`; components stay unchanged.
-- Not implemented yet: real sed, text → puzzle pieces conversion (only pieces → text exists), puzzle → debugger transfer, auto-saving script/input/pieces, share by link (modal is a placeholder), moving zones by keyboard, guide content.
+- Current state: **UI only**. Every UI action works on real state, but running sed is faked: `Spustit` (Run) loads a hand-written trace of `1!G;h;$!d` on input `A\nB\nC` (`demoEngine` in [app/src/debugger/state/demo.md](app/src/debugger/state/demo.md)). Real GNU sed already runs as WebAssembly with a step trace ([app/src/debugger/sed/runSed.md](app/src/debugger/sed/runSed.md)), but is not connected to `useDebugger` yet.
+- Not implemented yet: connecting `runSed` to the debugger (replacing `demoEngine`), text → puzzle pieces conversion (only pieces → text exists), puzzle → debugger transfer, auto-saving script/input/pieces, share by link (modal is a placeholder), moving zones by keyboard, guide content.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -39,6 +40,7 @@ Repo root: `.gitignore` ignores LaTeX build files (`*.aux`, `*.log`, `*.nav`, `*
 | Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
 | Tests | none; `npm run check` runs plain assertions with Node's `--experimental-strip-types` |
+| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/debugger/sed/`, built by `sed-wasm/build.sh`) |
 
 ### Key concepts
 
@@ -57,7 +59,7 @@ Repo root: `.gitignore` ignores LaTeX build files (`*.aux`, `*.log`, `*.nav`, `*
 - `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)).
 - `npm run lint` → `oxlint`.
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
-- `npm run check` → `node --experimental-strip-types --no-warnings` on [src/debugger/logic/model.check.ts](app/src/debugger/logic/model.check.md) (zone layout), then [src/puzzle/model.check.ts](app/src/puzzle/model.check.md) (piece tree, script text).
+- `npm run check` → `node --experimental-strip-types --no-warnings` on [src/debugger/logic/model.check.ts](app/src/debugger/logic/model.check.md) (zone layout), then [src/puzzle/model.check.ts](app/src/puzzle/model.check.md) (piece tree, script text), then [src/debugger/sed/runSed.check.ts](app/src/debugger/sed/runSed.check.md) (sed.wasm trace).
 - `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
 - Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
 - Runtime: `main` → `BrowserRouter` → `App` (`useDebugger()` → `{ state, actions }`) → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide` → `GuidePage`, `/debugger` → `DebuggerPage` → `DebuggerView`, `/catalog` (dev) → `CatalogPage`, `*` → redirect to `/debugger`.
@@ -68,7 +70,7 @@ Repo root: `.gitignore` ignores LaTeX build files (`*.aux`, `*.log`, `*.nav`, `*
 |---|---|
 | npm scripts, deps | `app/package.json` |
 | TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
-| Lint config | `app/.oxlintrc.json` |
+| Lint config | `app/.oxlintrc.json` (ignores generated `src/debugger/sed/sed.mjs`, also in `.prettierignore`) |
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
 | Vite config | `app/vite.config.ts` |
 | Favicon | `app/public/favicon.svg` |
@@ -144,6 +146,11 @@ app/
         demo.ts                  demo trace + demoEngine (stand-in for sed)
         recipes.ts               built-in script recipes
         sample.ts                sampleState (catalog)
+      sed/
+        runSed.ts                runs sed.wasm, parses its trace into steps
+        runSed.check.ts          assertions against the real sed.wasm (npm run check)
+        sed.d.mts                types of the generated loader
+        sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
       logic/
         model.ts                 pure zone-layout logic
         model.check.ts           assertions for model.ts (npm run check)
@@ -163,4 +170,36 @@ app/
 - `app/src/debugger/zones/`: [ScriptZone](app/src/debugger/zones/ScriptZone.md), [InputZone](app/src/debugger/zones/InputZone.md), [DebuggerZone](app/src/debugger/zones/DebuggerZone.md), [StepsZone](app/src/debugger/zones/StepsZone.md)
 - `app/src/debugger/components/`: [CodeEditor](app/src/debugger/components/CodeEditor.md) ([css](app/src/debugger/components/CodeEditor.module.md)), [Hero](app/src/debugger/components/Hero.md) ([css](app/src/debugger/components/Hero.module.md)), [Layout](app/src/debugger/components/Layout.md) ([css](app/src/debugger/components/Layout.module.md)), [Message](app/src/debugger/components/Message.md) ([css](app/src/debugger/components/Message.module.md)), [Output](app/src/debugger/components/Output.md) ([css](app/src/debugger/components/Output.module.md)), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [StateBox](app/src/debugger/components/StateBox.md) ([css](app/src/debugger/components/StateBox.module.md)), [Timeline](app/src/debugger/components/Timeline.md) ([css](app/src/debugger/components/Timeline.module.md)), [Toolbar](app/src/debugger/components/Toolbar.md) ([css](app/src/debugger/components/Toolbar.module.md)), [Visible](app/src/debugger/components/Visible.md) ([css](app/src/debugger/components/Visible.module.md))
 - `app/src/debugger/state/`: [types](app/src/debugger/state/types.md), [useDebugger](app/src/debugger/state/useDebugger.md), [initial](app/src/debugger/state/initial.md), [demo](app/src/debugger/state/demo.md), [recipes](app/src/debugger/state/recipes.md), [sample](app/src/debugger/state/sample.md)
+- `app/src/debugger/sed/`: [runSed](app/src/debugger/sed/runSed.md), [runSed.check](app/src/debugger/sed/runSed.check.md), [sed.d](app/src/debugger/sed/sed.d.md)
 - `app/src/debugger/logic/`: [model](app/src/debugger/logic/model.md), [model.check](app/src/debugger/logic/model.check.md), [describe](app/src/debugger/logic/describe.md), [shortcuts](app/src/debugger/logic/shortcuts.md), [useZoneDrag](app/src/debugger/logic/useZoneDrag.md)
+
+---
+
+## `sed-wasm/` — GNU sed in WebAssembly
+
+### Purpose
+
+Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/debugger/sed/` and committed, so the app build does not need Emscripten.
+
+| File | What |
+|---|---|
+| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/debugger/sed/` |
+| `trace.patch` | changes `sed/execute.c` only |
+| `.gitignore` | ignores `sed-4.9/` (sources and build tree) |
+
+Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.
+
+### Trace protocol (trace.patch)
+
+Enabled by env var `SED_TRACE=<step limit>` (unset = original sed behavior; `--debug` unchanged). Records go to stdout, each as byte `\x1e` + one JSON line, interleaved in order with sed's normal output (same `FILE*`). Strings are pattern/hold bytes with `"`/`\\` escaped and bytes < 0x20 as `\u00XX`; bytes ≥ 0x80 are copied raw (UTF-8).
+
+| Record | When | Fields |
+|---|---|---|
+| `{"e":"code","i":N}` | before the run, once per command (index N into the compiled program) | followed by the command printed by sed's `debug_print_command` (one or more lines) |
+| `{"e":"run"}` | after the code records | — |
+| `{"e":"read",…}` | after a line is read into the pattern space (start of cycle) | `line`, `p`, `h` |
+| `{"e":"cmd","i":N,"skip":B,…}` | after command N finished (written when the next command starts, before autoprint, or when the cycle ends) | `skip`: address did not match (for `{`: the block was skipped, as sed implements `{` as a negated jump); `line`, `p`, `h` = state after |
+| `{"e":"end",…}` | after the cycle ended (after autoprint) | `line`, `p`, `h` |
+| `{"e":"limit"}` | when the next command would exceed the limit | sed then exits with status 4 (`EXIT_PANIC`) |
+
+Output written between two records was produced by the step of the later record; appended `a`/`r` text is written when the next line is read (before its `read` record) or at the end.
