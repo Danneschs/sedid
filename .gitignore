@@ -1,3 +1,4 @@
+# LaTeX build files (pres*/)
 *.aux
 *.fdb_*
 *.fls
@@ -8,3 +9,23 @@
 *.toc
 *.vrb
 *.synctex.gz
+
+# app/: dependencies, build output, local env files, npm logs
+node_modules
+dist
+dist-ssr
+*.local
+npm-debug.log*
+
+# sed-wasm/: downloaded GNU sed sources and build tree (build.sh)
+/sed-wasm/sed-4.9/
+
+# Personal Claude Code settings
+/.claude/settings.local.json
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?

@@ -1,0 +1,149 @@
+# sed-id — structure
+
+Entry point of the LLM-oriented wiki for the whole repo. One page per code file, at the **same path relative to the repo root** with the extension replaced by `.md` (`app/src/x/y.tsx` → `.claude/wiki/app/src/x/y.md`, `app/src/x/y.module.css` → `.claude/wiki/app/src/x/y.module.md`).
+
+## Repo overview
+
+**SEDid** — interactive debugger and command generator for the `sed` language. Semester project for the course "Formální jazyky a překladače" (ZČU FAV). Authors (per `pres1/main.tex`): Daniel Sibolerski, Jan Gabriel Feřstek.
+
+| Work folder | What | Wiki |
+|---|---|---|
+| `app/` | SEDid web app (React + Vite + TS): navbar with sections (placeholders), design tokens, shared modal and button components; no section logic | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
+| `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
+
+Repo root files:
+
+| File | What |
+|---|---|
+| `README.md` | Czech readme: description, authors, folders, npm commands, sed-wasm build, license and the notice that `sed.wasm`/`sed.mjs` are modified GNU sed 4.9 |
+| `LICENSE` | GNU GPL v3 text; the repo is GPL-3.0-or-later (required because `sed.wasm` is GPL GNU sed) |
+| `.gitignore` | the only one in the repo, sections: LaTeX build files (`*.aux`, `*.log`, …), app (`node_modules`, `dist`, `dist-ssr`, `*.local`, `npm-debug.log*`), `/sed-wasm/sed-4.9/`, `/.claude/settings.local.json`, editors/OS (`.vscode/*` except `extensions.json`, `.idea`, `.DS_Store`, `*.sw?`) |
+
+---
+
+## `app/` — SEDid web app
+
+### Purpose
+
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- Current state: **navbar, sections and styles only**. No section logic: no debugger, no puzzle, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
+- All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
+
+### Stack
+
+| Item | Value |
+|---|---|
+| UI | React 19 (`react`, `react-dom` ^19.3), function components + hooks, `StrictMode` |
+| Routing | `react-router` ^8.5, `BrowserRouter` (real paths, e.g. `/debugger`; the server must answer unknown paths with `index.html`, Vite dev/preview do) |
+| Language | TypeScript ~7.0 (`tsc -b`), `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions` |
+| Build/dev | Vite ^8.3 + `@vitejs/plugin-react` |
+| Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
+| Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/debugger/sed/sed.mjs` |
+| Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
+| Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
+| Tests | none |
+| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/debugger/sed/`, built by `sed-wasm/build.sh`) |
+
+### Key concepts
+
+- **Folder rule**: code used by 2+ sections lives in `src/shared/`; code of one section lives in that section's folder (e.g. `debugger/`). Every component has its own `*.module.css` next to it; only `src/theme.css` is global.
+- **Sections and routing** ([app/src/App.md](app/src/App.md)): one section = one file in `src/pages/` (routed pages and modals alike). `App` holds only routes, all inside the layout route `Grid` ([app/src/Grid.md](app/src/Grid.md): navbar + current page + modals; the same on every page). At most one modal is open (`ModalId`, [app/src/routes.md](app/src/routes.md)). Unknown paths redirect to `/debugger`.
+- **Components**: visual only — props for appearance plus optional `onX` callbacks, no app state. Shared ones in `shared/components/`.
+- **Texts**: components take data, not sentences; texts and the sed command table come from `cs.ts`.
+
+### Run flow (commands run in `app/`)
+
+- `npm run dev` → Vite dev server: [app/index.md](app/index.md) → [app/src/main.md](app/src/main.md) → [app/src/App.md](app/src/App.md). `/` redirects to `/debugger`.
+- `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)). Type-checks all of `src/`.
+- `npm run lint` → `oxlint`.
+- `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
+- `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
+- Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
+- Runtime: `main` → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
+
+### Config and data
+
+| What | Where |
+|---|---|
+| npm scripts, deps | `app/package.json` (name `sedid`, private) |
+| TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
+| Lint config | `app/.oxlintrc.json` (ignores generated `src/debugger/sed/sed.mjs`) |
+| Format config | `app/.prettierrc.json`, `app/.prettierignore` |
+| Vite config | `app/vite.config.ts` |
+| Favicon | `app/public/favicon.svg` |
+| Design tokens | `app/src/theme.css` |
+| UI texts, sed command table | `app/src/cs.ts` |
+| Browser storage | none |
+| Env vars | none |
+
+### Source tree
+
+```
+app/
+  index.html                     the only HTML entry, mounts /src/main.tsx
+  vite.config.ts                 Vite config: React plugin only
+  src/
+    main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
+    App.tsx                      all routes inside Grid
+    Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, icons), page (<Outlet/>), modals
+    routes.ts                    URL paths of the routed sections, ModalId
+    cs.ts                        all Czech UI texts, sed command names/explanations, arg labels
+    theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
+    pages/                       one file per section (routed page or modal)
+      GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
+      DebuggerPage.tsx           Debugger (empty)
+      PuzzleModal.tsx            Skládačka (placeholder modal)
+      AboutModal.tsx             O programu: about text + keyboard shortcuts
+      ShareModal.tsx             Sdílet odkazem (placeholder)
+    shared/                      used by 2+ sections
+      components/
+        Controls.tsx / .module.css   IconButton
+        Icon.tsx                 inline SVG icons: close, link, info
+        List.tsx / .module.css   ShortcutList
+        Sheet.tsx / .module.css  modal <dialog> and SheetCard
+      sed/
+        commands.ts              sed commands by group, Group/Command types, lookups
+    debugger/
+      sed/
+        sed.d.mts                types of the generated loader
+        sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
+```
+
+### Page index
+
+- `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
+- `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
+- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
+- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
+- `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
+
+---
+
+## `sed-wasm/` — GNU sed in WebAssembly
+
+### Purpose
+
+Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/debugger/sed/` and committed, so the app build does not need Emscripten.
+
+| File | What |
+|---|---|
+| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/debugger/sed/` |
+| `trace.patch` | changes `sed/execute.c` only |
+
+Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.
+
+### Trace protocol (trace.patch)
+
+Enabled by env var `SED_TRACE=<step limit>` (unset = original sed behavior; `--debug` unchanged). Records go to stdout, each as byte `\x1e` + one JSON line, interleaved in order with sed's normal output (same `FILE*`). Strings are pattern/hold bytes with `"`/`\\` escaped and bytes < 0x20 as `\u00XX`; bytes ≥ 0x80 are copied raw (UTF-8).
+
+| Record | When | Fields |
+|---|---|---|
+| `{"e":"code","i":N}` | before the run, once per command (index N into the compiled program) | followed by the command printed by sed's `debug_print_command` (one or more lines) |
+| `{"e":"run"}` | after the code records | — |
+| `{"e":"read",…}` | after a line is read into the pattern space (start of cycle) | `line`, `p`, `h` |
+| `{"e":"cmd","i":N,"skip":B,…}` | after command N finished (written when the next command starts, before autoprint, or when the cycle ends) | `skip`: address did not match (for `{`: the block was skipped, as sed implements `{` as a negated jump); `line`, `p`, `h` = state after |
+| `{"e":"end",…}` | after the cycle ended (after autoprint) | `line`, `p`, `h` |
+| `{"e":"limit"}` | when the next command would exceed the limit | sed then exits with status 4 (`EXIT_PANIC`) |
+
+Output written between two records was produced by the step of the later record; appended `a`/`r` text is written when the next line is read (before its `read` record) or at the end.

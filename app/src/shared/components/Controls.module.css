@@ -1,0 +1,37 @@
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: var(--h-ctl);
+	aspect-ratio: 1;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	transition: background-color var(--t-fast);
+}
+
+.button:disabled {
+	color: var(--rule-strong);
+	cursor: default;
+}
+
+.ghost {
+	color: var(--ink);
+}
+.ghost:hover:not(:disabled) {
+	background: var(--sunken);
+}
+.ghost:not(:disabled) svg {
+	color: var(--graphite);
+}
+
+.round {
+	background: var(--surface);
+	color: var(--graphite);
+	box-shadow: var(--shadow-zone);
+}
+.round:hover:not(:disabled) {
+	color: var(--ink);
+	background: var(--sunken);
+}

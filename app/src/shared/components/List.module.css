@@ -1,0 +1,24 @@
+.shortcuts {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+}
+
+.shortcut {
+	display: grid;
+	grid-template-columns: 120px 1fr;
+	align-items: center;
+	gap: 12px;
+}
+
+.shortcut dd {
+	margin: 0;
+}
+
+.shortcut kbd {
+	padding: 2px 8px;
+	border-radius: var(--r-chip);
+	background: var(--sunken);
+	font-size: 13.5px;
+}
