@@ -106,8 +106,9 @@ app/
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
     puzzle/                      Skládačka section only
-      blocks.ts                  Blockly locale (cs), block definitions (sed_s), toolbox, theme from tokens
-      generator.ts               workspace → sed script, script → shell command
+      blockSpec.ts               types of a block spec (params, code), defineBlock helper
+      blockSpecs.ts              the one table of puzzle commands (now: s)
+      SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, theme, script; shellCommand
       BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace, onChange(script)
     debugger/
       sed/
@@ -121,7 +122,7 @@ app/
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md) ([css](app/src/pages/PuzzleModal.module.md)), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
-- `app/src/puzzle/`: [blocks](app/src/puzzle/blocks.md), [generator](app/src/puzzle/generator.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
+- `app/src/puzzle/`: [blockSpec](app/src/puzzle/blockSpec.md), [blockSpecs](app/src/puzzle/blockSpecs.md), [SedBlocks](app/src/puzzle/SedBlocks.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
 - `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
 
 ---

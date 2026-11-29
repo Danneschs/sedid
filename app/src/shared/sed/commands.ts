@@ -31,5 +31,3 @@ export const groupOf = (command: Command) => groupByCommand[command];
 export const commandName = (command: Command) => cs.commands[command][0];
 /** What the command does (lowercase, written after the command code). */
 export const commandExplain = (command: Command) => cs.commands[command][1];
-/** Labels of the command's parameters; empty for commands without parameters. */
-export const commandArgs = (command: Command) => cs.argLabels[command] ?? [];

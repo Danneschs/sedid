@@ -44,8 +44,8 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | { | Blok příkazů | provede příkazy uvnitř jen na vybraných řádcích. |
 | # | Komentář | poznámka pro lidi, sed ji přeskočí. |
 
-- `argLabels: Partial<Record<Command, string[]>>`: parameter field labels in command-syntax order; commands without params are absent.
-  - `s`: Hledaný vzor, Náhrada, Příznaky · `y`: Znaky, Nahradit znaky · `a`/`i`/`c`/`#`: Text · `l`: Délka řádku · `q`/`Q`: Návratový kód · `b`/`t`/`T`: Návěští · `:`: Název · `r`/`R`/`w`/`W`: Soubor · `e`: Příkaz.
+- `argLabels` (`satisfies Partial<Record<Command, Record<string, string>>>`, so keys stay typed): parameter labels by param key = the keys of the puzzle block specs ([puzzle/blockSpecs.md](puzzle/blockSpecs.md)); commands without params are absent.
+  - `s`: `pattern` Hledaný vzor, `replacement` Náhrada, `flags` Příznaky · `y`: `source` Znaky, `target` Nahradit znaky · `a`/`i`/`c`/`#`: `text` Text · `l`: `width` Délka řádku · `q`/`Q`: `exitCode` Návratový kód · `b`/`t`/`T`: `label` Návěští · `:`: `name` Název · `r`/`R`/`w`/`W`: `file` Soubor · `e`: `command` Příkaz.
 
 ## Export `cs`
 
@@ -80,4 +80,4 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `demo` "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
 
 ## Used by
-[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts; the puzzle uses `puzzle.title`, `close`, `emptyCanvas`, `result`); access helpers in [shared/sed/commands.md](shared/sed/commands.md) (the puzzle block `s` uses `commands.s` and `argLabels.s` through them, [puzzle/blocks.md](puzzle/blocks.md)). Most texts (debugger, the rest of puzzle, notices) are not shown by any code.
+[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts; the puzzle uses `puzzle.title`, `close`, `emptyCanvas`, `result`); access helpers in [shared/sed/commands.md](shared/sed/commands.md) (the puzzle uses `commands` through them in [puzzle/SedBlocks.md](puzzle/SedBlocks.md); `argLabels.s` is read directly by [puzzle/blockSpecs.md](puzzle/blockSpecs.md)). Most texts (debugger, the rest of puzzle, notices) are not shown by any code.

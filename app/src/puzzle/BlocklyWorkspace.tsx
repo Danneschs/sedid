@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as Blockly from "blockly/core";
-import { sedidTheme, toolbox } from "./blocks";
-import { generateScript } from "./generator";
+import { sedBlocks } from "./SedBlocks";
 import s from "./BlocklyWorkspace.module.css";
 
 type BlocklyWorkspaceProps = {
@@ -21,8 +20,8 @@ export function BlocklyWorkspace({ onChange }: BlocklyWorkspaceProps) {
 	useEffect(() => {
 		if (!host.current) return;
 		const workspace = Blockly.inject(host.current, {
-			toolbox,
-			theme: sedidTheme(),
+			toolbox: sedBlocks.toolbox,
+			theme: sedBlocks.theme(),
 			renderer: "thrasos",
 			trashcan: true,
 			sounds: false,
@@ -31,7 +30,7 @@ export function BlocklyWorkspace({ onChange }: BlocklyWorkspaceProps) {
 		});
 		workspace.addChangeListener((event) => {
 			if (event.isUiEvent) return;
-			onChangeRef.current?.(generateScript(workspace));
+			onChangeRef.current?.(sedBlocks.script(workspace));
 		});
 		return () => workspace.dispose();
 	}, []);

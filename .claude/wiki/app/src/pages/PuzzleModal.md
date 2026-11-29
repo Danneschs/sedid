@@ -6,4 +6,4 @@ Skládačka section: a modal over the current page. Opened by the navbar "Sklád
 - State `script: string` (initially `""`), set by `BlocklyWorkspace.onChange` ([../puzzle/BlocklyWorkspace.md](../puzzle/BlocklyWorkspace.md)). It and the blocks live only while the modal is open: `Sheet` unmounts its children on close, so reopening starts empty.
 - Body:
   - `.canvas` with the `BlocklyWorkspace`; while `script` is `""` an overlay hint `cs.puzzle.emptyCanvas` ("Sem přetáhni první dílek z krabičky vlevo.") is shown over it.
-  - `<section aria-label=cs.puzzle.result>` with `h3` `cs.puzzle.result` ("Výsledný skript") and `<pre><code>` = `shellCommand(script)` ([../puzzle/generator.md](../puzzle/generator.md)), e.g. `sed 's/a/b/g'`; empty workspace shows `sed ''`.
+  - `<section aria-label=cs.puzzle.result>` with `h3` `cs.puzzle.result` ("Výsledný skript") and `<pre><code>` = `shellCommand(script)` ([../puzzle/SedBlocks.md](../puzzle/SedBlocks.md)), e.g. `sed 's/a/b/g'`; empty workspace shows `sed ''`.

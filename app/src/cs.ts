@@ -43,27 +43,27 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	"#": ["Komentář", "poznámka pro lidi, sed ji přeskočí."],
 };
 
-// Parameter labels in piece settings, in the order of the command syntax. Commands without parameters are missing.
-const argLabels: Partial<Record<Command, string[]>> = {
-	s: ["Hledaný vzor", "Náhrada", "Příznaky"],
-	y: ["Znaky", "Nahradit znaky"],
-	a: ["Text"],
-	i: ["Text"],
-	c: ["Text"],
-	l: ["Délka řádku"],
-	q: ["Návratový kód"],
-	Q: ["Návratový kód"],
-	b: ["Návěští"],
-	t: ["Návěští"],
-	T: ["Návěští"],
-	":": ["Název"],
-	r: ["Soubor"],
-	R: ["Soubor"],
-	w: ["Soubor"],
-	W: ["Soubor"],
-	e: ["Příkaz"],
-	"#": ["Text"],
-};
+// Parameter labels by param key (the keys of the puzzle block specs). Commands without parameters are missing.
+const argLabels = {
+	s: { pattern: "Hledaný vzor", replacement: "Náhrada", flags: "Příznaky" },
+	y: { source: "Znaky", target: "Nahradit znaky" },
+	a: { text: "Text" },
+	i: { text: "Text" },
+	c: { text: "Text" },
+	l: { width: "Délka řádku" },
+	q: { exitCode: "Návratový kód" },
+	Q: { exitCode: "Návratový kód" },
+	b: { label: "Návěští" },
+	t: { label: "Návěští" },
+	T: { label: "Návěští" },
+	":": { name: "Název" },
+	r: { file: "Soubor" },
+	R: { file: "Soubor" },
+	w: { file: "Soubor" },
+	W: { file: "Soubor" },
+	e: { command: "Příkaz" },
+	"#": { text: "Text" },
+} satisfies Partial<Record<Command, Record<string, string>>>;
 
 /** All UI texts. Several types in debugger/types.ts are derived from its keys. */
 export const cs = {

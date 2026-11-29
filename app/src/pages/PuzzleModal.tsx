@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cs } from "../cs";
 import { Sheet, SheetCard } from "../shared/components/Sheet";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
-import { shellCommand } from "../puzzle/generator";
+import { shellCommand } from "../puzzle/SedBlocks";
 import s from "./PuzzleModal.module.css";
 
 /** Skládačka section: a modal over the current page, opened from the navbar. Blocks on a canvas build a sed command. */
