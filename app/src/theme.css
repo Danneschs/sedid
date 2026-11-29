@@ -18,6 +18,9 @@
 	/* The only accent: school ink. Brand, active tab, focus, links */
 	--signal: #1d4ea0;
 
+	/* Puzzle block colors, one per command group (Group in shared/sed/commands.ts) */
+	--g-edit: #b4531f;
+
 	/* Typography */
 	--font-ui: "Lexend", system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, monospace;

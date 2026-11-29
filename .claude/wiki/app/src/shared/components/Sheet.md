@@ -10,6 +10,6 @@ Modal window over a blurred backdrop using native `<dialog>`. Styles: [Sheet.mod
 - `aria-label={label}`; children rendered only while `open`.
 
 ## `SheetCard({ title, closeLabel, onClose?, children })`
-Content of a small sheet: header with `h2` title and close `IconButton` (shortcut "Esc"), body below.
+Content of a sheet: header with `h2` title and close `IconButton` (shortcut "Esc"), body below. In a large sheet the card fills the sheet and the body takes the remaining height.
 
 Used by [../../pages/PuzzleModal.md](../../pages/PuzzleModal.md), [../../pages/AboutModal.md](../../pages/AboutModal.md), [../../pages/ShareModal.md](../../pages/ShareModal.md).

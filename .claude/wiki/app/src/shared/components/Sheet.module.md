@@ -12,3 +12,4 @@ Styles for [Sheet.md](Sheet.md). Tokens: [../../theme.md](../../theme.md).
 | `.card` | white column, radius 24 |
 | `.cardHead` | 64px row, space-between, padding `0 16px 0 24px`; `h2` 20px/600 |
 | `.cardBody` | column gap 14, padding `0 24px 24px` |
+| `.large .card` / `.large .cardBody` | in a large sheet the card is `height: 100%` and the body `flex: 1; min-height: 0` (fills the rest under the header; used by the puzzle) |

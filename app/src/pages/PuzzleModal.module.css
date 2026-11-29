@@ -1,0 +1,38 @@
+.canvas {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	border: 1px solid var(--rule);
+	border-radius: var(--r-panel);
+}
+
+.hint {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: 0 24px;
+	color: var(--graphite);
+	text-align: center;
+	pointer-events: none; /* drops must reach the workspace under the hint */
+}
+
+.result {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.result h3 {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--graphite);
+}
+.result pre {
+	margin: 0;
+	padding: 10px 14px;
+	overflow-x: auto;
+	border-radius: var(--r-control);
+	background: var(--sunken);
+	font-size: 15px;
+	white-space: pre;
+}

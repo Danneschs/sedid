@@ -1,0 +1,12 @@
+.workspace {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: var(--r-panel);
+}
+
+/* The command code on a block is code, not a label. */
+.workspace :global(.sedCode) {
+	font-family: var(--font-mono);
+	font-weight: 500;
+}

@@ -80,4 +80,4 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `demo` "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
 
 ## Used by
-[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts); access helpers in [shared/sed/commands.md](shared/sed/commands.md). Most texts (debugger, puzzle, notices) are not shown by any code.
+[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts; the puzzle uses `puzzle.title`, `close`, `emptyCanvas`, `result`); access helpers in [shared/sed/commands.md](shared/sed/commands.md) (the puzzle block `s` uses `commands.s` and `argLabels.s` through them, [puzzle/blocks.md](puzzle/blocks.md)). Most texts (debugger, the rest of puzzle, notices) are not shown by any code.

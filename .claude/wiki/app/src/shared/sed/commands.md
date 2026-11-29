@@ -23,4 +23,4 @@ sed command set shared by the debugger and the puzzle: groups, the `Command` typ
 - `commandExplain(command)` = `cs.commands[command][1]` (lowercase explanation).
 - `commandArgs(command)` = `cs.argLabels[command] ?? []` (parameter labels).
 
-Users: [../../cs.md](../../cs.md) imports the `Command` and `Group` types (type only). `palette`, `groups` and the lookup functions are not called by any code.
+Users: [../../cs.md](../../cs.md) imports the `Command` and `Group` types (type only). [../../puzzle/blocks.md](../../puzzle/blocks.md) calls `commandName`, `commandArgs`, `commandExplain`. `palette`, `groups`, `groupOf` are not called by any code. Of the `--g-*` color tokens only `--g-edit` exists.
