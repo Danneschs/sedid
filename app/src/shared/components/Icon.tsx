@@ -19,6 +19,40 @@ const paths = {
 			<path d="M12 7.5v.01" />
 		</>
 	),
+	restart: (
+		<>
+			<path d="M6 5v14" />
+			<path d="M18 6l-8 6 8 6z" />
+		</>
+	),
+	stepBack: <path d="M15 6l-6 6 6 6" />,
+	step: <path d="M9 6l6 6-6 6" />,
+	skipCycle: (
+		<>
+			<path d="M5 6l6 6-6 6" />
+			<path d="M13 6l6 6-6 6" />
+		</>
+	),
+	toBreakpoint: (
+		<>
+			<path d="M3 12h9" />
+			<path d="M9 8l4 4-4 4" />
+			<circle cx="18.5" cy="12" r="2.5" />
+		</>
+	),
+	play: <path d="M8 5v14l11-7z" />,
+	pause: (
+		<>
+			<path d="M8 5v14" />
+			<path d="M16 5v14" />
+		</>
+	),
+	plus: (
+		<>
+			<path d="M12 5v14" />
+			<path d="M5 12h14" />
+		</>
+	),
 };
 
 /** Name of an available icon. */

@@ -3,7 +3,9 @@
 Inline SVG icon set: 24×24 viewBox, 2 px round stroke, color from `currentColor`. No CSS module.
 
 - `paths` (private): JSX fragments per icon name.
-- `type IconName` = `close | link | info` (close = ×, link = chain links, info = "i" in a circle).
+- `type IconName` = `close | link | info | restart | stepBack | step | skipCycle | toBreakpoint | play | pause | plus`:
+  - close = ×, link = chain links, info = "i" in a circle;
+  - debugger controls: restart = bar + left triangle, stepBack = `<`, step = `>`, skipCycle = `>>`, toBreakpoint = arrow to a small circle, play = triangle, pause = two bars, plus = +.
 - `Icon({ name, size = 20 })` → `<svg width/height=size fill="none" stroke="currentColor" aria-hidden="true">`.
 
 Used by [Controls.md](Controls.md).
