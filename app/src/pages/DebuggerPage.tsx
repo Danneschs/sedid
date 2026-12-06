@@ -5,6 +5,7 @@ import { FileTabs } from "../debugger/components/FileTabs";
 import { Panel } from "../debugger/components/Panel";
 import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
+import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
 import { sampleView } from "../debugger/sample";
 import s from "./DebuggerPage.module.css";
@@ -49,6 +50,7 @@ export default function DebuggerPage() {
 									current={run.current.command}
 									breakpoints={run.breakpoints}
 								/>
+								<Steps cycles={run.cycles} current={run.current.step} expanded={[run.current.cycle]} />
 							</div>
 						</>
 					) : (
