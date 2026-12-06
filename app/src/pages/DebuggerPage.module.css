@@ -70,6 +70,11 @@
 		overflow: auto;
 		grid-template-columns: 1fr;
 	}
+	/* Columns grow with their parts, otherwise the rows split the height and the parts overlap */
+	.left,
+	.right {
+		min-height: auto;
+	}
 	.pair {
 		grid-template-columns: 1fr;
 	}
