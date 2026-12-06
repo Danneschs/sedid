@@ -6,4 +6,5 @@ Debugger section, route `/debugger` (default; [../App.md](../App.md)). Styles: [
 - ControlBar gets `position` = current step and total of `run` (`null` without a run), `playing` and `speed` from the sample; no callbacks are connected.
 - Data: `sampleView` from [../debugger/sample.md](../debugger/sample.md) (sed is not connected).
 - Right column: when `run` is `null`, one [Panel](../debugger/components/Panel.md) with `cs.idle.title` (bold) and `cs.idle.text`, centered. With a run the column is empty.
-- Left column: empty.
+- State: `prompt` (`useState`, starts as `sampleView.prompt`).
+- Left column: [Terminal](../debugger/components/Terminal.md) with `sampleView.terminal`, `prompt` and `onPromptChange` = set the prompt (no `onSubmit`).

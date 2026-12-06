@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { Panel } from "../debugger/components/Panel";
+import { Terminal } from "../debugger/components/Terminal";
 import { sampleView } from "../debugger/sample";
 import s from "./DebuggerPage.module.css";
 
@@ -9,6 +11,7 @@ import s from "./DebuggerPage.module.css";
  * the current step, program and steps on the right. Shows sample data until sed is connected.
  */
 export default function DebuggerPage() {
+	const [prompt, setPrompt] = useState(sampleView.prompt);
 	const { run } = sampleView;
 
 	return (
@@ -19,7 +22,9 @@ export default function DebuggerPage() {
 				speed={sampleView.speed}
 			/>
 			<div className={s.body}>
-				<div className={s.left}></div>
+				<div className={s.left}>
+					<Terminal entries={sampleView.terminal} prompt={prompt} onPromptChange={setPrompt} />
+				</div>
 				<div className={s.right}>
 					{!run && (
 						<Panel className={s.idle}>

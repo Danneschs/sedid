@@ -85,6 +85,14 @@ export const cs = {
 		text: "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space.",
 	},
 
+	terminal: {
+		title: "Terminál",
+		keys: "Enter spustí · Shift+Enter nový řádek",
+		example: "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt",
+		prompt: "Příkaz sed",
+		stepping: (step: number, total: number) => `krok ${step} z ${total}`,
+	},
+
 	toolbar: {
 		run: "Spustit",
 		runKey: "Ctrl+Enter",
