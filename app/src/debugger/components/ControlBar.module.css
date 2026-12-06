@@ -1,0 +1,81 @@
+/* Wraps on narrow windows instead of overflowing */
+.bar {
+	flex: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	min-height: 54px;
+	padding: 8px var(--gap-window);
+	background: var(--surface);
+	border-bottom: 1px solid var(--rule);
+}
+
+.run {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: var(--h-ctl);
+	padding: 0 16px 0 12px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--signal);
+	color: var(--surface);
+	font-weight: 500;
+	transition: background-color var(--t-fast);
+}
+.run:hover {
+	background: color-mix(in srgb, var(--signal) 85%, var(--ink));
+}
+
+.key {
+	font-size: 12px;
+	font-weight: 400;
+	opacity: 0.75;
+}
+
+.sep {
+	width: 1px;
+	height: 24px;
+	background: var(--rule);
+}
+
+.group {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.speed {
+	height: 30px;
+	margin-left: 4px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--sunken);
+	color: var(--graphite);
+	font-size: 13px;
+}
+.speed:disabled {
+	color: var(--rule-strong);
+}
+
+.progress {
+	flex: 1 1 220px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 180px;
+}
+
+.slider {
+	flex: 1;
+	min-width: 0;
+	accent-color: var(--signal);
+}
+
+.count {
+	color: var(--graphite);
+	font-size: 13px;
+	white-space: nowrap;
+}

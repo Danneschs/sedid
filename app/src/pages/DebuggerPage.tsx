@@ -1,4 +1,5 @@
 import { cs } from "../cs";
+import { ControlBar } from "../debugger/components/ControlBar";
 import { Panel } from "../debugger/components/Panel";
 import { sampleView } from "../debugger/sample";
 import s from "./DebuggerPage.module.css";
@@ -12,6 +13,11 @@ export default function DebuggerPage() {
 
 	return (
 		<div className={s.page}>
+			<ControlBar
+				position={run && { step: run.current.step, total: run.current.total }}
+				playing={sampleView.playing}
+				speed={sampleView.speed}
+			/>
 			<div className={s.body}>
 				<div className={s.left}></div>
 				<div className={s.right}>
