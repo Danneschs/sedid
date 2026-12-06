@@ -3,6 +3,7 @@ import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
 import { Panel } from "../debugger/components/Panel";
+import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
 import { Terminal } from "../debugger/components/Terminal";
 import { sampleView } from "../debugger/sample";
@@ -40,7 +41,16 @@ export default function DebuggerPage() {
 				</div>
 				<div className={s.right}>
 					{run ? (
-						<StepCard snapshot={run.current} />
+						<>
+							<StepCard snapshot={run.current} />
+							<div className={s.pair}>
+								<Program
+									program={run.program}
+									current={run.current.command}
+									breakpoints={run.breakpoints}
+								/>
+							</div>
+						</>
 					) : (
 						<Panel className={s.idle}>
 							<div className={s.idleText}>

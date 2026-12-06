@@ -70,7 +70,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `script` | `placeholder`, `errorAt(line, message)`, `gotoLine`, `insertRecipe`, `noRecipes`, `loadScript`, `saveScript`, `removeScript`, `emptyLibrary` |
 | `input` | `placeholder`, `addFile`, `removeFile`, `noFiles`, `size(bytes)` → `"1 204 B"` (`toLocaleString('cs')`) |
 | `hero` | `idle`, `stepOf(step,total)` "Krok X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
-| `program` | `title` Program, `empty`, `breakpoint(line)`, `breakpointKey` F9 |
+| `program` | `title` Program, `subtitle` "jak ho rozebral sed", `empty`, `breakpoint(line)`, `breakpointKey` F9 |
 | `state` | `pattern` Pattern space, `hold` Hold space, `changed` změněno, `empty` prázdný |
 | `output` | `title` Výstup, `save`, `download`, `nothingYet`, `nothingToStep`, `nothingAtAll` |
 | `steps` | `empty`, `cycle(n)`, `count(n)` (pluralized krok/kroky/kroků), `hiddenBefore(n)`, `hiddenAfter(n)` (pluralized), `read(line)`, `endCycle`, `tags` {`pattern`, `hold`, `output` výstup, `skipped` přeskočen} |

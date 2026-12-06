@@ -194,6 +194,7 @@ export const cs = {
 
 	program: {
 		title: "Program",
+		subtitle: "jak ho rozebral sed",
 		empty: "Program se ukáže po spuštění.",
 		breakpoint: (line: number) => `Breakpoint na řádku ${line}`,
 		breakpointKey: "F9",

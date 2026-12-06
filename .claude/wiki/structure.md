@@ -114,6 +114,7 @@ app/
         Terminal.tsx / .module.css    dark terminal: command history with sed's output, prompt
         FileTabs.tsx / .module.css    virtual files in tabs, editor with line numbers and highlighted line
         StepCard.tsx / .module.css    current step: where, explanation, pattern and hold space
+        Program.tsx / .module.css     sed's parsed commands, current one, breakpoint toggles
       sed/
         sed.d.mts                types of the generated loader
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
@@ -125,7 +126,7 @@ app/
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
-- `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Tag](app/src/debugger/components/Tag.md) ([css](app/src/debugger/components/Tag.module.md)), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md))
+- `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Tag](app/src/debugger/components/Tag.md) ([css](app/src/debugger/components/Tag.module.md)), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md))
 - `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
 
 ---
