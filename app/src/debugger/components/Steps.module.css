@@ -58,8 +58,9 @@
 	background: var(--signal-soft);
 }
 
+/* Dimmed but still readable: the code of a skipped command is content */
 .skipped {
-	color: var(--rule-strong);
+	color: var(--graphite);
 }
 
 .n {
