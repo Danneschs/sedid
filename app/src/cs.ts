@@ -116,6 +116,7 @@ export const cs = {
 		play: "Přehrát",
 		pause: "Pozastavit",
 		speed: "Rychlost přehrávání",
+		cyclesHint: "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu.",
 	},
 
 	speeds: { slow: "Pomalu", medium: "Středně", fast: "Rychle" },
@@ -143,6 +144,7 @@ export const cs = {
 
 	hero: {
 		stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
+		cycleOf: (cycle: number, total: number) => `cyklus ${cycle} z ${total}`,
 		line: (n: number) => `Řádek ${n}`,
 		progress: "Postup krokováním",
 		read: (line: number) => `Načten řádek ${line} do pattern space.`,

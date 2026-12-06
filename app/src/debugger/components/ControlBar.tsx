@@ -78,6 +78,10 @@ export function ControlBar({
 }: ControlBarProps) {
 	const atStart = !position || position.step <= 1;
 	const atEnd = !position || position.step >= position.total;
+	const marks = !!position && position.cycles.length > 1 && position.cycles.length <= MAX_MARKS;
+	const cycle = position?.cycles.length
+		? cs.hero.cycleOf(cycleOf(position.step, position.cycles), position.cycles.length)
+		: null;
 
 	return (
 		<div role="toolbar" aria-label={t.stepping} className={s.bar}>
@@ -145,9 +149,10 @@ export function ControlBar({
 						aria-label={cs.hero.progress}
 						aria-valuetext={
 							position
-								? `${cs.hero.stepOf(position.step, position.total)}, ${cs.steps.cycle(cycleOf(position.step, position.cycles))}`
+								? [cs.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(", ")
 								: undefined
 						}
+						title={marks ? t.cyclesHint : undefined}
 						min={1}
 						max={position?.total ?? 1}
 						value={position?.step ?? 1}
@@ -155,7 +160,11 @@ export function ControlBar({
 						onChange={(e) => onJump?.(Number(e.target.value))}
 					/>
 				</div>
-				{position && <span className={s.count}>{cs.hero.stepOf(position.step, position.total)}</span>}
+				{position && (
+					<span className={s.count}>
+						{[cs.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(" · ")}
+					</span>
+				)}
 			</div>
 		</div>
 	);

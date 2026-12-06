@@ -57,12 +57,12 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek", `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M" |
 | `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný |
 | `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
-| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání |
+| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání, `cyclesHint` "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu." |
 | `speeds` | `slow` Pomalu, `medium` Středně, `fast` Rychle → type `Speed` |
 | `optionLabels` | `[pill label, explanation]` per flag: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
 | `zones` | `script` Skript, `input` Vstup, `debugger` Debugger, `steps` Kroky |
 | `input` | `placeholder`, `addFile`, `removeFile`, `noFiles`, `size(bytes)` → `"1 204 B"` (`toLocaleString('cs')`) |
-| `hero` | `stepOf(step,total)` "Krok X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
+| `hero` | `stepOf(step,total)` "Krok X z Y", `cycleOf(cycle,total)` "cyklus X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
 | `program` | `title` Program, `subtitle` "jak ho rozebral sed", `empty`, `breakpoint(line)`, `breakpointKey` F9 |
 | `state` | `pattern` Pattern space, `hold` Hold space, `changed` změněno, `empty` prázdný |
 | `output` | `title` Výstup, `save`, `download`, `nothingYet`, `nothingToStep`, `nothingAtAll` |
