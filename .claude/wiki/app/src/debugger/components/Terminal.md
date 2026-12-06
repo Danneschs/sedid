@@ -11,7 +11,7 @@ sed's command line in the debugger: earlier commands with what sed printed, then
     - `output` (one trailing newline dropped) in `--term-out`;
     - `error` in `--term-error`;
     - for `stepping`, a dim line `(krok N z M)`, followed by `cs.output.nothingToStep` when there is no output yet.
-- Prompt: `$ ` + `<textarea aria-label="Příkaz sed">`, as many rows as `prompt` has lines, spellcheck and autocomplete off, controlled by `prompt` / `onPromptChange(text)`.
+- Prompt: `$ ` + `<textarea aria-label="Příkaz sed">`, inside `<div data-value={prompt}>` whose hidden copy of the text sets the height (so a long command wraps and grows the field instead of scrolling inside it), spellcheck and autocomplete off, controlled by `prompt` / `onPromptChange(text)`.
   - Enter without Shift: `preventDefault` + `onSubmit()`.
   - Shift+Enter: newline (native).
 - Side effect: whenever `entries` change, the screen scrolls to the bottom so the prompt stays in view.

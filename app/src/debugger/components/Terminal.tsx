@@ -49,21 +49,24 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit }: Terminal
 					<span className={s.sign} aria-hidden="true">
 						${" "}
 					</span>
-					<textarea
-						className={s.input}
-						aria-label={cs.terminal.prompt}
-						rows={prompt.split("\n").length}
-						spellCheck={false}
-						autoCapitalize="off"
-						autoComplete="off"
-						value={prompt}
-						onChange={(e) => onPromptChange?.(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key !== "Enter" || e.shiftKey) return;
-							e.preventDefault();
-							onSubmit?.();
-						}}
-					/>
+					{/* The hidden copy of the text sizes the field, so a long command wraps instead of scrolling inside */}
+					<div className={s.field} data-value={prompt}>
+						<textarea
+							className={s.input}
+							aria-label={cs.terminal.prompt}
+							rows={1}
+							spellCheck={false}
+							autoCapitalize="off"
+							autoComplete="off"
+							value={prompt}
+							onChange={(e) => onPromptChange?.(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key !== "Enter" || e.shiftKey) return;
+								e.preventDefault();
+								onSubmit?.();
+							}}
+						/>
+					</div>
 				</div>
 			</div>
 		</Panel>

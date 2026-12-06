@@ -9,5 +9,6 @@ Styles for [Terminal.md](Terminal.md). Tokens: [../../../theme.md](../../../them
 | `.entry` | 1.6em below each entry |
 | `.sign` | `$` in `--term-prompt` |
 | `.out` / `.error` / `.dim` | `--term-out` / `--term-error` / `--term-dim`; the hint paragraph (`p.dim`) has 1.6em below |
-| `.promptLine` | flex row: `$` + textarea |
-| `.input` | textarea: fills the row, no padding or border, transparent, `--term-ink` text and caret, inherits the font, no resize; `:focus-visible` outline 2px `--term-prompt` (the global `--signal` outline is not visible on the dark background) |
+| `.promptLine` | flex row: `$` + field |
+| `.field` | fills the row, grid; `::after` = `attr(data-value) " "`, hidden, in the same cell as the textarea, so it wraps like the textarea and sets its height (works without `field-sizing`) |
+| `.input` | textarea in the `.field` cell, `overflow: hidden`, no padding or border, transparent, `--term-ink` text and caret, inherits the font, no resize; `:focus-visible` outline 2px `--term-prompt` (the global `--signal` outline is not visible on the dark background) |

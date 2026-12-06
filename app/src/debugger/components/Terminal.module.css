@@ -40,9 +40,23 @@ p.dim {
 	display: flex;
 }
 
-.input {
+/* Textarea and a hidden copy of its text in one grid cell: the copy wraps the same way and sets the height */
+.field {
 	flex: 1;
 	min-width: 0;
+	display: grid;
+}
+.field::after {
+	content: attr(data-value) " ";
+	visibility: hidden;
+}
+.field::after,
+.input {
+	grid-area: 1 / 1;
+}
+
+.input {
+	overflow: hidden;
 	padding: 0;
 	border: 0;
 	border-radius: 4px;
