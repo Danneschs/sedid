@@ -120,12 +120,6 @@ export const cs = {
 
 	speeds: { slow: "Pomalu", medium: "Středně", fast: "Rychle" },
 
-	options: {
-		title: "Přepínače",
-		none: "Žádné zapnuté",
-		encoding: "Jak číst znaky",
-	},
-
 	// [pill label, explanation]
 	optionLabels: {
 		n: ["-n", "Nevypisovat pattern space na konci cyklu"],
@@ -137,34 +131,7 @@ export const cs = {
 		sandbox: ["Bezpečný režim", "Zakázat příkazy e, r a w"],
 	},
 
-	encodings: { utf8: "Znaky UTF-8", bytes: "Bajty" },
-
 	zones: { script: "Skript", input: "Vstup", debugger: "Debugger", steps: "Kroky" },
-
-	layout: {
-		dragZone: "Přetažením hlavičky přesuneš zónu jinam",
-		resizeColumns: "Změnit šířku sloupců",
-		resizeZones: "Změnit výšku zón",
-	},
-
-	scriptModeLabel: "Způsob zápisu",
-	scriptModes: { text: "Text", recipes: "Recepty", library: "Knihovna" },
-	inputModeLabel: "Zdroj vstupu",
-	inputModes: { text: "Text", files: "Soubory" },
-	outputModeLabel: "Rozsah výstupu",
-	outputModes: { toStep: "Do kroku", all: "Celý" },
-
-	script: {
-		placeholder: "Napiš skript, třeba s/kočka/pes/",
-		errorAt: (line: number, message: string) => `Chyba ve skriptu na řádku ${line}: ${message}`,
-		gotoLine: "Přejít na řádek",
-		insertRecipe: "Vložit recept",
-		noRecipes: "Recepty tu zatím nejsou.",
-		loadScript: "Načíst skript",
-		saveScript: "Uložit skript",
-		removeScript: "Smazat skript",
-		emptyLibrary: "Zatím nemáš uložený žádný skript.",
-	},
 
 	input: {
 		placeholder: "Napiš text, který má sed zpracovat.",
@@ -175,7 +142,6 @@ export const cs = {
 	},
 
 	hero: {
-		idle: "Napiš skript, zadej vstup a stiskni Spustit.",
 		stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
 		line: (n: number) => `Řádek ${n}`,
 		progress: "Postup krokováním",
@@ -235,11 +201,8 @@ export const cs = {
 		text: {
 			stale: "Vstup se od spuštění změnil. Kroky ukazují starý běh.",
 			noStorage: "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží.",
-			recipeInserted: "Recept vložen.",
-			scriptSaved: "Skript uložen.",
 			linkCopied: "Odkaz zkopírován.",
 			runFailed: "Sed skončil s chybou:",
-			demo: "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C.",
 			outputSaved: "Výstup uložen jako soubor vystup.txt.",
 		},
 	},

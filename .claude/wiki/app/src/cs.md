@@ -1,6 +1,6 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices; most of them are not shown by any code.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. The puzzle texts, notices, `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
@@ -59,28 +59,21 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
 | `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání |
 | `speeds` | `slow` Pomalu, `medium` Středně, `fast` Rychle → type `Speed` |
-| `options` | `title` Přepínače, `none` Žádné zapnuté, `encoding` Jak číst znaky |
-| `optionLabels` | `[pill label, explanation]` per flag → type `OptionKey`: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
-| `encodings` | `utf8` Znaky UTF-8, `bytes` Bajty |
+| `optionLabels` | `[pill label, explanation]` per flag: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
 | `zones` | `script` Skript, `input` Vstup, `debugger` Debugger, `steps` Kroky |
-| `layout` | `dragZone`, `resizeColumns`, `resizeZones` (drag/resize hints) |
-| `scriptModeLabel` / `scriptModes` | `text` Text, `recipes` Recepty, `library` Knihovna |
-| `inputModeLabel` / `inputModes` | `text` Text, `files` Soubory |
-| `outputModeLabel` / `outputModes` | `toStep` Do kroku, `all` Celý |
-| `script` | `placeholder`, `errorAt(line, message)`, `gotoLine`, `insertRecipe`, `noRecipes`, `loadScript`, `saveScript`, `removeScript`, `emptyLibrary` |
 | `input` | `placeholder`, `addFile`, `removeFile`, `noFiles`, `size(bytes)` → `"1 204 B"` (`toLocaleString('cs')`) |
-| `hero` | `idle`, `stepOf(step,total)` "Krok X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
+| `hero` | `stepOf(step,total)` "Krok X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
 | `program` | `title` Program, `subtitle` "jak ho rozebral sed", `empty`, `breakpoint(line)`, `breakpointKey` F9 |
 | `state` | `pattern` Pattern space, `hold` Hold space, `changed` změněno, `empty` prázdný |
 | `output` | `title` Výstup, `save`, `download`, `nothingYet`, `nothingToStep`, `nothingAtAll` |
 | `steps` | `empty`, `cycle(n)`, `count(n)` (pluralized krok/kroky/kroků), `hiddenBefore(n)`, `hiddenAfter(n)` (pluralized), `read(line)`, `endCycle`, `tags` {`pattern`, `hold`, `output` výstup, `skipped` přeskočen} |
-| `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `recipeInserted`, `scriptSaved`, `linkCopied`, `runFailed`, `demo`, `outputSaved` |
+| `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `linkCopied`, `runFailed`, `outputSaved` |
 | `about` | `title`, `close`, `text` (3 paragraphs: purpose; "real GNU sed 4.9 compiled to WebAssembly, nothing leaves the browser"; course name), `shortcuts`, `toggleBreakpoint`, `closeWindow`, `deletePiece`, `deleteKey` Delete |
 | `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `settings`, `emptyCanvas`, `noSelection`, `dropHere`, `result`, `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
 | `commands` | the command table above |
 | `argLabels` | the arg-label table above |
 
-Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `demo` "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
+Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
 
 ## Used by
-[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts); access helpers in [shared/sed/commands.md](shared/sed/commands.md). Most texts (debugger, puzzle, notices) are not shown by any code.
+[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, `idle`, About text and shortcuts); the debugger components in `debugger/components/` (`toolbar`, `speeds`, `terminal`, `files`, `input`, `hero`, `program`, `state`, `output.nothingToStep`, `steps`, `zones.steps`); [debugger/types.md](debugger/types.md) derives `Speed` and `StepTag` from `speeds` and `steps.tags`; access helpers in [shared/sed/commands.md](shared/sed/commands.md).

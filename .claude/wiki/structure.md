@@ -27,7 +27,7 @@ Repo root files:
 ### Purpose
 
 - App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default; UI built from sample data, sed not connected), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: **navbar, sections and styles only**. No section logic: no debugger, no puzzle, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
+- Current state: navbar, sections, styles and the **debugger UI** (`DebuggerPage` + `debugger/components/`), drawn from hand-written sample data (`debugger/sample.ts`). No section logic yet: sed is not run, stepping buttons are not connected, no puzzle. Also present: global design tokens, shared components (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
