@@ -64,13 +64,10 @@
 	font-weight: 600;
 }
 
-/* Narrow window: one column, the page scrolls instead of the panels squeezing */
+/* Narrow window: one column that scrolls under the control bar instead of the panels squeezing */
 @media (max-width: 1000px) {
-	.page {
-		overflow: auto;
-	}
 	.body {
-		flex: none;
+		overflow: auto;
 		grid-template-columns: 1fr;
 	}
 	.pair {
