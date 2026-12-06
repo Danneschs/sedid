@@ -1,0 +1,17 @@
+.tag {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: var(--r-chip);
+	font: 500 12px / 1.5 var(--font-ui);
+	white-space: nowrap;
+}
+
+.neutral {
+	background: var(--sunken);
+	color: var(--graphite);
+}
+
+.signal {
+	background: var(--signal-soft);
+	color: var(--signal);
+}
