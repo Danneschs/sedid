@@ -61,7 +61,7 @@
 
 ---
 
-### Úkol 1: Tokeny a ikony
+### Task 1: Tokeny a ikony
 
 **Soubory:**
 - Upravit: `app/src/theme.css` (blok `:root`)
@@ -122,7 +122,7 @@ git add app/src/theme.css app/src/shared/components/Icon.tsx .claude/wiki/app/sr
 git commit -m "app: debugger tokens and icons"
 ```
 
-### Úkol 2: Typy a ukázková data
+### Task 2: Typy a ukázková data
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/types.ts`, `app/src/debugger/sample.ts`
@@ -261,7 +261,7 @@ export type DebuggerView = {
 
 - [ ] **Krok 5: Commit** `app: debugger view types and sample data` (soubory z tohoto úkolu)
 
-### Úkol 3: Panel a Tag
+### Task 3: Panel a Tag
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/Panel.tsx`, `Panel.module.css`, `Tag.tsx`, `Tag.module.css`
@@ -284,7 +284,7 @@ export type DebuggerView = {
 - [ ] **Krok 3: Ověřit:** `npm run format && npm run lint && npm run build` projde
 - [ ] **Krok 4: Commit** `app: debugger panel and tag`
 
-### Úkol 4: Kostra stránky
+### Task 4: Kostra stránky
 
 **Soubory:**
 - Upravit: `app/src/pages/DebuggerPage.tsx`
@@ -337,7 +337,7 @@ export type DebuggerView = {
 
 - [ ] **Krok 5: Commit** `app: debugger page layout`
 
-### Úkol 5: Ovládací lišta
+### Task 5: Ovládací lišta
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/ControlBar.tsx`, `ControlBar.module.css`
@@ -393,7 +393,7 @@ export function ControlBar(props: ControlBarProps);
   - s `idleView` jsou ovládací prvky zakázané.
 - [ ] **Krok 4: Commit** `app: debugger control bar`
 
-### Úkol 6: Terminál
+### Task 6: Terminál
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/Terminal.tsx`, `Terminal.module.css`
@@ -449,7 +449,7 @@ export function Terminal(props: TerminalProps);
   - Tab do promptu ukáže viditelný fokus.
 - [ ] **Krok 5: Commit** `app: debugger terminal`
 
-### Úkol 7: Soubory a editor
+### Task 7: Soubory a editor
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/FileTabs.tsx`, `FileTabs.module.css`
@@ -509,7 +509,7 @@ export function FileTabs(props: FileTabsProps);
   - psaní mění počet řádků vpravo nahoře.
 - [ ] **Krok 6: Commit** `app: debugger file tabs`
 
-### Úkol 8: Karta aktuálního kroku
+### Task 8: Karta aktuálního kroku
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/StepCard.tsx`, `StepCard.module.css`
@@ -545,7 +545,7 @@ export function FileTabs(props: FileTabsProps);
   - vše vrátit.
 - [ ] **Krok 4: Commit** `app: debugger step card`
 
-### Úkol 9: Program
+### Task 9: Program
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/Program.tsx`, `Program.module.css`
@@ -578,7 +578,7 @@ export function Program(props: ProgramProps);
   - Tab se dostane na tlačítka breakpointů.
 - [ ] **Krok 5: Commit** `app: debugger program panel`
 
-### Úkol 10: Kroky
+### Task 10: Kroky
 
 **Soubory:**
 - Vytvořit: `app/src/debugger/components/Steps.tsx`, `Steps.module.css`
@@ -617,7 +617,7 @@ export function Steps(props: StepsProps);
   - screenshot odpovídá náhledu: cyklus 2 rozbalený, 1 a 3 sbalené s „5 kroků“, krok 7 zvýrazněný.
 - [ ] **Krok 4: Commit** `app: debugger steps panel`
 
-### Úkol 11: Úklid starých textů a kontrola celku
+### Task 11: Úklid starých textů a kontrola celku
 
 **Soubory:**
 - Upravit: `app/src/cs.ts`, `.claude/wiki/app/src/cs.md`, `.claude/wiki/structure.md` (sekce Purpose: debugger už není „empty“)
