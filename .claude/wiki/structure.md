@@ -26,7 +26,7 @@ Repo root files:
 
 ### Purpose
 
-- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default; UI built from sample data, sed not connected), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
 - Current state: **navbar, sections and styles only**. No section logic: no debugger, no puzzle, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
@@ -92,7 +92,7 @@ app/
     theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
-      DebuggerPage.tsx           Debugger (empty)
+      DebuggerPage.tsx / .module.css  Debugger: two-column layout, sample data (sed not connected)
       PuzzleModal.tsx            Skládačka (placeholder modal)
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx             Sdílet odkazem (placeholder)
@@ -119,7 +119,7 @@ app/
 
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
-- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
+- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Tag](app/src/debugger/components/Tag.md) ([css](app/src/debugger/components/Tag.module.md))
 - `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)

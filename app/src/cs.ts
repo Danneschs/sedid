@@ -80,6 +80,11 @@ export const cs = {
 
 	placeholder: "Připravujeme.",
 
+	idle: {
+		title: "Zatím nic neběželo",
+		text: "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space.",
+	},
+
 	toolbar: {
 		run: "Spustit",
 		runKey: "Ctrl+Enter",
