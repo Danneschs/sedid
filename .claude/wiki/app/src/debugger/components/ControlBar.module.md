@@ -10,6 +10,10 @@ Styles for [ControlBar.md](ControlBar.md). Tokens: [../../../theme.md](../../../
 | `.sep` | 1 × 24px line in `--rule` |
 | `.group` | flex row, gap 2px |
 | `.speed` | pill select: height 30px, `--sunken` bg, `--graphite`, 13px; disabled `--rule-strong` |
-| `.progress` | `flex: 1 1 220px`, min width 180px, flex row, gap 12px |
-| `.slider` | `flex: 1`, `accent-color: var(--signal)` |
+| `.progress` | flex row, gap 12px (no longer grows) |
+| `.track` | `position: relative`, 200 × 22px |
+| `.pieces` | absolute, `inset: 0 7px` (thumb radius, so the ends line up with the thumb centre at the first and last step), flex row, gap 2px |
+| `.piece` | `flex-basis: 0`, 4px tall, radius 2px; background = hard-stop gradient `--signal` up to `--fill`, then `--rule-strong`; height transition `--t-fast` |
+| `.now` | piece with the thumb: 8px tall, radius 4px |
+| `.slider` | the native range over the whole track: `appearance: none`, transparent track (`::-webkit-slider-runnable-track`, `::-moz-range-track`); thumb 14px circle, 2px `--signal` border, `--surface` fill, light shadow (webkit `margin-top: 4px` to centre it); disabled: `--rule-strong` border, no shadow, default cursor |
 | `.count` | `--graphite`, 13px, no wrap |

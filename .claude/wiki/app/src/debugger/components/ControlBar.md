@@ -1,9 +1,9 @@
 # src/debugger/components/ControlBar.tsx
 
-Second bar of the debugger page, under the navbar. Visual only: every action is an optional `onX` callback. Styles: [ControlBar.module.md](ControlBar.module.md). Texts: `cs.toolbar`, `cs.speeds`, `cs.hero.progress`, `cs.hero.stepOf` ([../../cs.md](../../cs.md)).
+Second bar of the debugger page, under the navbar. Visual only: every action is an optional `onX` callback. Styles: [ControlBar.module.md](ControlBar.module.md). Texts: `cs.toolbar`, `cs.speeds`, `cs.hero.progress`, `cs.hero.stepOf`, `cs.steps.cycle` ([../../cs.md](../../cs.md)).
 
 `ControlBar({ position, playing, speed, onRun?, onRestart?, onStepBack?, onStep?, onSkipCycle?, onToBreakpoint?, onTogglePlay?, onSpeed?, onJump? })`:
-- `position: { step, total } | null`: `null` = nothing has run yet.
+- `position: { step, total, cycles: number[] } | null`: `cycles` = how many steps each cycle has, in order (sums to `total`); `null` = nothing has run yet.
 - `<div role="toolbar" aria-label="Krokování">`, left to right:
   1. **Spustit** (private markup, not `IconButton`): `play` icon, `cs.toolbar.run`, smaller `runKey` (Ctrl+Enter); `title` "Spustit (Ctrl+Enter)"; `onRun`.
   2. Separator (`aria-hidden`).
@@ -20,7 +20,10 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
   4. Separator.
   5. `play`/`pause` IconButton labelled Přehrát / Pozastavit by `playing`; `onTogglePlay`.
   6. `<select aria-label="Rychlost přehrávání">` with `cs.speeds` (Pomalu, Středně, Rychle), value `speed`; `onSpeed(speed)`.
-  7. `<input type="range" aria-label="Postup krokováním">`, min 1, max `total`, value `step`; `onJump(step)`.
+  7. Narrow track (200px): `<input type="range" aria-label="Postup krokováním">`, min 1, max `total`, value `step`, `aria-valuetext` "Krok N z M, Cyklus K"; `onJump(step)`. Under it (`aria-hidden`) the track is drawn as one piece per cycle:
+     - piece widths in steps, so each boundary falls halfway between the last step of one cycle and the first of the next (the first and last piece lose half a step, where the thumb stops);
+     - each piece is filled (`--fill`) up to the thumb; the piece with the thumb is taller (`now`);
+     - more than `MAX_MARKS` (30) cycles, or none: one piece without marks (`shortcut:` comment in the code); without a `position` one empty piece.
   8. "Krok N z M" (`cs.hero.stepOf`), only with a `position`.
 - Disabled:
   - with `position === null`: everything except Spustit;

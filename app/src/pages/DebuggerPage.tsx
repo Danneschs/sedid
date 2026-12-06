@@ -23,7 +23,13 @@ export default function DebuggerPage() {
 	return (
 		<div className={s.page}>
 			<ControlBar
-				position={run && { step: run.current.step, total: run.current.total }}
+				position={
+					run && {
+						step: run.current.step,
+						total: run.current.total,
+						cycles: run.cycles.map((c) => c.steps.length),
+					}
+				}
 				playing={sampleView.playing}
 				speed={sampleView.speed}
 			/>
