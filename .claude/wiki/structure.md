@@ -105,6 +105,8 @@ app/
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
     debugger/
+      types.ts                   data types the debugger UI shows
+      sample.ts                  hand-written sample run for the UI
       sed/
         sed.d.mts                types of the generated loader
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
@@ -116,6 +118,7 @@ app/
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
+- `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md)
 - `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
 
 ---
