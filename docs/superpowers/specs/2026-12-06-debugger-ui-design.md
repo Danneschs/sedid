@@ -88,7 +88,7 @@ Zvolil uživatel: **B**.
     - Komentář „the only accent“ se upraví: `--stop` je jediná výjimka, vyhrazená pro breakpoint.
 11. **Před prvním spuštěním** je celý pravý sloupec nahrazený jednou kartou „Zatím nic neběželo“, jako v náhledu.
     - StepCard, Program ani Steps proto nemají prázdné varianty. V typech to vyjadřuje `run: … | null`.
-    - Nové texty přibudou do `cs.ts`. `hero.idle` se přepíše pro terminál („napiš příkaz a stiskni Enter“).
+    - Nové texty přibudou do `cs.idle` („napiš příkaz do terminálu a stiskni Enter“). Starý `hero.idle` se smaže, protože počítá se starým UI.
 12. **Interaktivita v této etapě: jen to, co je potřeba, aby UI šlo vyzkoušet.**
     - Stránka drží `useState` jen pro text v promptu, obsah souborů a aktivní záložku. Psaní tak funguje a podkladová vrstva editoru (čísla řádků, zvýraznění) jde s textem.
     - Ostatní `onX` zůstávají nepřipojené: tlačítka lišty, breakpointy, rozbalení cyklu, rychlost, „+ soubor“.
