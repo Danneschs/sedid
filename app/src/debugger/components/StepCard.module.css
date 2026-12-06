@@ -1,0 +1,71 @@
+.where {
+	margin-bottom: 6px;
+	color: var(--graphite);
+	font-size: 12.5px;
+}
+
+.what {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.code {
+	flex: none;
+	padding: 1px 8px;
+	border-radius: var(--r-chip);
+	background: var(--signal);
+	color: var(--surface);
+	font-size: 13.5px;
+}
+
+.spaces {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+/* Long spaces scroll inside the box, so the program and steps below keep their room */
+.box {
+	min-width: 0;
+	max-height: 40vh;
+	overflow: auto;
+	padding: 8px 12px 10px;
+	border: 1px solid var(--rule);
+	border-radius: 12px;
+}
+
+.changed {
+	border-color: var(--signal);
+	box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+.label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 4px;
+	color: var(--graphite);
+	font-size: 12.5px;
+	font-weight: 500;
+}
+
+.text {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.nl {
+	color: var(--rule-strong);
+}
+
+.empty {
+	color: var(--graphite);
+	font-size: 14px;
+	font-style: italic;
+}
