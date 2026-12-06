@@ -1,0 +1,113 @@
+.files {
+	--pad: 0;
+}
+
+.tabs {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 42px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--rule);
+}
+
+.tab,
+.add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 5px 12px;
+	border: 0;
+	border-radius: var(--r-control);
+	background: transparent;
+	color: var(--graphite);
+	white-space: nowrap;
+}
+.tab {
+	font: 500 13px var(--font-mono);
+}
+.add {
+	font-size: 13px;
+}
+.tab:hover,
+.add:hover,
+.on {
+	color: var(--ink);
+	background: var(--sunken);
+}
+
+.meta {
+	margin-left: auto;
+	padding-right: 8px;
+	color: var(--graphite);
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+
+/* Textarea, numbers and highlight share --lh and --top; any difference would misalign them */
+.editor {
+	--lh: 24px;
+	--top: 10px;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	overflow: hidden;
+	font: 13.5px / var(--lh) var(--font-mono);
+}
+
+.gutter {
+	flex: none;
+	width: 44px;
+	padding: var(--top) 10px 0 0;
+	color: var(--rule-strong);
+	font-size: 12px;
+	text-align: right;
+	user-select: none;
+}
+
+.nowNo {
+	color: var(--signal);
+}
+
+.area {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.under {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.band {
+	position: absolute;
+	top: calc(var(--top) + var(--line) * var(--lh));
+	left: 0;
+	right: 8px;
+	height: var(--lh);
+	border-radius: 6px;
+	background: var(--signal-soft);
+}
+
+.text {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding: var(--top) 12px 12px 4px;
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	white-space: pre;
+	tab-size: 8;
+	resize: none;
+}
+/* The area clips overflow, so the focus ring goes inside */
+.text:focus-visible {
+	outline-offset: -2px;
+}

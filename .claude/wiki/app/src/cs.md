@@ -55,6 +55,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu |
 | `placeholder` | `'Připravujeme.'` — text of sections that do not exist yet |
 | `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek", `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M" |
+| `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný |
 | `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
 | `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání |
 | `speeds` | `slow` Pomalu, `medium` Středně, `fast` Rychle → type `Speed` |

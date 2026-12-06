@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
+import { FileTabs } from "../debugger/components/FileTabs";
 import { Panel } from "../debugger/components/Panel";
 import { Terminal } from "../debugger/components/Terminal";
 import { sampleView } from "../debugger/sample";
@@ -12,6 +13,8 @@ import s from "./DebuggerPage.module.css";
  */
 export default function DebuggerPage() {
 	const [prompt, setPrompt] = useState(sampleView.prompt);
+	const [files, setFiles] = useState(sampleView.files);
+	const [activeFile, setActiveFile] = useState(sampleView.activeFile);
 	const { run } = sampleView;
 
 	return (
@@ -24,6 +27,15 @@ export default function DebuggerPage() {
 			<div className={s.body}>
 				<div className={s.left}>
 					<Terminal entries={sampleView.terminal} prompt={prompt} onPromptChange={setPrompt} />
+					<FileTabs
+						files={files}
+						active={activeFile}
+						highlight={run?.current.source ?? null}
+						onSelect={setActiveFile}
+						onChange={(name, text) =>
+							setFiles((all) => all.map((f) => (f.name === name ? { ...f, text } : f)))
+						}
+					/>
 				</div>
 				<div className={s.right}>
 					{!run && (

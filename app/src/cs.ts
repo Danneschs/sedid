@@ -93,6 +93,13 @@ export const cs = {
 		stepping: (step: number, total: number) => `krok ${step} z ${total}`,
 	},
 
+	files: {
+		label: "Soubory",
+		add: "Soubor",
+		lines: (n: number) => `${n} ${plural(n, "řádek", "řádky", "řádků")}`,
+		empty: "prázdný",
+	},
+
 	toolbar: {
 		run: "Spustit",
 		runKey: "Ctrl+Enter",
