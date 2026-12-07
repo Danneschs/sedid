@@ -35,13 +35,13 @@ Příkazy se spouští ve složce `app/`:
 | `theme.css` | design tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus |
 | `cs.ts` | všechny české texty rozhraní, tabulka příkazů sedu |
 | `shared/` | co používají aspoň dvě sekce: komponenty (tlačítko s ikonou, ikony, seznam zkratek, modální okno), příkazy sedu po skupinách |
-| `debugger/sed/` | přeložený GNU sed (`sed.wasm`, `sed.mjs`) a jeho typy |
+| `shared/sed/` | přeložený GNU sed (`sed.wasm`, `sed.mjs`) a jeho typy |
 
 ## GNU sed ve WebAssembly (`sed-wasm/`)
 
-`app/src/debugger/sed/sed.wasm` a `sed.mjs` jsou přeložený GNU sed. Jsou v repozitáři, takže build aplikace nepotřebuje Emscripten.
+`app/src/shared/sed/sed.wasm` a `sed.mjs` jsou přeložený GNU sed. Jsou v repozitáři, takže build aplikace nepotřebuje Emscripten.
 
-- `build.sh` stáhne `sed-4.9.tar.xz` z ftp.gnu.org, aplikuje `trace.patch`, přeloží sed Emscriptenem v kontejneru (potřeba `podman` nebo `docker` a `curl`) a výsledek zkopíruje do `app/src/debugger/sed/`.
+- `build.sh` stáhne `sed-4.9.tar.xz` z ftp.gnu.org, aplikuje `trace.patch`, přeloží sed Emscriptenem v kontejneru (potřeba `podman` nebo `docker` a `curl`) a výsledek zkopíruje do `app/src/shared/sed/`.
 - `trace.patch` upravuje `sed/execute.c`: při nastavené proměnné `SED_TRACE=<limit kroků>` sed vypisuje do stdout po každém kroku záznam ve formátu JSON (příkaz, zda byl přeskočen, pattern a hold space). Bez proměnné se chová jako původní sed.
 - Patch se aplikuje jen na čerstvě stažené zdrojáky. Po úpravě patche je potřeba smazat `sed-wasm/sed-4.9/` a spustit `build.sh` znovu.
 
@@ -49,4 +49,4 @@ Příkazy se spouští ve složce `app/`:
 
 SEDid je svobodný software pod licencí GNU General Public License verze 3 nebo novější (GPL-3.0-or-later), viz [LICENSE](LICENSE).
 
-Soubory `app/src/debugger/sed/sed.wasm` a `sed.mjs` obsahují **upravený** GNU sed 4.9, © Free Software Foundation, Inc., licence GPL-3.0-or-later. Úprava (výpis kroků pro debugger, 2026) je v `sed-wasm/trace.patch`. Odpovídající zdrojový kód: původní zdrojáky https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz, na které se aplikuje `sed-wasm/trace.patch` a které sestaví `sed-wasm/build.sh`.
+Soubory `app/src/shared/sed/sed.wasm` a `sed.mjs` obsahují **upravený** GNU sed 4.9, © Free Software Foundation, Inc., licence GPL-3.0-or-later. Úprava (výpis kroků pro debugger, 2026) je v `sed-wasm/trace.patch`. Odpovídající zdrojový kód: původní zdrojáky https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz, na které se aplikuje `sed-wasm/trace.patch` a které sestaví `sed-wasm/build.sh`.

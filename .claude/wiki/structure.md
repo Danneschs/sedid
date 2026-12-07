@@ -9,7 +9,7 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 | Work folder | What | Wiki |
 |---|---|---|
 | `app/` | SEDid web app (React + Vite + TS): navbar with sections (placeholders), design tokens, shared modal and button components; no section logic | [app section](#app--sedid-web-app) below, pages under `app/` |
-| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
+| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/shared/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
 Repo root files:
@@ -39,11 +39,11 @@ Repo root files:
 | Language | TypeScript ~7.0 (`tsc -b`), `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions` |
 | Build/dev | Vite ^8.3 + `@vitejs/plugin-react` |
 | Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
-| Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/debugger/sed/sed.mjs` |
+| Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/shared/sed/sed.mjs` |
 | Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
 | Tests | Vitest (`npm test`), tests in `app/tests/` (included in `tsconfig.app.json`) |
-| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/debugger/sed/`, built by `sed-wasm/build.sh`) |
+| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/shared/sed/`, built by `sed-wasm/build.sh`) |
 
 ### Key concepts
 
@@ -69,7 +69,7 @@ Repo root files:
 |---|---|
 | npm scripts, deps | `app/package.json` (name `sedid`, private) |
 | TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
-| Lint config | `app/.oxlintrc.json` (ignores generated `src/debugger/sed/sed.mjs`) |
+| Lint config | `app/.oxlintrc.json` (ignores generated `src/shared/sed/sed.mjs`) |
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
 | Vite config | `app/vite.config.ts` |
 | Favicon | `app/public/favicon.svg` |
@@ -105,8 +105,11 @@ app/
         Sheet.tsx / .module.css  modal <dialog> and SheetCard
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
+        types.ts                 SedFile, SourceLine, StepEvent, StepTag, Step, Cycle, Snapshot
+        sed.d.mts                types of the generated loader
+        sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     debugger/
-      types.ts                   data types the debugger UI shows
+      types.ts                   Speed, TerminalEntry, Run, DebuggerView
       sample.ts                  hand-written sample run for the UI
       components/                visual parts of the debugger window
         Panel.tsx / .module.css  card with an optional header, body scrolls by itself
@@ -117,9 +120,6 @@ app/
         StepCard.tsx / .module.css    current step: where, explanation, pattern and hold space
         Program.tsx / .module.css     sed's parsed commands, current one, breakpoint toggles
         Steps.tsx / .module.css       steps grouped by cycle, collapsible, current one
-      sed/
-        sed.d.mts                types of the generated loader
-        sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
 ```
 
 ### Page index
@@ -127,9 +127,8 @@ app/
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
-- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
+- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md)
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Tag](app/src/debugger/components/Tag.md) ([css](app/src/debugger/components/Tag.module.md)), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
-- `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
 
 ---
 
@@ -137,11 +136,11 @@ app/
 
 ### Purpose
 
-Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/debugger/sed/` and committed, so the app build does not need Emscripten.
+Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/shared/sed/` and committed, so the app build does not need Emscripten.
 
 | File | What |
 |---|---|
-| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/debugger/sed/` |
+| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/shared/sed/` |
 | `trace.patch` | changes `sed/execute.c` only |
 
 Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.

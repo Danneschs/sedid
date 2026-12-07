@@ -1,7 +1,7 @@
 import { useRef, type CSSProperties, type UIEvent } from "react";
 import { cs } from "../../cs";
 import { Icon } from "../../shared/components/Icon";
-import type { SedFile, SourceLine } from "../types";
+import type { SedFile, SourceLine } from "../../shared/sed/types";
 import { Panel } from "./Panel";
 import s from "./FileTabs.module.css";
 

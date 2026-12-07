@@ -1,7 +1,8 @@
 // Sample data for the debugger UI until sed is connected: the run of `sed '1!G;h;$!d' vstup.txt`
 // (reverse lines) on A, B, C, written by hand from what GNU sed does. It only serves to show the UI.
 import type { Command } from "../shared/sed/commands";
-import type { Cycle, DebuggerView, Step, StepTag } from "./types";
+import type { Cycle, Step, StepTag } from "../shared/sed/types";
+import type { DebuggerView } from "./types";
 
 const command = (n: number, cmd: Command, code: string, skipped: boolean, changed: StepTag[] = []): Step => ({
 	n,

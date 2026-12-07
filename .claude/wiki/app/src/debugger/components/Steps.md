@@ -2,7 +2,7 @@
 
 All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md](Steps.module.md). Texts: `cs.zones.steps`, `cs.steps` ([../../cs.md](../../cs.md)).
 
-`Steps({ cycles: Cycle[], current: number, expanded: number[], onJump?, onToggleCycle? })` ([../types.md](../types.md)):
+`Steps({ cycles: Cycle[], current: number, expanded: number[], onJump?, onToggleCycle? })` ([../types.md](../../shared/sed/types.md)):
 - [Panel](Panel.md) titled "Kroky", meta = total step count ("15 kroků").
 - Per cycle, a header button (`aria-expanded`, `onToggleCycle(n)`):
   - expanded: "Cyklus N";

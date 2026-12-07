@@ -1,5 +1,5 @@
 import { cs } from "../../cs";
-import type { Cycle, Step } from "../types";
+import type { Cycle, Step } from "../../shared/sed/types";
 import { Panel } from "./Panel";
 import { Tag } from "./Tag";
 import s from "./Steps.module.css";

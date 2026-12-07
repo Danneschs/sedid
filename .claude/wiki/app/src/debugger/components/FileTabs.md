@@ -2,7 +2,7 @@
 
 Virtual files of the debugger in tabs, with an editor. Visual only: changes go out through `onX`. Styles: [FileTabs.module.md](FileTabs.module.md). Texts: `cs.files`, `cs.input.addFile`, `cs.input.placeholder` ([../../cs.md](../../cs.md)).
 
-`FileTabs({ files: SedFile[], active: string, highlight: SourceLine | null, onSelect?, onChange?, onAdd? })` ([../types.md](../types.md)):
+`FileTabs({ files: SedFile[], active: string, highlight: SourceLine | null, onSelect?, onChange?, onAdd? })` ([../types.md](../../shared/sed/types.md)):
 - Shown file: the one named `active`, else the first.
 - [Panel](Panel.md) without title, `--pad: 0`.
 - Tab row (`role="tablist"`, label "Soubory"):

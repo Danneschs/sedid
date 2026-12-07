@@ -1,4 +1,4 @@
-# src/debugger/sed/sed.d.mts (+ generated sed.mjs, sed.wasm)
+# src/shared/sed/sed.d.mts (+ generated sed.mjs, sed.wasm)
 
 Hand-written types of `sed.mjs`, the Emscripten ES-module loader of GNU sed 4.9 with the SEDid trace patch. `sed.mjs` (~64 kB) and `sed.wasm` (~191 kB) are **generated** by `sed-wasm/build.sh` and committed; do not edit them. `sed.mjs` is excluded from Prettier (`app/.prettierignore`) and oxlint (`ignorePatterns` in `app/.oxlintrc.json`). Nothing imports it.
 

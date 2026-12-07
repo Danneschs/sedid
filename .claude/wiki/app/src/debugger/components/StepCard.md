@@ -2,7 +2,7 @@
 
 The current step of the run: where sed is, what the step did in words, and pattern and hold space after it. Visual only. Styles: [StepCard.module.md](StepCard.module.md). Texts: `cs.hero`, `cs.steps.cycle`, `cs.state` ([../../cs.md](../../cs.md)) and `commandName` / `commandExplain` from [../../shared/sed/commands.md](../../shared/sed/commands.md).
 
-`StepCard({ snapshot: Snapshot })` ([../types.md](../types.md)) → [Panel](Panel.md) without title:
+`StepCard({ snapshot: Snapshot })` ([../types.md](../../shared/sed/types.md)) → [Panel](Panel.md) without title:
 1. Dim line "Krok N z M · Cyklus C · Řádek L".
 2. Explanation (private `Explain`):
 

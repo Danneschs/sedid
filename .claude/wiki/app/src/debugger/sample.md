@@ -1,6 +1,6 @@
 # src/debugger/sample.ts
 
-Hand-written sample data for the debugger UI (sed is not connected yet). Typed by [types.md](types.md).
+Hand-written sample data for the debugger UI (sed is not connected yet). Typed by [types.md](types.md) and [../shared/sed/types.md](../shared/sed/types.md).
 
 - `sampleView: DebuggerView`: the page while stepping `sed '1!G;h;$!d' vstup.txt` (reverse lines) on input A, B, C, at step 7 of 15.
   - `terminal`: three entries:

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { cs } from "../../cs";
 import { commandExplain, commandName } from "../../shared/sed/commands";
-import type { Snapshot } from "../types";
+import type { Snapshot } from "../../shared/sed/types";
 import { Panel } from "./Panel";
 import { Tag } from "./Tag";
 import s from "./StepCard.module.css";
