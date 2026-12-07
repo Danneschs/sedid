@@ -7,7 +7,7 @@ export type TraceEvent =
 	| ({ e: "end" } & State & { out: string });
 
 export type Trace = {
-	/** Command text as sed printed it, trailing newlines removed. */
+	/** Command text with trailing newlines removed, decoded to UTF-8 (sed's debug printer escapes non-ASCII regex bytes). */
 	program: string[];
 	/** The `c` of each code record. */
 	letters: string[];
@@ -16,7 +16,6 @@ export type Trace = {
 	limit: boolean;
 };
 
-/** Splits sed's stdout (trace records mixed with sed's own output) into steps. null when there is no "run" record. */
 /** sed's debug printer escapes each high regex byte as sign-extended octal (`\o37777777NNN`); turn the runs back into UTF-8 text. */
 const decodeBytes = (s: string) =>
 	s.replace(/\\\\|(?:\\o37777777[0-7]{3})+/g, (m) =>
@@ -25,6 +24,7 @@ const decodeBytes = (s: string) =>
 			: new TextDecoder().decode(Uint8Array.from(m.match(/[0-7]{3}(?=\\|$)/g)!, (o) => parseInt(o, 8))),
 	);
 
+/** Splits sed's stdout (trace records mixed with sed's own output) into steps. null when there is no "run" record. */
 export function parseTrace(stream: string): Trace | null {
 	// shortcut: a \x1e byte in the user's own data splits wrongly, rare in practice; upgrade if the patch ever escapes it.
 	const [pre, ...chunks] = stream.split("\x1e");
