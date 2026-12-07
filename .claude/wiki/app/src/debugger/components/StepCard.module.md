@@ -5,8 +5,6 @@ Styles for [StepCard.md](StepCard.md). Tokens: [../../../theme.md](../../../them
 | Class | Rules |
 |---|---|
 | `.where` | `--graphite`, 12.5px, 6px below |
-| `.what` | flex row, baseline, gap 10px |
-| `.code` | command chip: padding 1px 8px, radius `--r-chip`, `--surface` on `--signal`, 13.5px |
 | `.spaces` | grid of two equal columns, gap 10px, 14px above |
 | `.box` | `min-width: 0`, `max-height: 40vh`, `overflow: auto`, padding 8px 12px 10px, border `--rule`, radius 12px |
 | `.changed` | border and inset ring `--signal` |

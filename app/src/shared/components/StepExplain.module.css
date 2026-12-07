@@ -1,0 +1,14 @@
+.what {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.code {
+	flex: none;
+	padding: 1px 8px;
+	border-radius: var(--r-chip);
+	background: var(--signal);
+	color: var(--surface);
+	font-size: 13.5px;
+}

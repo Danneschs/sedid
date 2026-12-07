@@ -4,21 +4,6 @@
 	font-size: 12.5px;
 }
 
-.what {
-	display: flex;
-	align-items: baseline;
-	gap: 10px;
-}
-
-.code {
-	flex: none;
-	padding: 1px 8px;
-	border-radius: var(--r-chip);
-	background: var(--signal);
-	color: var(--surface);
-	font-size: 13.5px;
-}
-
 .spaces {
 	display: grid;
 	grid-template-columns: 1fr 1fr;

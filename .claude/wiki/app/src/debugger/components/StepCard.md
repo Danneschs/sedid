@@ -1,10 +1,10 @@
 # src/debugger/components/StepCard.tsx
 
-The current step of the run: where sed is, what the step did in words, and pattern and hold space after it. Visual only. Styles: [StepCard.module.md](StepCard.module.md). Texts: `cs.hero`, `cs.steps.cycle`, `cs.state` ([../../cs.md](../../cs.md)) and the command name and explanation from `cs.debugCommands` (`}`, `F`) or `cs.commands`.
+The current step of the run: where sed is, what the step did in words, and pattern and hold space after it. Visual only. Styles: [StepCard.module.md](StepCard.module.md). Texts: `cs.hero`, `cs.steps.cycle`, `cs.state` ([../../cs.md](../../cs.md)) the command name and explanation come from StepExplain.
 
 `StepCard({ snapshot: Snapshot })` ([../types.md](../../shared/sed/types.md)) → [Panel](Panel.md) without title:
 1. Dim line "Krok N z M · Cyklus C · Řádek L".
-2. Explanation (private `Explain`):
+2. [StepExplain](../../shared/components/StepExplain.md) (the table below is its output):
 
    | Event | Text |
    |---|---|
