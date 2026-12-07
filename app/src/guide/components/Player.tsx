@@ -31,8 +31,11 @@ type PlayerProps = {
 	onTry?: () => void;
 };
 
-/** [from, to, text, reveal]: reveal fades the target in as the copy lands (the copy is the target's text). */
-type Flight = [Element | null | undefined, Element | null | undefined, string, boolean];
+/** [from, to, text, reveal]: the copy lands on the first target; reveal fades all targets in as it lands (the copy is their text). */
+type Flight = [Element | null | undefined, Element[], string, boolean];
+
+/** The element as a one-item target list, none when missing. */
+const one = (el: Element | null | undefined) => (el ? [el] : []);
 
 /** The whole text as one unchanged segment, none when empty. */
 const plain = (text: string): Segment[] => (text ? [{ kind: "same", text }] : []);
@@ -64,7 +67,6 @@ export function Player({
 
 	const f = data?.frames[frame];
 	const step = f?.step ?? null;
-	const last = data ? data.frames.length - 1 : 0;
 
 	// Only a step forward flies; a step back or a jump just redraws. A newer frame stops a flight still in the air.
 	useLayoutEffect(() => {
@@ -77,23 +79,32 @@ export function Player({
 		const pattern = patternRef.current;
 		const hold = holdRef.current;
 		const flights: Flight[] = [];
-		if (e.kind === "read") flights.push([inputRef.current?.children[e.line - 1], pattern, step.pattern, true]);
+		if (e.kind === "read") flights.push([inputRef.current?.children[e.line - 1], one(pattern), step.pattern, true]);
 		if (from) {
+			const text = added.replace(/\n$/, "");
 			const source = from === "pattern" ? pattern : programRef.current?.children[step.command ?? -1];
-			flights.push([source, outputRef.current?.lastElementChild, added.replace(/\n$/, ""), true]);
+			// All new output lines are the target, so several printed at once appear together.
+			const lines = Array.from(outputRef.current?.children ?? []).slice(-text.split("\n").length);
+			flights.push([source, lines, text, true]);
 		}
 		const c = e.kind === "command" && !e.skipped ? e.command : null;
 		if (c === "h" || c === "H" || c === "x")
-			flights.push([pattern, hold, c === "x" ? step.hold : step.pattern, false]);
+			flights.push([pattern, one(hold), c === "x" ? step.hold : step.pattern, false]);
 		if (c === "g" || c === "G" || c === "x")
-			flights.push([hold, pattern, c === "x" ? step.pattern : step.hold, false]);
-		const stops = flights.map(([a, b, text, reveal]) => (a && b && text ? fly(a, b, text, reveal) : null));
-		return () => stops.forEach((stop) => stop?.());
+			flights.push([hold, one(pattern), c === "x" ? step.pattern : step.hold, false]);
+		const stops = flights.map(([a, b, text, reveal]) => (a && b.length && text ? fly(a, b, text, reveal) : null));
+		// A change shows in two phases: removed text at once, added text after the flights have landed.
+		const grow = Array.from(pattern?.querySelectorAll("ins") ?? []).map((el) =>
+			el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: FLY_MS, fill: "backwards" }),
+		);
+		return () => {
+			stops.forEach((stop) => stop?.());
+			grow.forEach((a) => a.cancel());
+		};
 	}, [data, frame]);
 
 	const line = step?.line ?? 0;
 	const skipped = step?.event.kind === "command" && step.event.skipped;
-	const pattern = !f || !step ? [] : step.event.kind === "read" ? plain(step.pattern) : f.pattern;
 	const output = f?.output ? f.output.replace(/\n$/, "").split("\n") : [];
 
 	return (
@@ -132,7 +143,7 @@ export function Player({
 				<div className={s.col}>
 					<Space
 						label={cs.state.pattern}
-						segments={pattern}
+						segments={f?.pattern ?? []}
 						changed={!!step?.patternChanged}
 						ref={patternRef}
 					/>
@@ -179,14 +190,14 @@ export function Player({
 							icon="restart"
 							label={t.first}
 							className={s.btn}
-							disabled={!data || frame === 0}
+							disabled={!data}
 							onClick={onFirst}
 						/>
 						<IconButton
 							icon="stepBack"
 							label={t.prev}
 							className={s.btn}
-							disabled={!data || frame === 0}
+							disabled={!data}
 							onClick={onPrev}
 						/>
 						<IconButton
@@ -196,13 +207,7 @@ export function Player({
 							disabled={!data}
 							onClick={onToggle}
 						/>
-						<IconButton
-							icon="step"
-							label={t.next}
-							className={s.btn}
-							disabled={!data || frame === last}
-							onClick={onNext}
-						/>
+						<IconButton icon="step" label={t.next} className={s.btn} disabled={!data} onClick={onNext} />
 						{data && (
 							<span className={s.dots} aria-hidden="true">
 								{data.frames.map((_, i) => (
@@ -277,10 +282,10 @@ function breaks(text: string) {
 	));
 }
 
-/** Flies a fixed-position copy of text from one element to another; the returned stop cancels it and removes the copy. */
-function fly(from: Element, to: Element, text: string, reveal: boolean) {
+/** Flies a fixed-position copy of text from one element onto the first target; the returned stop cancels it and removes the copy. */
+function fly(from: Element, to: Element[], text: string, reveal: boolean) {
 	const a = from.getBoundingClientRect();
-	const b = to.getBoundingClientRect();
+	const b = to[0].getBoundingClientRect();
 	const copy = document.createElement("div");
 	copy.className = s.flight;
 	copy.textContent = text;
@@ -293,10 +298,12 @@ function fly(from: Element, to: Element, text: string, reveal: boolean) {
 	);
 	// onfinish, not .finished: that promise rejects on cancel
 	move.onfinish = () => copy.remove();
-	const fade = reveal ? to.animate([{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], FLY_MS) : null;
+	const fades = reveal
+		? to.map((el) => el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], FLY_MS))
+		: [];
 	return () => {
 		move.cancel();
-		fade?.cancel();
+		fades.forEach((fade) => fade.cancel());
 		copy.remove();
 	};
 }

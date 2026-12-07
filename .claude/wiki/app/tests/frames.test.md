@@ -11,3 +11,6 @@ Vitest tests for [frames](../src/guide/frames.md); `frames` cases run real sed v
 - `1i Zvířata:`: the `i` frame prints `Zvířata:\n` from the command
 - `-n p`: `p` prints from the pattern, end of cycle adds `""` with `from` null
 - `1!G;h;$!d`: `showHold` is true
+- a read frame shows the new line whole: the reads of cycles 1 and 2 of `s/kočka/pes/` are one `same` segment each (`kočka leží na okně`, `pes spí na gauči`)
+- `n;d` on the lesson file: the `n` frame is one `same` segment `pes spí na gauči`
+- `x` on `a\nb\n`: first `x` gives `[]` (empty hold swapped in), second gives `same "a"`; `1h;2g`: the executed `g` gives `same "a"`

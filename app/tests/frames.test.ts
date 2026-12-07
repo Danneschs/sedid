@@ -85,3 +85,28 @@ test("showHold when the hold space changes", async () => {
 	const data = frames(await recordArgs(["1!G;h;$!d", "vstup.txt"], { "vstup.txt": "A\nB\nC\n" }));
 	expect(data.showHold).toBe(true);
 });
+
+test("a read frame shows the new line whole", async () => {
+	const data = frames(await recordArgs(["s/kočka/pes/", "vstup.txt"], { "vstup.txt": lesson }));
+	const reads = data.frames.filter((f) => f.step?.event.kind === "read");
+	expect(reads[0].pattern).toEqual([{ kind: "same", text: "kočka leží na okně" }]);
+	expect(reads[1].pattern).toEqual([{ kind: "same", text: "pes spí na gauči" }]);
+});
+
+test("n replaces the pattern space, no character diff", async () => {
+	const data = frames(await recordArgs(["n;d", "vstup.txt"], { "vstup.txt": lesson }));
+	const n = data.frames.find((f) => f.step?.event.kind === "command" && f.step.event.command === "n")!;
+	expect(n.pattern).toEqual([{ kind: "same", text: "pes spí na gauči" }]);
+});
+
+test("x and g replace the pattern space, empty gives no segment", async () => {
+	const x = frames(await recordArgs(["x", "vstup.txt"], { "vstup.txt": "a\nb\n" })).frames.filter(
+		(f) => f.step?.event.kind === "command",
+	);
+	expect(x[0].pattern).toEqual([]);
+	expect(x[1].pattern).toEqual([{ kind: "same", text: "a" }]);
+	const g = frames(await recordArgs(["1h;2g", "vstup.txt"], { "vstup.txt": "a\nb\n" })).frames.find(
+		(f) => f.step?.event.kind === "command" && f.step.event.command === "g" && !f.step.event.skipped,
+	)!;
+	expect(g.pattern).toEqual([{ kind: "same", text: "a" }]);
+});

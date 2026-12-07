@@ -19,7 +19,7 @@ export type Frame = {
 	added: string;
 	/** null when added is "". */
 	from: OutputFrom | null;
-	/** Pattern space against the previous frame. */
+	/** Pattern space against the previous frame; a step that replaces it (read, n, g, x) gives the new text as one same segment, [] when empty. */
 	pattern: Segment[];
 };
 /** Everything the player needs for one example. */
@@ -73,8 +73,10 @@ export function diffText(a: string, b: string): Segment[] {
 
 /** Commands that print the pattern space. */
 const PATTERN_COMMANDS = ["p", "P", "n", "N", "q"];
+/** Commands that replace the pattern space instead of editing it: a character diff would show edits sed never made. */
+const REPLACING_COMMANDS = ["n", "g", "x"];
 
-/** Frame 0 plus one frame per step; showHold = some step changed the hold space. */
+/** Frame 0 plus one frame per step, pattern diffed against the previous frame except on replacing steps; showHold = some step changed the hold space. */
 export function frames(recording: Recording): PlayerData {
 	let prev: Frame = { step: null, output: "", added: "", from: null, pattern: [] };
 	let pattern = "";
@@ -86,12 +88,19 @@ export function frames(recording: Recording): PlayerData {
 		const fromPattern =
 			e.kind === "endCycle" ||
 			(e.kind === "command" && e.command !== null && PATTERN_COMMANDS.includes(e.command));
+		const replaced =
+			e.kind === "read" ||
+			(e.kind === "command" && !e.skipped && e.command !== null && REPLACING_COMMANDS.includes(e.command));
 		prev = {
 			step,
 			output,
 			added,
 			from: added === "" ? null : fromPattern ? "pattern" : "command",
-			pattern: diffText(pattern, step.pattern),
+			pattern: !replaced
+				? diffText(pattern, step.pattern)
+				: step.pattern
+					? [{ kind: "same", text: step.pattern }]
+					: [],
 		};
 		pattern = step.pattern;
 		list.push(prev);
