@@ -42,4 +42,18 @@ describe("runSed", () => {
 		const r = await runSed(["p", "vstup.txt"], v("abcdefghij\n".repeat(50)), { cap: 100 });
 		expect(r.tooLarge).toBe(true);
 	});
+	it("code records carry the command letter", async () => {
+		const r = await runSed(["1!G;h;$!d", "vstup.txt"], v("A\nB\nC\n"));
+		expect(r.stream).toContain('\x1e{"e":"code","i":0,"c":"G"}\n1! G\n');
+		expect(r.stream).toContain('\x1e{"e":"code","i":2,"c":"d"}\n$! d\n');
+	});
+	it("step records carry the input file", async () => {
+		const r = await runSed(["1!G;h;$!d", "vstup.txt"], v("A\nB\nC\n"));
+		expect(r.stream).toContain('\x1e{"e":"read","f":"vstup.txt","line":1,"p":"A","h":""}\n');
+	});
+	it("labels keep their names", async () => {
+		const r = await runSed(["bend;p;:end", "vstup.txt"], v("a\n"));
+		expect(r.stream).toContain('{"e":"code","i":0,"c":"b"}\nb end\n');
+		expect(r.stream).toContain('{"e":"code","i":2,"c":":"}\n:end\n');
+	});
 });

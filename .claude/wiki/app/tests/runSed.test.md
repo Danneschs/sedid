@@ -10,3 +10,6 @@ Vitest tests for [runSed](../src/shared/sed/runSed.md), run against the real sed
 - returns files written by w: `w out.txt` → files contain `out.txt` = `a\nb\n`
 - stops at the step limit: `:a;ba` with `limit: 12` → status 4, stream ends with `\x1e{"e":"limit"}\n`
 - cuts a too large stdout: `p` on 50 lines with `cap: 100` → `tooLarge` true
+- code records carry the command letter: `1!G;h;$!d` → stream contains `\x1e{"e":"code","i":0,"c":"G"}\n1! G\n` and `\x1e{"e":"code","i":2,"c":"d"}\n$! d\n`
+- step records carry the input file: `1!G;h;$!d` on `A\nB\nC\n` → stream contains `\x1e{"e":"read","f":"vstup.txt","line":1,"p":"A","h":""}\n`
+- labels keep their names: `bend;p;:end` → stream contains `{"e":"code","i":0,"c":"b"}\nb end\n` and `{"e":"code","i":2,"c":":"}\n:end\n`

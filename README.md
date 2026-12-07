@@ -42,7 +42,7 @@ Příkazy se spouští ve složce `app/`:
 `app/src/shared/sed/sed.wasm` a `sed.mjs` jsou přeložený GNU sed. Jsou v repozitáři, takže build aplikace nepotřebuje Emscripten.
 
 - `build.sh` stáhne `sed-4.9.tar.xz` z ftp.gnu.org, aplikuje `trace.patch`, přeloží sed Emscriptenem v kontejneru (potřeba `podman` nebo `docker` a `curl`) a výsledek zkopíruje do `app/src/shared/sed/`.
-- `trace.patch` upravuje `sed/execute.c`: při nastavené proměnné `SED_TRACE=<limit kroků>` sed vypisuje do stdout po každém kroku záznam ve formátu JSON (příkaz, zda byl přeskočen, pattern a hold space). Bez proměnné se chová jako původní sed.
+- `trace.patch` upravuje `sed/execute.c` a `sed/compile.c` (jména návěští): při nastavené proměnné `SED_TRACE=<limit kroků>` sed vypisuje do stdout po každém kroku záznam ve formátu JSON (příkaz, zda byl přeskočen, pattern a hold space). Bez proměnné se chová jako původní sed.
 - Patch se aplikuje jen na čerstvě stažené zdrojáky. Po úpravě patche je potřeba smazat `sed-wasm/sed-4.9/` a spustit `build.sh` znovu.
 
 ## Licence
