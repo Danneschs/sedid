@@ -86,6 +86,7 @@ app/
   vite.config.ts                 Vite config: React plugin only
   tests/
     runSed.test.ts               runSed cases against real sed-wasm (Vitest)
+    shell.test.ts                splitCommand accepted/refused tables (Vitest)
   src/
     main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
     App.tsx                      all routes inside Grid
@@ -110,6 +111,7 @@ app/
         types.ts                 SedFile, SourceLine, StepEvent, StepTag, Step, Cycle, Snapshot
         sed.d.mts                types of the generated loader
         runSed.ts                runSed: runs sed-wasm with trace, files in and out
+        shell.ts                 splitCommand: terminal line to sed arguments, or a refusal code
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     debugger/
       types.ts                   Speed, TerminalEntry, Run, DebuggerView
@@ -130,8 +132,8 @@ app/
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
-- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md)
-- `app/tests/`: [runSed.test](app/tests/runSed.test.md)
+- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/shell](app/src/shared/sed/shell.md)
+- `app/tests/`: [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md)
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [Panel](app/src/debugger/components/Panel.md) ([css](app/src/debugger/components/Panel.module.md)), [Tag](app/src/debugger/components/Tag.md) ([css](app/src/debugger/components/Tag.module.md)), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 
 ---
