@@ -1,0 +1,52 @@
+type State = { f: string; line: number; p: string; h: string };
+
+/** A step record and what sed printed during that step. */
+export type TraceEvent =
+	| ({ e: "read" } & State & { out: string })
+	| ({ e: "cmd"; i: number; skip: boolean } & State & { out: string })
+	| ({ e: "end" } & State & { out: string });
+
+export type Trace = {
+	/** Command text as sed printed it, trailing newlines removed. */
+	program: string[];
+	/** The `c` of each code record. */
+	letters: string[];
+	events: TraceEvent[];
+	/** A "limit" record was seen. */
+	limit: boolean;
+};
+
+/** Splits sed's stdout (trace records mixed with sed's own output) into steps. null when there is no "run" record. */
+export function parseTrace(stream: string): Trace | null {
+	// shortcut: a \x1e byte in the user's own data splits wrongly, rare in practice; upgrade if the patch ever escapes it.
+	const [pre, ...chunks] = stream.split("\x1e");
+	const t: Trace = { program: [], letters: [], events: [], limit: false };
+	let ran = false;
+	let pending = pre; // output waiting for the next step record
+	chunks.forEach((chunk, k) => {
+		const nl = chunk.indexOf("\n");
+		if (nl < 0 && k === chunks.length - 1) return; // cut by the limit
+		const r = JSON.parse(nl < 0 ? chunk : chunk.slice(0, nl));
+		const rest = chunk.slice(nl + 1);
+		const last = t.events[t.events.length - 1];
+		if (r.e === "code") {
+			t.program.push(rest.replace(/\n+$/, ""));
+			t.letters.push(r.c);
+		} else if (r.e === "run") {
+			ran = true;
+			pending += rest;
+		} else if (r.e === "limit") {
+			t.limit = true;
+			if (last) last.out += pending;
+			pending = rest;
+		} else {
+			// appended a/r text is printed before the next read, so it belongs to the previous end
+			if (r.e === "read" && last) last.out += pending;
+			t.events.push({ ...r, out: r.e === "read" && last ? "" : pending });
+			pending = rest;
+		}
+	});
+	const last = t.events[t.events.length - 1];
+	if (last) last.out += pending;
+	return ran ? t : null;
+}

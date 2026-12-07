@@ -1,0 +1,16 @@
+# src/shared/sed/trace.ts
+
+Splits sed-wasm's stdout (trace records mixed with sed's own output, see the trace protocol in [structure](../../../../structure.md)) into steps. Pure, no I/O. Tested by [trace.test](../../../tests/trace.test.md); `runSed` produces the stream.
+
+## Exports
+
+- `TraceEvent`: `read` / `cmd` (`i`, `skip`) / `end` record with `f`, `line`, `p`, `h` and `out`, the text sed printed during that step.
+- `Trace` = `{ program, letters, events, limit }`: `program` is the command text of each `code` record without trailing newlines, `letters` their `c`, `limit` a `limit` record was seen.
+- `parseTrace(stream): Trace | null`: `null` without a `run` record (bad script, `--help`, `--version`).
+
+## Rules
+
+- Split on `\x1e`; a record's JSON is the text up to the first `\n`, the rest is the code text (after `code`) or output.
+- Output between two records belongs to the later one, except text before a `read`, which belongs to the previous `end` (appended `a`/`r` text). Text before the first record goes to the first event, text after the last record to the last event.
+- A last chunk without `\n` is a record cut by the step limit or output cap and is dropped. A broken record elsewhere makes `JSON.parse` throw.
+- `shortcut:` a `\x1e` byte in the user's own data splits wrongly.
