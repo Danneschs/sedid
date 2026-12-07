@@ -105,7 +105,7 @@ app/
     main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
     App.tsx                      all routes inside Grid
     Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, icons), page (<Outlet/>), modals
-    routes.ts                    URL paths of the routed sections, ModalId
+    routes.ts                    URL paths of the routed sections, ModalId, DebuggerState
     cs.ts                        all Czech UI texts, sed command names/explanations, arg labels
     theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
     pages/                       one file per section (routed page or modal)
@@ -140,6 +140,7 @@ app/
     guide/                       Průvodce SEDem (guide section)
       inline.ts                  parseInline: `code` and **bold** in guide texts
       frames.ts                  diffText, frames: recording to player frames (pattern diff, output source)
+      useExample.ts              useExample: runs a lesson example once, frame position, playback, autoplay
       types.ts                   RefTopic, Example, Block, Lesson, RefRow, GuideLocation
       paths.ts                   REF_TOPICS, parseGuidePath
       components/
@@ -147,6 +148,8 @@ app/
         Inline.tsx / .module.css  renders parseInline parts
         RefTable.tsx / .module.css  reference table (syntax code + explanation)
         RefCommands.tsx / .module.css  command reference: groups, syntax, example
+        LessonBody.tsx / .module.css  lesson blocks: paragraphs, remember boxes, examples via render prop
+        Player.tsx / .module.css  example player: columns, diff, caption, controls, flights of text
     debugger/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
       useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
@@ -177,6 +180,7 @@ app/
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md)), [RefCommands](app/src/guide/components/RefCommands.md) ([css](app/src/guide/components/RefCommands.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [frames](app/src/guide/frames.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md)), [RefCommands](app/src/guide/components/RefCommands.md) ([css](app/src/guide/components/RefCommands.module.md))
+- `app/src/guide/`: [inline](app/src/guide/inline.md), [frames](app/src/guide/frames.md), [useExample](app/src/guide/useExample.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md)), [RefCommands](app/src/guide/components/RefCommands.md) ([css](app/src/guide/components/RefCommands.module.md)), [LessonBody](app/src/guide/components/LessonBody.md) ([css](app/src/guide/components/LessonBody.module.md)), [Player](app/src/guide/components/Player.md) ([css](app/src/guide/components/Player.module.md))
 
 ---
 

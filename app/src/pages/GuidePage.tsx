@@ -1,12 +1,16 @@
 import { useEffect } from "react";
-import { Link, Navigate, useLocation, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { cs } from "../cs";
 import { Inline } from "../guide/components/Inline";
 import { GuideMenu } from "../guide/components/GuideMenu";
+import { LessonBody } from "../guide/components/LessonBody";
+import { Player } from "../guide/components/Player";
 import { RefCommands } from "../guide/components/RefCommands";
 import { RefTable } from "../guide/components/RefTable";
 import { parseGuidePath, REF_TOPICS } from "../guide/paths";
-import { routes } from "../routes";
+import type { Example } from "../guide/types";
+import { useExample } from "../guide/useExample";
+import { routes, type DebuggerState } from "../routes";
 import { commandExplain, commandName, groups, palette } from "../shared/sed/commands";
 import s from "./GuidePage.module.css";
 
@@ -16,6 +20,30 @@ const MANUAL_URL = "https://www.gnu.org/software/sed/manual/";
 const ANCHOR_NAMES: Record<string, string> = { "=": "eq", ":": "colon", "{": "brace", "#": "hash" };
 /** Anchor id of a command in the command reference (`cmd-s`, `cmd-eq`, ...). */
 const anchorId = (command: string) => `cmd-${ANCHOR_NAMES[command] ?? command}`;
+
+/** A played lesson example: useExample holds its run and position; "Vyzkoušet" opens the debugger with it. */
+function ExamplePlayer({ example }: { example: Example }) {
+	const { command, input } = example;
+	const { data, failed, frame, playing, first, prev, toggle, next, observe } = useExample(example);
+	const navigate = useNavigate();
+	const files = [{ name: "vstup.txt", text: input }];
+	return (
+		<Player
+			ref={observe}
+			command={command}
+			input={input.replace(/\n$/, "").split("\n")}
+			data={data}
+			failed={failed}
+			frame={frame}
+			playing={playing}
+			onFirst={first}
+			onPrev={prev}
+			onToggle={toggle}
+			onNext={next}
+			onTry={() => navigate(routes.debugger, { state: { command, files } satisfies DebuggerState })}
+		/>
+	);
+}
 
 /** Průvodce SEDem section: lessons and reference, the part of the path after /guide/ picks the page. */
 export default function GuidePage() {
@@ -48,6 +76,12 @@ export default function GuidePage() {
 							<h2>
 								<Inline text={titles[current.lesson - 1]} />
 							</h2>
+							<LessonBody
+								blocks={lessons[current.lesson - 1].blocks}
+								renderExample={(example, index) => (
+									<ExamplePlayer example={example} key={`${current.lesson}-${index}`} />
+								)}
+							/>
 						</>
 					) : (
 						<>

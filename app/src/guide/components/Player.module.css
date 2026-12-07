@@ -1,0 +1,262 @@
+.player {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px 20px 14px;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	font-size: 13px;
+}
+
+.label {
+	color: var(--graphite);
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.line {
+	padding: 4px 10px;
+	border-radius: var(--r-control);
+	background: var(--term-bg);
+	color: var(--term-ink);
+	font-size: 13px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.cycle {
+	margin-left: auto;
+	color: var(--graphite);
+}
+
+.program {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.program li {
+	padding: 2px 8px;
+	border-radius: var(--r-chip);
+	background: var(--sunken);
+	font-family: var(--font-mono);
+	white-space: pre;
+	transition:
+		background-color var(--t-fast),
+		color var(--t-fast);
+}
+.program .on {
+	background: var(--signal-soft);
+	color: var(--signal);
+}
+/* The current command, but its address did not match */
+.program .skipped {
+	background: var(--signal-soft);
+	color: var(--signal);
+	opacity: 0.45;
+}
+
+.cols {
+	display: grid;
+	grid-template-columns: 1fr 22px 1.15fr 22px 1fr;
+	align-items: start;
+	gap: 8px;
+}
+
+.col {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.arrow {
+	padding-top: 26px;
+	color: var(--rule-strong);
+	text-align: center;
+	font-size: 18px;
+}
+
+.lines {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-height: 92px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--font-mono);
+	font-size: 13px;
+}
+.lines li {
+	min-height: calc(1.5em + 6px); /* an empty line keeps its row */
+	padding: 3px 8px;
+	border-radius: 6px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	transition:
+		background-color var(--t-fast),
+		color var(--t-fast);
+}
+.now {
+	background: var(--signal-soft);
+	color: var(--signal);
+	font-weight: 500;
+}
+.done {
+	color: var(--rule-strong);
+}
+.out li {
+	background: #f1f8f3;
+	color: #1f5c36;
+}
+
+.space {
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1.5px solid var(--rule-strong);
+	border-radius: 10px;
+	font-family: var(--font-mono);
+	font-size: 14px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	transition:
+		border-color var(--t-fast),
+		box-shadow var(--t-fast);
+}
+.changed {
+	border-color: var(--signal);
+	box-shadow: 0 0 0 3px var(--signal-soft);
+}
+.empty {
+	color: var(--graphite);
+	font-family: var(--font-ui);
+	font-size: 13px;
+	font-style: italic;
+}
+/* Amber = text the step removed, green = text it added (colors of the approved mockup) */
+.removed {
+	border-radius: 3px;
+	background: #fde7a6;
+	text-decoration: line-through;
+}
+.added {
+	border-radius: 3px;
+	background: #c9f0d3;
+	text-decoration: none;
+}
+.nl {
+	color: var(--rule-strong);
+}
+
+.caption {
+	min-height: 44px;
+	font-size: 14.5px;
+	line-height: 1.45;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding-top: 10px;
+	border-top: 1px solid var(--rule);
+}
+
+/* IconButton restyled: grey circles, play filled with the accent */
+.btn {
+	background: var(--sunken);
+}
+.btn:hover:not(:disabled) {
+	background: var(--rule);
+}
+.play:not(:disabled),
+.play:hover:not(:disabled) {
+	background: var(--signal);
+}
+.play:not(:disabled) svg {
+	color: var(--surface);
+}
+
+.dots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 8px;
+}
+.dots i {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--rule);
+}
+.dots .on {
+	background: var(--signal);
+}
+
+.failed {
+	color: var(--graphite);
+	font-size: 14px;
+}
+
+.try {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 32px;
+	margin-left: auto;
+	padding: 0 10px 0 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--signal-soft);
+	color: var(--signal);
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.try:hover {
+	box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+/* The flying copy lives in <body>, outside the player */
+.flight {
+	position: fixed;
+	z-index: 50;
+	margin: 0;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: var(--signal-soft);
+	color: var(--signal);
+	font: 500 13px var(--font-mono);
+	white-space: pre;
+	pointer-events: none;
+	box-shadow: 0 4px 14px rgb(29 78 160 / 0.25);
+}
+
+@media (max-width: 900px) {
+	.cols {
+		grid-template-columns: 1fr;
+	}
+	.arrow {
+		padding: 0;
+		transform: rotate(90deg);
+	}
+	.lines {
+		min-height: 0;
+	}
+}

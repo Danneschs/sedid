@@ -323,6 +323,28 @@ export const cs = {
 		menu: { lessons: "Lekce", reference: "Příručka", toggle: "Obsah" },
 		lessonOf: (n: number, total: number) => `Lekce ${n} z ${total}`,
 		next: (title: string) => `Další: ${title}`,
+		player: {
+			command: "Příkaz",
+			program: "Skript",
+			input: "Vstup",
+			output: "Výstup",
+			start: "sed zatím nic nenačetl.",
+			endPrinted: "Konec cyklu: sed vypíše pattern space na výstup.",
+			endSilent: "Konec cyklu: nic se nevypíše.",
+			first: "Na začátek",
+			prev: "Krok zpět",
+			play: "Přehrát",
+			pause: "Pozastavit",
+			next: "Krok",
+			try: "Vyzkoušet v debuggeru",
+			failed: "Ukázku se nepodařilo spustit.",
+		},
+		remember: "Co si zapamatovat",
+		replace: {
+			question: "Nahradit rozdělanou práci příkladem z průvodce?",
+			replace: "Nahradit",
+			keep: "Ponechat",
+		},
 		topics: {
 			prepinace: "Spuštění a přepínače",
 			adresy: "Adresy",
@@ -331,15 +353,31 @@ export const cs = {
 			regex: "Regulární výrazy",
 		} satisfies Record<RefTopic, string>,
 		lessons: [
-			"Jak sed čte vstup",
-			"Výpis a `-n`",
-			"Adresy",
-			"Nahrazování `s`",
-			"Mazání a úpravy textu",
-			"Víc řádků najednou",
-			"Hold space",
-			"Skoky a smyčky",
-		].map((title): Lesson => ({ title, blocks: [] })),
+			{
+				title: "Jak sed čte vstup",
+				blocks: [
+					"sed nečte soubor celý najednou. Bere ho po řádcích a s každým řádkem projde celý skript. Jednomu takovému průchodu se říká **cyklus**. Řádek, se kterým se právě pracuje, leží v **pattern space**, pracovní paměti sedu.",
+					"V příkladu má skript jediný příkaz: `s/kočka/pes/` najde v pattern space text „kočka“ a nahradí ho textem „pes“. Pusť si ho a sleduj, co se děje s každým řádkem.",
+					{
+						example: {
+							command: "sed 's/kočka/pes/' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					{
+						remember:
+							"Na konci každého cyklu sed vypíše pattern space sám od sebe. Proto se na výstupu objeví i řádky, které skript nezměnil.",
+					},
+				],
+			},
+			{ title: "Výpis a `-n`", blocks: [] },
+			{ title: "Adresy", blocks: [] },
+			{ title: "Nahrazování `s`", blocks: [] },
+			{ title: "Mazání a úpravy textu", blocks: [] },
+			{ title: "Víc řádků najednou", blocks: [] },
+			{ title: "Hold space", blocks: [] },
+			{ title: "Skoky a smyčky", blocks: [] },
+		] satisfies Lesson[],
 		reference: {
 			intro: {
 				prepinace:

@@ -10,4 +10,4 @@ Types of the guide data (texts live in `cs.guide`, see [../cs.md](../cs.md)).
 - `RefExample` = `{ command, input, output }` — a reference example: `command` reads `vstup.txt` (= `input`), `output` is what sed prints (taken from GNU sed 4.9).
 - `GuideLocation` = `{ lesson: number }` (1-based) `| { topic: RefTopic }`.
 
-Used by [paths.md](paths.md), [components/GuideMenu.md](components/GuideMenu.md), [../routes.md](../routes.md), [../pages/GuidePage.md](../pages/GuidePage.md), [../cs.md](../cs.md), [components/RefCommands.md](components/RefCommands.md).
+Used by [paths.md](paths.md), [components/GuideMenu.md](components/GuideMenu.md), [../routes.md](../routes.md), [../pages/GuidePage.md](../pages/GuidePage.md), [../cs.md](../cs.md), [components/RefCommands.md](components/RefCommands.md), [components/LessonBody.md](components/LessonBody.md), [useExample.md](useExample.md).

@@ -14,4 +14,4 @@ What a step did, in words. Visual only. Styles: [StepExplain.module.md](StepExpl
 
 A command that is `null` (unknown letter) shows only the code chip.
 
-Used by [StepCard](../../debugger/components/StepCard.md).
+Used by [StepCard](../../debugger/components/StepCard.md) and the guide's [Player](../../guide/components/Player.md).
