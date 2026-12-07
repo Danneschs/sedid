@@ -1,0 +1,75 @@
+.groups {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+	align-items: start;
+}
+
+.group {
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--surface);
+}
+/* Overrides the page's .col h3 (17px) with a small caps label. */
+.groups .group h3 {
+	margin: 0 0 8px;
+	padding-top: 0;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--graphite);
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 110px minmax(0, 1fr);
+	gap: 4px 12px;
+	padding: 8px 0;
+	border-top: 1px solid var(--rule);
+	font-size: 13.5px;
+	/* Keeps the heading clear of the top edge when scrolled to by #anchor. */
+	scroll-margin-top: 16px;
+}
+.row:first-of-type {
+	border-top: 0;
+}
+.row:target {
+	background: var(--signal-soft);
+}
+
+.syntax {
+	font: 500 13px var(--font-mono);
+	color: var(--signal);
+	overflow-wrap: anywhere;
+}
+
+.example {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font: 12px var(--font-mono);
+	color: var(--graphite);
+}
+.example code {
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+.example span {
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--sunken);
+	overflow-wrap: anywhere;
+}
+.example i {
+	font-style: normal;
+	color: var(--rule-strong);
+}
+
+@media (max-width: 800px) {
+	.groups {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

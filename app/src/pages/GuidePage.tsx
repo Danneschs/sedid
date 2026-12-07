@@ -1,18 +1,32 @@
-import { Link, Navigate, useParams } from "react-router";
+import { useEffect } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router";
 import { cs } from "../cs";
 import { Inline } from "../guide/components/Inline";
 import { GuideMenu } from "../guide/components/GuideMenu";
+import { RefCommands } from "../guide/components/RefCommands";
 import { RefTable } from "../guide/components/RefTable";
 import { parseGuidePath, REF_TOPICS } from "../guide/paths";
 import { routes } from "../routes";
+import { commandExplain, commandName, groups, palette } from "../shared/sed/commands";
 import s from "./GuidePage.module.css";
 
 const MANUAL_URL = "https://www.gnu.org/software/sed/manual/";
+
+/** Anchor ids of commands whose code is not a valid id fragment. */
+const ANCHOR_NAMES: Record<string, string> = { "=": "eq", ":": "colon", "{": "brace", "#": "hash" };
+/** Anchor id of a command in the command reference (`cmd-s`, `cmd-eq`, ...). */
+const anchorId = (command: string) => `cmd-${ANCHOR_NAMES[command] ?? command}`;
 
 /** Průvodce SEDem section: lessons and reference, the part of the path after /guide/ picks the page. */
 export default function GuidePage() {
 	const { lessons, topics, reference: ref } = cs.guide;
 	const current = parseGuidePath(useParams()["*"] ?? "", lessons.length);
+	const { hash } = useLocation();
+	const onCommands = current !== null && "topic" in current && current.topic === "prikazy";
+	// React-router does not scroll to #anchors; do it on load and on every hash change.
+	useEffect(() => {
+		if (onCommands && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+	}, [onCommands, hash]);
 	if (!current) return <Navigate to={routes.lesson(1)} replace />;
 
 	const titles = lessons.map((l) => l.title);
@@ -61,6 +75,20 @@ export default function GuidePage() {
 									<h3>{ref.headings.classes}</h3>
 									<RefTable rows={ref.classes} head={ref.headings.syntaxHead} />
 								</>
+							)}
+							{current.topic === "prikazy" && (
+								<RefCommands
+									groups={groups.map((g) => ({
+										name: cs.puzzle.groups[g],
+										commands: palette[g].map((c) => ({
+											id: anchorId(c),
+											syntax: ref.syntax[c],
+											name: commandName(c),
+											explain: commandExplain(c),
+											example: ref.examples[c],
+										})),
+									}))}
+								/>
 							)}
 							{current.topic !== "prikazy" && (
 								<p className={s.source}>

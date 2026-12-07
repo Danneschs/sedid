@@ -9,3 +9,5 @@ export type Lesson = { title: string; blocks: Block[] };
 export type GuideLocation = { lesson: number } | { topic: RefTopic };
 /** A reference row: syntax (shown as code) and its explanation (inline-formatted). */
 export type RefRow = [syntax: string, explain: string];
+/** A reference example; command reads vstup.txt = input; output = what sed prints. */
+export type RefExample = { command: string; input: string; output: string };
