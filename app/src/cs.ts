@@ -1,11 +1,18 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
 import type { Command, Group } from "./shared/sed/commands";
+import type { DebugCommand } from "./shared/sed/types";
 
 /** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
 function plural(n: number, one: string, few: string, many: string) {
 	if (n === 1) return one;
 	return n >= 2 && n <= 4 ? few : many;
 }
+
+// Commands only the debugger shows (the puzzle has no pieces for them), same shape as `commands`
+const debugCommands: Record<Exclude<DebugCommand, Command>, [name: string, explain: string]> = {
+	"}": ["Konec bloku", "uzavře blok příkazů."],
+	F: ["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."],
+};
 
 // Short name and "what the command does" (lowercase, written after a colon following the command code)
 const commands: Record<Command, [name: string, explain: string]> = {
@@ -253,5 +260,6 @@ export const cs = {
 	},
 
 	commands,
+	debugCommands,
 	argLabels,
 };

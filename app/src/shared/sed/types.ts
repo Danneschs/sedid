@@ -11,10 +11,13 @@ export type SedFile = { name: string; text: string };
 /** Where an input line lies in the files (line from 1). */
 export type SourceLine = { file: string; line: number };
 
-/** What happened in a step. code = the command as sed printed it, e.g. "1!G". */
+/** Commands the debugger shows: the shared table plus "}" and "F", which the puzzle does not have. */
+export type DebugCommand = Command | "}" | "F";
+
+/** What happened in a step. code = the command as sed printed it, e.g. "1!G"; command null = a letter the debugger has no text for. */
 export type StepEvent =
 	| { kind: "read"; line: number }
-	| { kind: "command"; command: Command; code: string; skipped: boolean }
+	| { kind: "command"; command: DebugCommand | null; code: string; skipped: boolean }
 	| { kind: "endCycle" };
 
 /** One row of the step list. n counts from 1 over the whole run. */
@@ -39,3 +42,9 @@ export type Snapshot = {
 	patternChanged: boolean;
 	holdChanged: boolean;
 };
+
+/** sed state after one step of a recorded run; output = length of Recording.output printed up to and including this step. */
+export type StepState = Omit<Snapshot, "total"> & { output: number };
+
+/** A whole run: the state after every step, the steps grouped by cycle and the full output. */
+export type Recording = { program: string[]; steps: StepState[]; cycles: Cycle[]; output: string; limit: boolean };

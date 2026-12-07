@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { cs } from "../../cs";
-import { commandExplain, commandName } from "../../shared/sed/commands";
+import type { Command } from "../../shared/sed/commands";
 import type { Snapshot } from "../../shared/sed/types";
 import { Panel } from "./Panel";
 import { Tag } from "./Tag";
@@ -27,15 +27,20 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 function Explain({ snapshot: { event, patternChanged, holdChanged } }: { snapshot: Snapshot }) {
 	if (event.kind === "read") return <p>{cs.hero.read(event.line)}</p>;
 	if (event.kind === "endCycle") return <p>{cs.hero.endCycle}</p>;
+	const info =
+		event.command === null
+			? null
+			: ((cs.debugCommands as Partial<Record<string, [string, string]>>)[event.command] ??
+				cs.commands[event.command as Command]);
 	return (
 		<p className={s.what}>
 			<code className={s.code}>{event.code}</code>
-			<span>
-				<b>{commandName(event.command)}:</b>{" "}
-				{event.skipped
-					? cs.hero.skipped
-					: commandExplain(event.command) + cs.hero.changed(patternChanged, holdChanged)}
-			</span>
+			{info && (
+				<span>
+					<b>{info[0]}:</b>{" "}
+					{event.skipped ? cs.hero.skipped : info[1] + cs.hero.changed(patternChanged, holdChanged)}
+				</span>
+			)}
 		</p>
 	);
 }

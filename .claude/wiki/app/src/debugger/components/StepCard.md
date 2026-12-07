@@ -1,6 +1,6 @@
 # src/debugger/components/StepCard.tsx
 
-The current step of the run: where sed is, what the step did in words, and pattern and hold space after it. Visual only. Styles: [StepCard.module.md](StepCard.module.md). Texts: `cs.hero`, `cs.steps.cycle`, `cs.state` ([../../cs.md](../../cs.md)) and `commandName` / `commandExplain` from [../../shared/sed/commands.md](../../shared/sed/commands.md).
+The current step of the run: where sed is, what the step did in words, and pattern and hold space after it. Visual only. Styles: [StepCard.module.md](StepCard.module.md). Texts: `cs.hero`, `cs.steps.cycle`, `cs.state` ([../../cs.md](../../cs.md)) and the command name and explanation from `cs.debugCommands` (`}`, `F`) or `cs.commands`.
 
 `StepCard({ snapshot: Snapshot })` ([../types.md](../../shared/sed/types.md)) → [Panel](Panel.md) without title:
 1. Dim line "Krok N z M · Cyklus C · Řádek L".
@@ -12,6 +12,8 @@ The current step of the run: where sed is, what the step did in words, and patte
    | `endCycle` | "Konec cyklu." |
    | `command`, skipped | code chip (e.g. `1!G`) + **name:** "adresa nesedí, příkaz se přeskočí." |
    | `command`, run | code chip + **name:** explanation + `cs.hero.changed(patternChanged, holdChanged)` |
+
+   A command that is `null` (unknown letter) shows only the code chip, without name or explanation.
 
 3. Two boxes side by side (private `Space`): Pattern space and Hold space.
    - A changed box has a blue border and a blue `Tag` "změněno".

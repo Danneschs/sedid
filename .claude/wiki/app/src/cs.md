@@ -4,9 +4,11 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
+- `type DebugCommand` from [shared/sed/types.md](shared/sed/types.md) (type-only).
 
 ## Private helpers
 - `plural(n, one, few, many)`: Czech plural — `1` → one, `2..4` → few, else (0, 5+) → many.
+- `debugCommands: Record<"}" | "F", [name, explain]>`: commands only the debugger shows: `}` Konec bloku / "uzavře blok příkazů.", `F` Jméno souboru / "vypíše jméno aktuálního vstupního souboru." Exported in `cs`.
 - `commands: Record<Command, [name, explain]>`: short Czech name and lowercase explanation (written after `code: `). Full table:
 
 | Cmd | Name | Explain |
@@ -71,6 +73,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `about` | `title`, `close`, `text` (3 paragraphs: purpose; "real GNU sed 4.9 compiled to WebAssembly, nothing leaves the browser"; course name), `shortcuts`, `toggleBreakpoint`, `closeWindow`, `deletePiece`, `deleteKey` Delete |
 | `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `settings`, `emptyCanvas`, `noSelection`, `dropHere`, `result`, `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
 | `commands` | the command table above |
+| `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |
 
 Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
