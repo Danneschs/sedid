@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { cs } from "../../cs";
 import { routes } from "../../routes";
@@ -9,11 +9,11 @@ import s from "./GuideMenu.module.css";
 
 /**
  * Menu of the guide: lessons and reference topics, the current one highlighted. On a narrow window it is
- * a collapsed <details>; choosing an item closes it.
+ * list collapsed under an "Obsah" button; choosing an item closes it.
  */
 export function GuideMenu({ lessons, current }: { lessons: string[]; current: GuideLocation }) {
-	const details = useRef<HTMLDetailsElement>(null);
-	const close = () => details.current?.removeAttribute("open");
+	const [open, setOpen] = useState(false);
+	const close = () => setOpen(false);
 	const item = (to: string, key: string, on: boolean, mark: string | null, label: React.ReactNode) => (
 		<Link
 			key={key}
@@ -27,9 +27,11 @@ export function GuideMenu({ lessons, current }: { lessons: string[]; current: Gu
 	);
 
 	return (
-		<details ref={details} className={s.menu}>
-			<summary className={s.toggle}>{cs.guide.menu.toggle}</summary>
-			<nav className={s.list}>
+		<div className={s.menu}>
+			<button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+				{cs.guide.menu.toggle}
+			</button>
+			<nav className={`${s.list} ${open ? s.open : ""}`}>
 				<h3>{cs.guide.menu.lessons}</h3>
 				{lessons.map((title, i) =>
 					item(
@@ -45,6 +47,6 @@ export function GuideMenu({ lessons, current }: { lessons: string[]; current: Gu
 					item(routes.topic(t), t, "topic" in current && current.topic === t, null, cs.guide.topics[t]),
 				)}
 			</nav>
-		</details>
+		</div>
 	);
 }
