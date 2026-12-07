@@ -3,6 +3,12 @@
 /** Emscripten virtual file system. */
 type FS = {
 	writeFile: (path: string, data: string) => void;
+	mkdir: (path: string) => void;
+	chdir: (path: string) => void;
+	readdir: (path: string) => string[];
+	readFile: (path: string, options: { encoding: "utf8" }) => string;
+	stat: (path: string) => { mode: number };
+	isFile: (mode: number) => boolean;
 	/** Replaces stdin/stdout/stderr with per-byte callbacks (null = keep the default). */
 	init: (
 		stdin: (() => number | null) | null,
