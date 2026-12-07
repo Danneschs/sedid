@@ -1,0 +1,38 @@
+.table {
+	border-top: 1px solid var(--rule);
+}
+
+/* Code columns of fixed width, the explanation takes the rest. */
+.row {
+	display: grid;
+	grid-template-columns: repeat(var(--code-cols), minmax(0, 150px)) 1fr;
+	gap: 4px 16px;
+	padding: 10px 4px;
+	border-bottom: 1px solid var(--rule);
+	font-size: 14px;
+}
+
+.head {
+	color: var(--graphite);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.syntax {
+	font-family: var(--font-mono);
+	color: var(--signal);
+	overflow-wrap: anywhere;
+}
+
+/* Narrow window: syntax above explanation. */
+@media (max-width: 800px) {
+	.row {
+		grid-template-columns: repeat(var(--code-cols), minmax(0, 1fr));
+	}
+	.row > :last-child {
+		grid-column: 1 / -1;
+	}
+	.head {
+		display: none;
+	}
+}

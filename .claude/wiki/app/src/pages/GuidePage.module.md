@@ -11,3 +11,5 @@ Styles for [GuidePage.md](GuidePage.md). Tokens: [../theme.md](../theme.md).
 | `.nav` | padding-top 8, 14px/500; link `--signal` |
 
 Up to 900px: one column (menu row above, content below), `.main` padding 20×16.
+| `.col h3` | 17px/600, padding-top 8 |
+| `.source` | `--graphite`, 13px; link `--signal` |

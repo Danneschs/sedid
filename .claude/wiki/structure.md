@@ -136,11 +136,12 @@ app/
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     guide/                       Průvodce SEDem (guide section)
       inline.ts                  parseInline: `code` and **bold** in guide texts
-      types.ts                   RefTopic, Example, Block, Lesson, GuideLocation
+      types.ts                   RefTopic, Example, Block, Lesson, RefRow, GuideLocation
       paths.ts                   REF_TOPICS, parseGuidePath
       components/
         GuideMenu.tsx / .module.css  menu Lekce + Příručka (collapsible below 900px)
         Inline.tsx / .module.css  renders parseInline parts
+        RefTable.tsx / .module.css  reference table (syntax code + explanation)
     debugger/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
       useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
@@ -168,6 +169,7 @@ app/
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
+- `app/src/guide/`: [inline](app/src/guide/inline.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md))
 
 ---
 

@@ -7,3 +7,5 @@ export type Block = string | { example: Example } | { remember: string };
 export type Lesson = { title: string; blocks: Block[] };
 /** Where the guide is: a lesson (1-based) or a reference topic. */
 export type GuideLocation = { lesson: number } | { topic: RefTopic };
+/** A reference row: syntax (shown as code) and its explanation (inline-formatted). */
+export type RefRow = [syntax: string, explain: string];

@@ -2,13 +2,16 @@ import { Link, Navigate, useParams } from "react-router";
 import { cs } from "../cs";
 import { Inline } from "../guide/components/Inline";
 import { GuideMenu } from "../guide/components/GuideMenu";
+import { RefTable } from "../guide/components/RefTable";
 import { parseGuidePath, REF_TOPICS } from "../guide/paths";
 import { routes } from "../routes";
 import s from "./GuidePage.module.css";
 
+const MANUAL_URL = "https://www.gnu.org/software/sed/manual/";
+
 /** Průvodce SEDem section: lessons and reference, the part of the path after /guide/ picks the page. */
 export default function GuidePage() {
-	const { lessons, topics } = cs.guide;
+	const { lessons, topics, reference: ref } = cs.guide;
 	const current = parseGuidePath(useParams()["*"] ?? "", lessons.length);
 	if (!current) return <Navigate to={routes.lesson(1)} replace />;
 
@@ -33,7 +36,38 @@ export default function GuidePage() {
 							</h2>
 						</>
 					) : (
-						<h2>{topics[current.topic]}</h2>
+						<>
+							<h2>{topics[current.topic]}</h2>
+							<p>
+								<Inline text={ref.intro[current.topic]} />
+							</p>
+							{current.topic === "prepinace" && (
+								<RefTable rows={ref.options} head={ref.headings.optionHead} />
+							)}
+							{current.topic === "adresy" && (
+								<RefTable rows={ref.addresses} head={ref.headings.syntaxHead} />
+							)}
+							{current.topic === "s" && (
+								<>
+									<h3>{ref.headings.flags}</h3>
+									<RefTable rows={ref.sFlags} head={ref.headings.syntaxHead} />
+									<h3>{ref.headings.replacement}</h3>
+									<RefTable rows={ref.sReplacement} head={ref.headings.syntaxHead} />
+								</>
+							)}
+							{current.topic === "regex" && (
+								<>
+									<RefTable rows={ref.regex} head={ref.headings.regexHead} />
+									<h3>{ref.headings.classes}</h3>
+									<RefTable rows={ref.classes} head={ref.headings.syntaxHead} />
+								</>
+							)}
+							{current.topic !== "prikazy" && (
+								<p className={s.source}>
+									{ref.source} <a href={MANUAL_URL}>{ref.sourceLink}</a>
+								</p>
+							)}
+						</>
 					)}
 					{nextLink && (
 						<nav className={s.nav}>

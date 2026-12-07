@@ -1,6 +1,6 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
 import type { FileNameError } from "./debugger/types";
-import type { Lesson, RefTopic } from "./guide/types";
+import type { Lesson, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
 import type { DebugCommand } from "./shared/sed/types";
@@ -340,5 +340,125 @@ export const cs = {
 			"Hold space",
 			"Skoky a smyčky",
 		].map((title): Lesson => ({ title, blocks: [] })),
+		reference: {
+			intro: {
+				prepinace:
+					"Sed se spouští jako `sed [přepínače] skript [soubory]`. Bez souborů čte standardní vstup. Skript je buď první argument, nebo ho dodají přepínače `-e` a `-f`.",
+				adresy: "Adresa říká, na které řádky se příkaz provede. Bez adresy platí pro všechny. Za adresou (nebo dvojicí adres) může být `!`, a příkaz se pak provede na ostatních řádcích.",
+				prikazy: "Přehled všech příkazů sedu.",
+				s: "Tvar je `s/regex/náhrada/příznaky`. Lomítko může být libovolný jiný znak, třeba `s|/usr|/opt|`. Chceš-li ten znak použít uvnitř, napiš před něj zpětné lomítko.",
+				regex: "Sed zná dvě syntaxe. Základní (BRE) je výchozí, rozšířená (ERE) se zapíná přepínačem `-E`. V BRE jsou znaky `+ ? { } ( ) |` obyčejné a zvláštní se stanou až se zpětným lomítkem, v ERE je to naopak. V tabulce je vlevo BRE, uprostřed ERE.",
+			} satisfies Record<RefTopic, string>,
+			options: [
+				[
+					"-n",
+					"Nevypisuje se automaticky pracovní řádek (pattern space). Vypíše se jen to, co řekne `p` a podobné příkazy.",
+				],
+				[
+					"-e skript",
+					"Přidá skript z příkazové řádky. Víc `-e` se spojí za sebe, jako by byly na samostatných řádcích.",
+				],
+				["-f soubor", "Načte skript ze souboru."],
+				["-E, -r", "Používá rozšířené regulární výrazy (ERE). Oba přepínače znamenají totéž."],
+				[
+					"-s",
+					"Soubory se berou každý zvlášť: čísla řádků začínají znovu a `$` je poslední řádek každého souboru.",
+				],
+				[
+					"-i[přípona]",
+					"Upraví soubory přímo na místě. Když přidáš příponu (`-i.bak`), zůstane záloha původního souboru. Zapíná také `-s`.",
+				],
+				["-z", "Řádky jsou odděleny znakem NUL místo nového řádku."],
+			] satisfies RefRow[],
+			addresses: [
+				["N", "Řádek číslo N."],
+				["$", "Poslední řádek."],
+				["/re/", "Řádky, na kterých vzor `re` něco najde."],
+				["\\%re%", "Totéž s jiným oddělovačem, hodí se pro vzory s lomítky: `\\%/usr%`."],
+				[
+					"první~krok",
+					"Každý krok-tý řádek od prvního: `2~3` jsou řádky 2, 5, 8, ... a `0~4` jsou 4, 8, 12, ...",
+				],
+				[
+					"a1,a2",
+					"Rozsah od řádku `a1` po řádek `a2`. Když `a2` leží před `a1` (třeba `5,2`), vybere se jen řádek `a1`. Je-li `a2` vzor, hledá se až od řádku po `a1`.",
+				],
+				["a1,+N", "Řádek `a1` a N řádků za ním."],
+				["a1,~N", "Od řádku `a1` po nejbližší řádek, jehož číslo je násobek N: `5,~4` jsou řádky 5 až 8."],
+				["0,/re/", "Jako `1,/re/`, ale vzor se hledá už na řádku 1, takže rozsah může skončit hned tam."],
+				["!", "Za adresou obrátí výběr: `3!p` je každý řádek kromě třetího."],
+				["/re/I", "Příznak `I` ignoruje velikost písmen."],
+				[
+					"/re/M",
+					"Příznak `M` je víceřádkový režim: `^` a `$` sedí na začátku a konci každého řádku uvnitř víceřádkového textu.",
+				],
+			] satisfies RefRow[],
+			sFlags: [
+				["g", "Nahradí všechny výskyty, ne jen první."],
+				["N", "Nahradí jen N-tý výskyt. S `g` dohromady (`2g`) nahradí N-tý a všechny další."],
+				["p", "Když došlo k nahrazení, vypíše řádek. Typicky s `-n`."],
+				["w soubor", "Když došlo k nahrazení, zapíše řádek do souboru. Název sahá až do konce řádku."],
+				["i, I", "Nerozlišuje velká a malá písmena."],
+				["m, M", "Víceřádkový režim: `^` a `$` sedí i uvnitř víceřádkového textu."],
+				["e", "Výsledek se spustí jako příkaz shellu a jeho výstup nahradí řádek."],
+			] satisfies RefRow[],
+			sReplacement: [
+				["&", "Vloží celý nalezený text."],
+				["\\1 až \\9", "Vloží text zachycený odpovídající skupinou `(…)` ze vzoru."],
+				["\\n", "Nový řádek."],
+				["\\L", "Další vložený text bude malými písmeny, až do `\\E` nebo konce náhrady."],
+				["\\U", "Totéž velkými písmeny."],
+				["\\l", "Jen příští znak bude malý."],
+				["\\u", "Jen příští znak bude velký: `s/\\w\\+/\\u&/g` dá každému slovu velké písmeno."],
+				["\\E", "Ukončí účinek `\\L` nebo `\\U`."],
+			] satisfies RefRow[],
+			regex: [
+				[".", ".", "Libovolný jeden znak."],
+				["*", "*", "Předchozí věc libovolněkrát, i nulakrát. Na začátku BRE výrazu je `*` obyčejná hvězdička."],
+				["^", "^", "Začátek řádku."],
+				["$", "$", "Konec řádku."],
+				[
+					"[abc]",
+					"[abc]",
+					"Jeden ze znaků v závorce. Rozsah se píše `[a-z]`, `]` jako první znak v závorce je obyčejné `]`.",
+				],
+				["[^abc]", "[^abc]", "Jakýkoli znak mimo ty v závorce."],
+				["\\+", "+", "Předchozí věc jednou nebo vícekrát."],
+				["\\?", "?", "Předchozí věc nula nebo jednou."],
+				["\\{n,m\\}", "{n,m}", "Předchozí věc od n do m krát. Samotné `\\{n\\}` je přesně n krát."],
+				[
+					"\\(…\\)",
+					"(…)",
+					"Skupina. Zachycený text je v náhradě jako `\\1` až `\\9` a ve vzoru jako zpětný odkaz `\\1`.",
+				],
+				["\\|", "|", "Alternativa: sedí buď výraz vlevo, nebo vpravo."],
+				["\\.", "\\.", "Zpětné lomítko před zvláštním znakem z něj udělá obyčejný znak."],
+				["\\w, \\W", "\\w, \\W", "Znak slova (písmeno, číslice, podtržítko), resp. cokoli jiného."],
+				["\\s, \\S", "\\s, \\S", "Bílý znak (mezera, tabulátor, …), resp. cokoli jiného."],
+				["\\b, \\B", "\\b, \\B", "Hranice slova, resp. místo, které hranicí není."],
+				["\\<, \\>", "\\<, \\>", "Začátek slova, resp. konec slova."],
+				["\\n, \\t", "\\n, \\t", "Nový řádek, resp. tabulátor."],
+			] satisfies [string, string, string][],
+			classes: [
+				["[[:alpha:]]", "Písmeno."],
+				["[[:digit:]]", "Číslice."],
+				["[[:alnum:]]", "Písmeno nebo číslice."],
+				["[[:upper:]]", "Velké písmeno."],
+				["[[:lower:]]", "Malé písmeno."],
+				["[[:space:]]", "Mezera, tabulátor, nový řádek a podobné bílé znaky."],
+				["[[:blank:]]", "Jen mezera a tabulátor."],
+				["[[:punct:]]", "Interpunkce a symboly."],
+			] satisfies RefRow[],
+			headings: {
+				optionHead: ["Přepínač", "Co dělá"],
+				syntaxHead: ["Zápis", "Význam"],
+				regexHead: ["BRE", "ERE", "Význam"],
+				flags: "Příznaky",
+				replacement: "V náhradě",
+				classes: "Třídy znaků (píšou se uvnitř hranatých závorek, např. `[[:digit:]]`)",
+			},
+			source: "Podle manuálu GNU sed 4.9, zkráceno a psáno vlastními slovy.",
+			sourceLink: "Manuál GNU sed",
+		},
 	},
 };

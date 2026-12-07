@@ -47,3 +47,17 @@
 		padding: 20px 16px;
 	}
 }
+
+.col h3 {
+	font-size: 17px;
+	font-weight: 600;
+	padding-top: 8px;
+}
+
+.source {
+	color: var(--graphite);
+	font-size: 13px;
+}
+.source a {
+	color: var(--signal);
+}
