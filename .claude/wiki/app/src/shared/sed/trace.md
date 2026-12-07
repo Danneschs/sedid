@@ -5,7 +5,7 @@ Splits sed-wasm's stdout (trace records mixed with sed's own output, see the tra
 ## Exports
 
 - `TraceEvent`: `read` / `cmd` (`i`, `skip`) / `end` record with `f`, `line`, `p`, `h` and `out`, the text sed printed during that step.
-- `Trace` = `{ program, letters, events, limit }`: `program` is the command text of each `code` record without trailing newlines, `letters` their `c`, `limit` a `limit` record was seen.
+- `Trace` = `{ program, letters, events, limit }`: `program` is the command text of each `code` record without trailing newlines and with sed's sign-extended octal escapes of high regex bytes (`\o37777777NNN` runs) decoded as UTF-8 (`\\` pairs are left alone), `letters` their `c`, `limit` a `limit` record was seen.
 - `parseTrace(stream): Trace | null`: `null` without a `run` record (bad script, `--help`, `--version`).
 
 ## Rules

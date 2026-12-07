@@ -3,6 +3,9 @@
 Vitest tests for [parseTrace](../src/shared/sed/trace.md) on synthetic streams (`rec(obj)` = `\x1e` + JSON + `\n`).
 
 Cases:
+- decodes non-ASCII regex bytes (`\o37777777704\o37777777615` becomes `č`)
+- keeps escaped backslashes
+- keeps other escapes (`\o001`, `\n`)
 - reads the program (`program` and `letters` of three code records)
 - keeps inner newlines of a code text
 - output belongs to the later record

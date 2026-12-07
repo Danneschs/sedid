@@ -17,6 +17,14 @@ export type Trace = {
 };
 
 /** Splits sed's stdout (trace records mixed with sed's own output) into steps. null when there is no "run" record. */
+/** sed's debug printer escapes each high regex byte as sign-extended octal (`\o37777777NNN`); turn the runs back into UTF-8 text. */
+const decodeBytes = (s: string) =>
+	s.replace(/\\\\|(?:\\o37777777[0-7]{3})+/g, (m) =>
+		m === "\\\\"
+			? m
+			: new TextDecoder().decode(Uint8Array.from(m.match(/[0-7]{3}(?=\\|$)/g)!, (o) => parseInt(o, 8))),
+	);
+
 export function parseTrace(stream: string): Trace | null {
 	// shortcut: a \x1e byte in the user's own data splits wrongly, rare in practice; upgrade if the patch ever escapes it.
 	const [pre, ...chunks] = stream.split("\x1e");
@@ -30,7 +38,7 @@ export function parseTrace(stream: string): Trace | null {
 		const rest = chunk.slice(nl + 1);
 		const last = t.events[t.events.length - 1];
 		if (r.e === "code") {
-			t.program.push(rest.replace(/\n+$/, ""));
+			t.program.push(decodeBytes(rest.replace(/\n+$/, "")));
 			t.letters.push(r.c);
 		} else if (r.e === "run") {
 			ran = true;

@@ -7,6 +7,18 @@ const code = (i: number, c: string, text: string) => rec({ e: "code", i, c }) + 
 const run = rec({ e: "run" });
 
 describe("parseTrace", () => {
+	it("decodes non-ASCII regex bytes", () => {
+		const t = parseTrace(run + code(0, "s", "s/ko\\o37777777704\\o37777777615ka/pes/\n"));
+		expect(t?.program[0]).toBe("s/kočka/pes/");
+	});
+	it("keeps escaped backslashes", () => {
+		const text = "s/a\\\\o37777777704/b/";
+		expect(parseTrace(run + code(0, "s", text))?.program[0]).toBe(text);
+	});
+	it("keeps other escapes", () => {
+		const text = "s/\\o001\\n/x/";
+		expect(parseTrace(run + code(0, "s", text))?.program[0]).toBe(text);
+	});
 	it("reads the program", () => {
 		const t = parseTrace(code(0, "G", "1! G\n") + code(1, "h", "h\n") + code(2, "d", "$! d\n") + run);
 		expect(t?.program).toEqual(["1! G", "h", "$! d"]);
