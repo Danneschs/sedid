@@ -47,11 +47,11 @@ export default function Grid() {
 	);
 }
 
-/** NavTab bound to a route: router link, active while its path matches the URL. */
+/** NavTab bound to a route: router link, active on its path and below it. */
 function RouteTab({ to, children }: { to: string; children: ReactNode }) {
 	const href = useHref(to);
 	const onClick = useLinkClickHandler(to);
-	const active = useMatch(to) !== null;
+	const active = useMatch({ path: to, end: false }) !== null;
 	return (
 		<NavTab href={href} active={active} onClick={onClick}>
 			{children}

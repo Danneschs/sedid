@@ -7,7 +7,7 @@ All routes of the app. The router itself (`BrowserRouter`) is in [main.md](main.
 
 | Path | Element |
 |---|---|
-| `/guide` | [GuidePage](pages/GuidePage.md) (placeholder) |
+| `/guide/*` | [GuidePage](pages/GuidePage.md) (picks lesson or topic from the rest of the path) |
 | `/debugger` | [DebuggerPage](pages/DebuggerPage.md) (empty) |
 | `*` (incl. `/`) | `<Navigate to="/debugger" replace />` — default page |
 

@@ -13,5 +13,5 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
   - Modal sections, each `open={modal === id}`, `onClose = close`: [PuzzleModal](pages/PuzzleModal.md), [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md).
 
 ## Private
-- `RouteTab({ to, children })` — `NavTab` as a router link: `href = useHref(to)`, `onClick = useLinkClickHandler(to)` (client-side navigation, no reload), `active = useMatch(to) !== null`.
+- `RouteTab({ to, children })` — `NavTab` as a router link: `href = useHref(to)`, `onClick = useLinkClickHandler(to)` (client-side navigation, no reload), `active = useMatch({ path: to, end: false }) !== null` (active on nested paths too, e.g. `/guide/lekce/1`).
 - `NavTab({ active?, children, ... })` — with `href`: `<a>`, `aria-current="page"` when active; without: `<button type="button">`. Active tab is underlined.

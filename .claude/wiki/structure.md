@@ -61,7 +61,7 @@ Repo root files:
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
 - `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
 - Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
-- Runtime: `main` (decodes a share link in the hash first) → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
+- Runtime: `main` (decodes a share link in the hash first) → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide/*` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
 
 ### Config and data
 
@@ -97,6 +97,7 @@ app/
     session.test.ts              localStorage and share link cases (Vitest)
     complete.test.ts             Tab completion cases (Vitest)
     inline.test.ts               parseInline cases (Vitest)
+    paths.test.ts                parseGuidePath cases (Vitest)
   src/
     main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
     App.tsx                      all routes inside Grid
@@ -135,7 +136,10 @@ app/
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     guide/                       Průvodce SEDem (guide section)
       inline.ts                  parseInline: `code` and **bold** in guide texts
+      types.ts                   RefTopic, Example, Block, Lesson, GuideLocation
+      paths.ts                   REF_TOPICS, parseGuidePath
       components/
+        GuideMenu.tsx / .module.css  menu Lekce + Příručka (collapsible below 900px)
         Inline.tsx / .module.css  renders parseInline parts
     debugger/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
@@ -159,9 +163,11 @@ app/
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md) ([css](app/src/pages/ShareModal.module.md))
 - `app/src/shared/`: [session](app/src/shared/session.md), [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
 - `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md))
-- `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md), [session.test](app/tests/session.test.md), [inline.test](app/tests/inline.test.md)
+- `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md), [session.test](app/tests/session.test.md), [inline.test](app/tests/inline.test.md), [paths.test](app/tests/paths.test.md)
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [useDebugger](app/src/debugger/useDebugger.md), [view](app/src/debugger/view.md), [files](app/src/debugger/files.md), [complete](app/src/debugger/complete.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
+- `app/src/guide/`: [inline](app/src/guide/inline.md), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
+- `app/src/guide/`: [inline](app/src/guide/inline.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md))
 
 ---
 

@@ -1,25 +1,49 @@
 .page {
 	display: grid;
-	place-items: center;
+	grid-template-columns: 236px 1fr;
 	height: 100%;
-	padding: var(--gap-window);
-	overflow: auto;
+	min-height: 0;
 }
 
-.card {
+/* Only the page content scrolls, the menu stays. */
+.main {
+	overflow: auto;
+	padding: 28px 36px;
+}
+
+.col {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	padding: 32px 40px;
-	border-radius: var(--r-panel);
-	background: var(--surface);
-	box-shadow: var(--shadow-zone);
-	text-align: center;
+	gap: 16px;
+	max-width: 780px;
+	margin: 0 auto;
 }
-.card h2 {
-	font-size: 22px;
+.col h2 {
+	font-size: 26px;
 	font-weight: 600;
 }
-.card p {
-	color: var(--graphite);
+
+.kicker {
+	color: var(--signal);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.nav {
+	padding-top: 8px;
+	font-size: 14px;
+	font-weight: 500;
+}
+.nav a {
+	color: var(--signal);
+}
+
+@media (max-width: 900px) {
+	.page {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto 1fr;
+	}
+	.main {
+		padding: 20px 16px;
+	}
 }

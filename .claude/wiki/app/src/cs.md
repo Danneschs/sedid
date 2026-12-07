@@ -77,6 +77,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `commands` | the command table above |
 | `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |
+| `guide` (last key) | `menu` {`lessons` Lekce, `reference` Příručka, `toggle` Obsah}, `lessonOf(n,total)` "Lekce n z total", `next(title)` "Další: title", `topics` (`satisfies Record<RefTopic,string>`: Spuštění a přepínače, Adresy, Příkazy, Příkaz s a příznaky, Regulární výrazy), `lessons: Lesson[]` (8 titles, `blocks: []`; titles may contain `code` marks) |
 
 `terminal.refusals` (exact):
 

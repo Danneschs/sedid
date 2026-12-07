@@ -1,5 +1,9 @@
 # src/pages/GuidePage.tsx
 
-"Průvodce SEDem" section (introduction to sed), route `/guide` ([../App.md](../App.md)). Placeholder.
+"Průvodce SEDem" section, routes `/guide/*` ([../App.md](../App.md)). Styles: [GuidePage.module.md](GuidePage.module.md). Skeleton: no lesson or reference content yet (lesson `blocks` are empty).
 
-- `export default function GuidePage()`: centered card (`.page` > `.card`) with `h2` `cs.nav.guide` and `p` `cs.placeholder` ("Připravujeme."). Styles: [GuidePage.module.md](GuidePage.module.md).
+- `export default function GuidePage()`: reads `useParams()['*']`, `parseGuidePath(rest, cs.guide.lessons.length)` ([../guide/paths.md](../guide/paths.md)).
+  - `null` → `<Navigate to={routes.lesson(1)} replace />`.
+  - Layout: `.page` grid with [GuideMenu](../guide/components/GuideMenu.md) and `<main>` (the only scrolling part, column `max-width: 780px`).
+  - Lesson: kicker `cs.guide.lessonOf(n, total)`, `h2` title (through `Inline`), link `cs.guide.next(title)` to the next lesson; after the last lesson it points to the first reference topic (`prepinace`).
+  - Topic: `h2` `cs.guide.topics[topic]`, no next link.

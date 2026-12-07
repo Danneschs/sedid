@@ -1,5 +1,6 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
 import type { FileNameError } from "./debugger/types";
+import type { Lesson, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
 import type { DebugCommand } from "./shared/sed/types";
@@ -317,4 +318,27 @@ export const cs = {
 	commands,
 	debugCommands,
 	argLabels,
+
+	guide: {
+		menu: { lessons: "Lekce", reference: "Příručka", toggle: "Obsah" },
+		lessonOf: (n: number, total: number) => `Lekce ${n} z ${total}`,
+		next: (title: string) => `Další: ${title}`,
+		topics: {
+			prepinace: "Spuštění a přepínače",
+			adresy: "Adresy",
+			prikazy: "Příkazy",
+			s: "Příkaz s a příznaky",
+			regex: "Regulární výrazy",
+		} satisfies Record<RefTopic, string>,
+		lessons: [
+			"Jak sed čte vstup",
+			"Výpis a `-n`",
+			"Adresy",
+			"Nahrazování `s`",
+			"Mazání a úpravy textu",
+			"Víc řádků najednou",
+			"Hold space",
+			"Skoky a smyčky",
+		].map((title): Lesson => ({ title, blocks: [] })),
+	},
 };

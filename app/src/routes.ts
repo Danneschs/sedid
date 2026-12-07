@@ -1,10 +1,15 @@
+import type { RefTopic } from "./guide/types";
 import type { SedFile } from "./shared/sed/types";
 
 /** URL paths of the routed sections. */
 export const routes = {
 	guide: "/guide",
 	debugger: "/debugger",
-} as const;
+	/** A guide lesson, 1-based. */
+	lesson: (n: number) => `/guide/lekce/${n}` as const,
+	/** A guide reference topic. */
+	topic: (t: RefTopic) => `/guide/prirucka/${t}` as const,
+};
 
 /** Sections shown as a modal over the current page (opened from the navbar, no URL). */
 export type ModalId = "puzzle" | "about" | "share";
