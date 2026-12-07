@@ -88,6 +88,7 @@ app/
   tests/
     inline.test.ts               parseInline cases (Vitest)
     frames.test.ts               diffText and frames cases (Vitest)
+    guide.test.ts                every lesson example runs within MAX_STEPS, reference examples print their output (Vitest)
     paths.test.ts                parseGuidePath cases (Vitest)
     runSed.test.ts               runSed cases against real sed-wasm (Vitest)
     recordArgs.ts                test helper: runSed + parseTrace + buildRecording on named files

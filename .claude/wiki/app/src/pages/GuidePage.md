@@ -1,6 +1,6 @@
 # src/pages/GuidePage.tsx
 
-"Průvodce SEDem" section, routes `/guide/*` ([../App.md](../App.md)). Styles: [GuidePage.module.md](GuidePage.module.md). Only lesson 1 has blocks so far (the others have `blocks: []`); all reference topics are filled.
+"Průvodce SEDem" section, routes `/guide/*` ([../App.md](../App.md)). Styles: [GuidePage.module.md](GuidePage.module.md). All 8 lessons and all reference topics are filled.
 
 - `export default function GuidePage()`: reads `useParams()['*']`, `parseGuidePath(rest, cs.guide.lessons.length)` ([../guide/paths.md](../guide/paths.md)).
   - `null` → `<Navigate to={routes.lesson(1)} replace />`.
