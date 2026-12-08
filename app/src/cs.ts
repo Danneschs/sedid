@@ -357,7 +357,7 @@ export const cs = {
 				title: "Jak sed čte vstup",
 				blocks: [
 					"sed nečte soubor celý najednou. Bere ho po řádcích a s každým řádkem projde celý skript. Jednomu takovému průchodu se říká **cyklus**. Řádek, se kterým se právě pracuje, leží v **pattern space**, pracovní paměti sedu.",
-					"Příkaz se píše jako `sed 'skript' soubor`. Skript je v apostrofech, aby ho shell předal sedu beze změny. V příkladu má skript jediný příkaz: `s/kočka/pes/` najde v pattern space text „kočka“ a nahradí ho textem „pes“. Pusť si ho a sleduj, co se děje s každým řádkem. Text, který příkaz z pattern space odebere, se přeškrtne, a nový text je zeleně.",
+					"Příkaz se píše jako `sed 'skript' soubor`. Skript je v apostrofech, aby ho shell předal sedu beze změny. V příkladu má skript jediný příkaz: `s/kočka/pes/` najde v pattern space text „kočka“ a nahradí ho textem „pes“. Pusť si ho a sleduj, co se děje s každým řádkem. Text, který příkaz z pattern space odebere, se přeškrtne a nový text je zelený.",
 					{
 						example: {
 							command: "sed 's/kočka/pes/' vstup.txt",
@@ -391,7 +391,7 @@ export const cs = {
 					"Vypisovat umějí i další příkazy. `=` vypíše číslo aktuálního řádku na samostatný řádek. `l` vypíše pattern space tak, aby byly vidět i neviditelné znaky: tabulátor jako `\\t` a konec řádku jako `$`. Písmena s diakritikou ukáže jako osmičkové kódy bajtů, `č` třeba jako `\\304\\215`.",
 					{
 						remember:
-							"`p` vypíše pattern space hned. `-n` vypne výpis na konci cyklu. Dvojice `sed -n '/vzor/p'` proto vypíše jen řádky se vzorem, podobně jako `grep`.",
+							"`p` vypíše pattern space hned. `-n` vypne výpis na konci cyklu. Spojení `-n` a `p` (`sed -n '/vzor/p'`) proto vypíše jen řádky se vzorem, podobně jako `grep`.",
 					},
 				],
 			},
@@ -405,7 +405,7 @@ export const cs = {
 							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
 						},
 					},
-					"Další adresy: `$` je poslední řádek a `/vzor/` jsou řádky, na kterých se vzor najde. Dvě adresy oddělené čárkou tvoří **rozsah**. `2,3` platí od druhého do třetího řádku, `/kočka/,/pes/` od řádku s „kočka“ po nejbližší další řádek s „pes“.",
+					"Další adresy: `$` je poslední řádek a `/vzor/` jsou řádky, na kterých se vzor najde. Dvě adresy oddělené čárkou tvoří **rozsah**. `2,3` platí od druhého do třetího řádku, `/kočka/,/pes/` od řádku se slovem „kočka“ po nejbližší další řádek se slovem „pes“.",
 					"Vykřičník za adresou výběr obrátí: `/kočka/!d` smaže všechny řádky, na kterých „kočka“ **není**. Na řádku s kočkou tedy adresa `/kočka/!` nesedí a sed `d` přeskočí, v přehrávači je jeho čip ztlumený. Výstup je stejný jako v první ukázce, řádky ale vybírá jiná adresa.",
 					{
 						example: {
@@ -447,7 +447,7 @@ export const cs = {
 				title: "Mazání a úpravy textu",
 				blocks: [
 					"Příkaz `d` už znáš z lekce o adresách. Smaže pattern space a začne další cyklus: zbytek skriptu se pro ten řádek neprovede a na konci cyklu se nic nevypíše.",
-					"Příkazy `i`, `a` a `c` vypisují vlastní text, který je za nimi. `i` ho vypíše hned, tedy před aktuálním řádkem. `a` ho vypíše až na konci cyklu, za řádkem. `c` smaže pattern space a místo řádku vypíše text. Ten text v pattern space nikdy není, proto v přehrávači přiletí na výstup z čipu příkazu.",
+					"Příkazy `i`, `a` a `c` vypisují vlastní text, který je za nimi. `i` ho vypíše hned, tedy před aktuálním řádkem. `a` ho vypíše až na konci cyklu, za řádkem. `c` smaže pattern space a místo řádku vypíše text. Ten text v pattern space nikdy není. Text příkazů `i` a `c` proto v přehrávači přiletí na výstup z čipu příkazu.",
 					{
 						example: {
 							command: "sed '1i Zvířata:' vstup.txt",
@@ -489,7 +489,7 @@ export const cs = {
 					"S více řádky pracují i `P` a `D`. `P` vypíše pattern space jen po první konec řádku. `D` ho po první konec řádku smaže a začne nový cyklus se zbytkem, aniž by načetl další řádek. Když v pattern space konec řádku není, chová se `D` jako `d`.",
 					{
 						remember:
-							"`N` do pattern space další řádek přidá, `n` ho místo toho vymění. Konec řádku uvnitř pattern space je `\\n`. `P` a `D` pracují jen s prvním řádkem pattern space.",
+							"`N` do pattern space další řádek přidá, `n` pattern space vypíše a vymění za další řádek. Konec řádku uvnitř pattern space je `\\n`. `P` a `D` pracují jen s prvním řádkem pattern space.",
 					},
 				],
 			},
@@ -498,7 +498,7 @@ export const cs = {
 				blocks: [
 					"Pattern space se s každým cyklem přepíše dalším řádkem. Co si sed potřebuje pamatovat déle, uloží do druhé paměti, **hold space**. Na začátku je prázdný a sám se nemění ani nevypisuje, mění ho jen příkazy.",
 					"`h` zkopíruje pattern space do hold space, `H` ho připojí na konec hold space za znak nového řádku. Opačným směrem fungují `g`, které nahradí pattern space obsahem hold space, a `G`, které hold space připojí za pattern space. `x` obě paměti prohodí. Pozor: po prvním `H` začíná hold space prázdným řádkem.",
-					"Ukázka vypíše soubor pozpátku. `1!G` připojí na všech řádcích kromě prvního dosud nasbírané řádky (na prvním je hold space ještě prázdný). `h` výsledek uloží do hold space a `$!d` smaže pattern space na všech řádcích kromě posledního. Na posledním řádku tak pattern space obsahuje všechny řádky obráceně a vypíše se na konci cyklu.",
+					"Ukázka vypíše soubor pozpátku. `1!G` připojí na všech řádcích kromě prvního dosud nasbírané řádky (na prvním je hold space ještě prázdný a `G` by přidal jen prázdný řádek). `h` výsledek uloží do hold space a `$!d` smaže pattern space na všech řádcích kromě posledního. Na posledním řádku tak pattern space obsahuje všechny řádky obráceně a vypíše se na konci cyklu.",
 					{
 						example: {
 							command: "sed '1!G;h;$!d' vstup.txt",
@@ -507,7 +507,7 @@ export const cs = {
 					},
 					{
 						remember:
-							"Hold space je odkládací paměť, která přežije konec cyklu. Malá písmena (`h`, `g`) obsah přepíšou, velká (`H`, `G`) připojí za nový řádek. `x` obě paměti prohodí.",
+							"Hold space je odkládací paměť, která přežije konec cyklu. Malá písmena (`h`, `g`) obsah přepíšou, velká (`H`, `G`) připojí za znak nového řádku. `x` obě paměti prohodí.",
 					},
 				],
 			},
@@ -529,7 +529,7 @@ export const cs = {
 							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
 						},
 					},
-					"Podmíněné skoky závisí na příkazu `s`. `t a` skočí, jen když od načtení řádku (nebo od posledního skoku `t`) proběhla nějaká náhrada. `T a` skočí naopak, když žádná neproběhla. Třeba `:a;s/([^()]*)//;ta` maže závorky i s obsahem, dokud nějaké zbývají, a z `f(g(x))` tak zbude `f`. Příznak `g` by na vnořené závorky nestačil.",
+					"Podmíněné skoky závisí na příkazu `s`. `t a` skočí, jen když od načtení řádku (nebo od posledního skoku `t`) proběhla nějaká náhrada. `T a` skočí naopak, když žádná neproběhla. Třeba `:a;s/([^()]*)//;ta` (bez `-E` jsou závorky obyčejné znaky) maže závorky i s obsahem, dokud nějaké zbývají, a z `f(g(x))` tak zbude `f`. Příznak `g` by na vnořené závorky nestačil.",
 					{
 						remember:
 							"`:a` označí místo, `b a` na něj skočí vždy, `t a` jen po náhradě a `T a` jen bez ní. Skok bez jména vede na konec skriptu. Skokem zpět vznikne smyčka.",
