@@ -12,6 +12,7 @@ export type SedResult = {
 	status: number;
 	/** stdout as UTF-8: sed's output interleaved with trace records. */
 	stream: string;
+	/** sed's stderr; empty when tooLarge (the cut makes sed report a write error of its own). */
 	stderr: string;
 	/** Regular files in /work after the run, sorted by name. */
 	files: SedFile[];
@@ -85,7 +86,8 @@ export async function runSed(
 	return {
 		status,
 		stream: dec.decode(out.subarray(0, size)),
-		stderr: dec.decode(new Uint8Array(err)),
+		// The cap makes sed report a write error that real sed would never print; the tooLarge notice explains instead
+		stderr: tooLarge ? "" : dec.decode(new Uint8Array(err)),
 		files: result,
 		tooLarge,
 	};

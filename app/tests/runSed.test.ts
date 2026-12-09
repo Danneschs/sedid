@@ -41,6 +41,8 @@ describe("runSed", () => {
 	it("cuts a too large stdout", async () => {
 		const r = await runSed(["p", "vstup.txt"], v("abcdefghij\n".repeat(50)), { cap: 100 });
 		expect(r.tooLarge).toBe(true);
+		// The cap's own write error is not sed's: real sed never prints it
+		expect(r.stderr).toBe("");
 	});
 	it("code records carry the command letter", async () => {
 		const r = await runSed(["1!G;h;$!d", "vstup.txt"], v("A\nB\nC\n"));
