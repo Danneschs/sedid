@@ -19,7 +19,7 @@ Player of one lesson example: shows a frame of a real sed run and flies copies o
 
 Layout (top to bottom), `f = data.frames[frame]`, `step = f.step`. Head, columns and caption sit in `.stage`, the controls below it.
 
-- **Idle** (`!failed && frame === 0 && !playing`, so before the first play and again after a return to frame 0): `.stage` gets `.idle` (its content greyed) and a `<button aria-label={t.play}>` (Přehrát) covers the whole stage with a big round play icon in the middle; a click anywhere on it calls `onToggle`. Disabled while there is no data. The controls below stay usable (e.g. `step` moves to frame 1 without playing).
+- **Idle** (`!failed && frame === 0 && !playing`, so before the first play and again after a return to frame 0): `.stage` gets `.idle` (its content greyed) and a `<button aria-label={t.play}>` (Přehrát) covers the whole stage with a grey veil and a big white play icon (64px, filled, no background) in the middle; a click anywhere on it calls `onToggle`. Disabled while there is no data. The controls below stay usable (e.g. `step` moves to frame 1 without playing).
 
 - **Head:** label `t.command` (Příkaz) + the command line in a dark chip; `cs.hero.cycleOf(step.cycle, data.cycles)` on the right (not on frame 0). With data: label `t.program` (Skript) + one chip per `data.program` entry (`<ol>`); the chip at `step.command` is `on`, or `skipped` (dimmed) when the step's address did not match.
 - **Columns** Vstup → Pattern space (+ Hold space when `data.showHold`) → Výstup, arrows `→` between (`aria-hidden`):

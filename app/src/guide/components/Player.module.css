@@ -18,18 +18,19 @@
 	gap: 14px;
 }
 .idle > :not(.start) {
-	opacity: 0.45;
+	opacity: 0.55;
 	filter: grayscale(1);
 }
+/* Grey veil, so the white play icon has something to stand on */
 .start {
 	position: absolute;
 	z-index: 1;
-	inset: -6px;
+	inset: -8px;
 	display: grid;
 	place-items: center;
 	border: 0;
-	border-radius: 10px;
-	background: transparent;
+	border-radius: 12px;
+	background: rgb(32 36 44 / 0.3);
 	cursor: pointer;
 }
 .start:disabled {
@@ -37,22 +38,18 @@
 }
 .big {
 	display: grid;
-	place-items: center;
-	width: 72px;
-	height: 72px;
-	padding-left: 4px; /* the triangle's visual centre is left of its box centre */
-	border-radius: 50%;
-	background: var(--signal);
-	color: var(--surface);
-	box-shadow: 0 6px 20px rgb(29 78 160 / 0.3);
+	color: #fff;
+	filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
 	transition: transform var(--t-fast);
 }
+.big svg {
+	fill: currentColor;
+}
 .start:hover:not(:disabled) .big {
-	transform: scale(1.06);
+	transform: scale(1.08);
 }
 .start:disabled .big {
-	background: var(--rule-strong);
-	box-shadow: none;
+	opacity: 0.5;
 }
 
 .head {
