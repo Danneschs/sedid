@@ -14,5 +14,5 @@ export const routes = {
 /** Sections shown as a modal over the current page (opened from the navbar, no URL). */
 export type ModalId = "puzzle" | "about" | "share";
 
-/** Router state the guide sends to /debugger ("Vyzkoušet v debuggeru"). */
+/** An example the debugger opens on start (from a share link): the files to open and the command to run. */
 export type DebuggerState = { command: string; files: SedFile[] };
