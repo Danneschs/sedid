@@ -72,7 +72,7 @@ const argLabels: Partial<Record<Command, string[]>> = {
 	"#": ["Text"],
 };
 
-/** All UI texts. Several types in debugger/types.ts are derived from its keys. */
+/** All UI texts. StepTag (shared/sed/types.ts) derives from its keys. */
 export const cs = {
 	brand: { mark: "SED", rest: "id" },
 
@@ -123,10 +123,9 @@ export const cs = {
 		play: "Přehrát",
 		pause: "Pozastavit",
 		speed: "Rychlost přehrávání",
+		speedValue: (n: number) => `${n} ${plural(n, "krok", "kroky", "kroků")} za sekundu`,
 		cyclesHint: "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu.",
 	},
-
-	speeds: { slow: "Pomalu", medium: "Středně", fast: "Rychle" },
 
 	// [pill label, explanation]
 	optionLabels: {

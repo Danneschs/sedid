@@ -9,7 +9,7 @@ Styles for [ControlBar.md](ControlBar.md). Tokens: [../../../theme.md](../../../
 | `.key` | 12px, 400, opacity 0.75 |
 | `.sep` | 1 × 24px line in `--rule` |
 | `.group` | flex row, gap 2px |
-| `.speed` | pill select: height 30px, `--sunken` bg, `--graphite`, 13px; disabled `--rule-strong` |
+| `.speed` | speed range, grey so it does not read as a second step track: width 84px, height 22px, 6px left margin, no native look; track 4px `--rule-strong` (radius 2px); thumb 12px `--graphite` circle (`--rule-strong` when disabled); pointer cursor (default when disabled) |
 | `.progress` | flex row, gap 12px (no longer grows) |
 | `.track` | `position: relative`, 200 × 22px |
 | `.pieces` | absolute, `inset: 0 7px` (thumb radius, so the ends line up with the thumb centre at the first and last step), flex row, gap 2px |

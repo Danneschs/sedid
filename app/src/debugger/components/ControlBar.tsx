@@ -2,14 +2,14 @@ import type { CSSProperties } from "react";
 import { cs } from "../../cs";
 import { IconButton } from "../../shared/components/Controls";
 import { Icon } from "../../shared/components/Icon";
-import type { Speed } from "../types";
 import s from "./ControlBar.module.css";
 
 type ControlBarProps = {
 	/** Current step, step count and how many steps each cycle has; null = nothing has run yet (stepping disabled). */
 	position: { step: number; total: number; cycles: number[] } | null;
 	playing: boolean;
-	speed: Speed;
+	/** Steps per second. */
+	speed: number;
 	onRun?: () => void;
 	onRestart?: () => void;
 	onStepBack?: () => void;
@@ -17,12 +17,14 @@ type ControlBarProps = {
 	onSkipCycle?: () => void;
 	onToBreakpoint?: () => void;
 	onTogglePlay?: () => void;
-	onSpeed?: (speed: Speed) => void;
+	onSpeed?: (speed: number) => void;
 	onJump?: (step: number) => void;
 };
 
 const t = cs.toolbar;
-const speeds = Object.keys(cs.speeds) as Speed[];
+
+/** Speed slider range, in steps per second. */
+const SPEED = { min: 1, max: 20 };
 
 // shortcut: with more cycles the pieces get thinner than the gaps between them, so the track is one piece; show only some marks if long runs need them
 const MAX_MARKS = 30;
@@ -118,18 +120,18 @@ export function ControlBar({
 					disabled={!position}
 					onClick={onTogglePlay}
 				/>
-				<select
+				<input
+					type="range"
 					className={s.speed}
 					aria-label={t.speed}
+					aria-valuetext={t.speedValue(speed)}
+					title={t.speedValue(speed)}
+					min={SPEED.min}
+					max={SPEED.max}
 					value={speed}
 					disabled={!position}
-					onChange={(e) => onSpeed?.(e.target.value as Speed)}>
-					{speeds.map((key) => (
-						<option key={key} value={key}>
-							{cs.speeds[key]}
-						</option>
-					))}
-				</select>
+					onChange={(e) => onSpeed?.(Number(e.target.value))}
+				/>
 			</div>
 			<div className={s.progress}>
 				{/* The native range sits on top (keyboard, screen readers); the pieces under it are only drawn */}

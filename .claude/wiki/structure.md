@@ -122,7 +122,7 @@ app/
         trace.ts                 parseTrace: trace stream to program, step events with output, limit flag
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     debugger/
-      types.ts                   Speed, TerminalEntry, Run, DebuggerView
+      types.ts                   TerminalEntry, Run, DebuggerView
       sample.ts                  hand-written sample run for the UI
       components/                visual parts of the debugger window
         Panel.tsx / .module.css  card with an optional header, body scrolls by itself

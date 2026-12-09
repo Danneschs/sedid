@@ -43,7 +43,7 @@ export const sampleView: DebuggerView = {
 		{ name: "skript.sed", text: "1!G\nh\n$!d\n" },
 	],
 	activeFile: "vstup.txt",
-	speed: "medium",
+	speed: 3,
 	playing: false,
 	run: {
 		program: ["1!G", "h", "$!d"],
@@ -71,7 +71,7 @@ export const idleView: DebuggerView = {
 	prompt: "",
 	files: [{ name: "vstup.txt", text: "" }],
 	activeFile: "vstup.txt",
-	speed: "medium",
+	speed: 3,
 	playing: false,
 	run: null,
 };

@@ -1,10 +1,6 @@
 // What the debugger UI shows. The UI only reads these; later the sed trace fills them.
 // Texts are not here: the UI composes them from cs.ts.
-import type { cs } from "../cs";
 import type { Cycle, SedFile, Snapshot } from "../shared/sed/types";
-
-/** Playback speed. */
-export type Speed = keyof typeof cs.speeds;
 
 /** One command typed into the terminal and what sed answered. */
 export type TerminalEntry = {
@@ -34,7 +30,8 @@ export type DebuggerView = {
 	prompt: string;
 	files: SedFile[];
 	activeFile: string;
-	speed: Speed;
+	/** Playback speed in steps per second. */
+	speed: number;
 	playing: boolean;
 	/** null = nothing has run yet. */
 	run: Run | null;

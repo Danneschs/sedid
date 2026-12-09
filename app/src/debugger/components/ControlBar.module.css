@@ -46,18 +46,48 @@
 	gap: 2px;
 }
 
+/* Grey and thin, so it does not read as a second step track */
 .speed {
-	height: 30px;
-	margin-left: 4px;
-	padding: 0 8px;
-	border: 0;
-	border-radius: 999px;
-	background: var(--sunken);
-	color: var(--graphite);
-	font-size: 13px;
+	width: 84px;
+	height: 22px;
+	margin: 0 0 0 6px;
+	appearance: none;
+	background: transparent;
+	cursor: pointer;
 }
 .speed:disabled {
-	color: var(--rule-strong);
+	cursor: default;
+}
+.speed::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--rule-strong);
+}
+.speed::-moz-range-track {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--rule-strong);
+}
+.speed::-webkit-slider-thumb {
+	appearance: none;
+	width: 12px;
+	height: 12px;
+	margin-top: -4px;
+	border-radius: 50%;
+	background: var(--graphite);
+}
+.speed::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--graphite);
+}
+.speed:disabled::-webkit-slider-thumb {
+	background: var(--rule-strong);
+}
+.speed:disabled::-moz-range-thumb {
+	background: var(--rule-strong);
 }
 
 .progress {
