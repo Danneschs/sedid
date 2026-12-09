@@ -24,12 +24,11 @@ const anchorId = (command: string) => `cmd-${ANCHOR_NAMES[command] ?? command}`;
 /** A played lesson example: useExample holds its run and position; "Vyzkoušet" opens the debugger with it. */
 function ExamplePlayer({ example }: { example: Example }) {
 	const { command, input } = example;
-	const { data, failed, frame, playing, first, prev, toggle, next, observe } = useExample(example);
+	const { data, failed, frame, playing, first, prev, toggle, next } = useExample(example);
 	const navigate = useNavigate();
 	const files = [{ name: "vstup.txt", text: input }];
 	return (
 		<Player
-			ref={observe}
 			command={command}
 			input={input.replace(/\n$/, "").split("\n")}
 			data={data}

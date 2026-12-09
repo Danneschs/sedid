@@ -141,7 +141,7 @@ app/
     guide/                       Průvodce SEDem (guide section)
       inline.ts                  parseInline: `code` and **bold** in guide texts
       frames.ts                  diffText, frames: recording to player frames (pattern diff, output source)
-      useExample.ts              useExample: runs a lesson example once, frame position, playback, autoplay
+      useExample.ts              useExample: runs a lesson example once, frame position, playback (started by the reader)
       types.ts                   RefTopic, Example, Block, Lesson, RefRow, GuideLocation
       paths.ts                   REF_TOPICS, parseGuidePath
       components/

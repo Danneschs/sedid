@@ -22,8 +22,6 @@ type PlayerProps = {
 	/** Index into data.frames. */
 	frame: number;
 	playing: boolean;
-	/** The player's root element. */
-	ref?: Ref<HTMLDivElement>;
 	onFirst?: () => void;
 	onPrev?: () => void;
 	onToggle?: () => void;
@@ -43,6 +41,7 @@ const plain = (text: string): Segment[] => (text ? [{ kind: "same", text }] : []
 /**
  * Lesson example player: command line and program chips, then input → pattern space (→ hold space) → output, the
  * step caption and controls. Stepping one frame forward flies copies of the moved text between the columns.
+ * At the first frame and paused, everything above the controls is greyed under a big play button that covers it.
  */
 export function Player({
 	command,
@@ -51,7 +50,6 @@ export function Player({
 	failed,
 	frame,
 	playing,
-	ref,
 	onFirst,
 	onPrev,
 	onToggle,
@@ -106,80 +104,90 @@ export function Player({
 	const line = step?.line ?? 0;
 	const skipped = step?.event.kind === "command" && step.event.skipped;
 	const output = f?.output ? f.output.replace(/\n$/, "").split("\n") : [];
+	const idle = !failed && frame === 0 && !playing;
 
 	return (
-		<div ref={ref} className={s.player}>
-			<div className={s.head}>
-				<span className={s.label}>{t.command}</span>
-				<code className={s.line}>{command}</code>
-				{step && data && <span className={s.cycle}>{cs.hero.cycleOf(step.cycle, data.cycles)}</span>}
-			</div>
-			{data && (
+		<div className={s.player}>
+			<div className={`${s.stage} ${idle ? s.idle : ""}`}>
+				{idle && (
+					<button type="button" className={s.start} aria-label={t.play} disabled={!data} onClick={onToggle}>
+						<span className={s.big}>
+							<Icon name="play" size={30} />
+						</span>
+					</button>
+				)}
 				<div className={s.head}>
-					<span className={s.label}>{t.program}</span>
-					<ol ref={programRef} className={s.program}>
-						{data.program.map((code, i) => (
-							<li key={i} className={i === step?.command ? (skipped ? s.skipped : s.on) : undefined}>
-								{code}
-							</li>
-						))}
-					</ol>
+					<span className={s.label}>{t.command}</span>
+					<code className={s.line}>{command}</code>
+					{step && data && <span className={s.cycle}>{cs.hero.cycleOf(step.cycle, data.cycles)}</span>}
 				</div>
-			)}
-			<div className={s.cols}>
-				<div className={s.col}>
-					<span className={s.label}>{t.input}</span>
-					<ol ref={inputRef} className={s.lines}>
-						{input.map((text, i) => (
-							<li key={i} className={i + 1 === line ? s.now : i + 1 < line ? s.done : undefined}>
-								{text}
-							</li>
-						))}
-					</ol>
-				</div>
-				<span className={s.arrow} aria-hidden="true">
-					→
-				</span>
-				<div className={s.col}>
-					<Space
-						label={cs.state.pattern}
-						segments={f?.pattern ?? []}
-						changed={!!step?.patternChanged}
-						ref={patternRef}
-					/>
-					{data?.showHold && (
+				{data && (
+					<div className={s.head}>
+						<span className={s.label}>{t.program}</span>
+						<ol ref={programRef} className={s.program}>
+							{data.program.map((code, i) => (
+								<li key={i} className={i === step?.command ? (skipped ? s.skipped : s.on) : undefined}>
+									{code}
+								</li>
+							))}
+						</ol>
+					</div>
+				)}
+				<div className={s.cols}>
+					<div className={s.col}>
+						<span className={s.label}>{t.input}</span>
+						<ol ref={inputRef} className={s.lines}>
+							{input.map((text, i) => (
+								<li key={i} className={i + 1 === line ? s.now : i + 1 < line ? s.done : undefined}>
+									{text}
+								</li>
+							))}
+						</ol>
+					</div>
+					<span className={s.arrow} aria-hidden="true">
+						→
+					</span>
+					<div className={s.col}>
 						<Space
-							label={cs.state.hold}
-							segments={plain(step?.hold ?? "")}
-							changed={!!step?.holdChanged}
-							ref={holdRef}
+							label={cs.state.pattern}
+							segments={f?.pattern ?? []}
+							changed={!!step?.patternChanged}
+							ref={patternRef}
+						/>
+						{data?.showHold && (
+							<Space
+								label={cs.state.hold}
+								segments={plain(step?.hold ?? "")}
+								changed={!!step?.holdChanged}
+								ref={holdRef}
+							/>
+						)}
+					</div>
+					<span className={s.arrow} aria-hidden="true">
+						→
+					</span>
+					<div className={s.col}>
+						<span className={s.label}>{t.output}</span>
+						<ol ref={outputRef} className={`${s.lines} ${s.out}`}>
+							{output.map((text, i) => (
+								<li key={i}>{text}</li>
+							))}
+						</ol>
+					</div>
+				</div>
+				<div className={s.caption} aria-live="polite">
+					{!step ? (
+						<p>{t.start}</p>
+					) : step.event.kind === "endCycle" ? (
+						<p>{f?.added ? t.endPrinted : t.endSilent}</p>
+					) : (
+						<StepExplain
+							event={step.event}
+							patternChanged={step.patternChanged}
+							holdChanged={step.holdChanged}
 						/>
 					)}
 				</div>
-				<span className={s.arrow} aria-hidden="true">
-					→
-				</span>
-				<div className={s.col}>
-					<span className={s.label}>{t.output}</span>
-					<ol ref={outputRef} className={`${s.lines} ${s.out}`}>
-						{output.map((text, i) => (
-							<li key={i}>{text}</li>
-						))}
-					</ol>
-				</div>
-			</div>
-			<div className={s.caption} aria-live="polite">
-				{!step ? (
-					<p>{t.start}</p>
-				) : step.event.kind === "endCycle" ? (
-					<p>{f?.added ? t.endPrinted : t.endSilent}</p>
-				) : (
-					<StepExplain
-						event={step.event}
-						patternChanged={step.patternChanged}
-						holdChanged={step.holdChanged}
-					/>
-				)}
 			</div>
 			<div className={s.controls}>
 				{failed ? (

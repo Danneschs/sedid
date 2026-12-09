@@ -5,6 +5,10 @@ Styles for [Player.md](Player.md). Tokens: [../../theme.md](../../theme.md).
 | Class | Rules |
 |---|---|
 | `.player` | flex column, gap 14, padding 18/20/14, radius `--r-panel`, `--surface`, shadow `--shadow-zone` + 1px `--rule` ring |
+| `.stage` | everything above the controls: relative flex column, gap 14 |
+| `.idle` | on `.stage`: every child but `.start` at opacity 0.45 and `grayscale(1)` |
+| `.start` | idle start button: absolute, `inset: -6px`, z-index 1, transparent, radius 10, grid-centred content, pointer (`progress` when disabled) |
+| `.big` | 72px `--signal` circle with the `--surface` play icon, 4px left padding (optical centre), shadow `0 6px 20px rgb(29 78 160 / 0.3)`; scale 1.06 on hover; `--rule-strong`, no shadow when disabled |
 | `.head` | wrapping row, gap 8×10, 13px |
 | `.label` | 11.5px, 600, uppercase, letter-spacing 0.04em, `--graphite` (header and column labels) |
 | `.line` | command line chip: `--term-bg` / `--term-ink`, radius `--r-control`, wraps anywhere |

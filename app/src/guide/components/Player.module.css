@@ -10,6 +10,51 @@
 		0 0 0 1px var(--rule);
 }
 
+/* Everything above the controls; the start button covers it while idle */
+.stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.idle > :not(.start) {
+	opacity: 0.45;
+	filter: grayscale(1);
+}
+.start {
+	position: absolute;
+	z-index: 1;
+	inset: -6px;
+	display: grid;
+	place-items: center;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	cursor: pointer;
+}
+.start:disabled {
+	cursor: progress;
+}
+.big {
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	padding-left: 4px; /* the triangle's visual centre is left of its box centre */
+	border-radius: 50%;
+	background: var(--signal);
+	color: var(--surface);
+	box-shadow: 0 6px 20px rgb(29 78 160 / 0.3);
+	transition: transform var(--t-fast);
+}
+.start:hover:not(:disabled) .big {
+	transform: scale(1.06);
+}
+.start:disabled .big {
+	background: var(--rule-strong);
+	box-shadow: none;
+}
+
 .head {
 	display: flex;
 	flex-wrap: wrap;

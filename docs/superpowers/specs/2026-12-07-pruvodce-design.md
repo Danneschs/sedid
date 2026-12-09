@@ -164,7 +164,7 @@ Rozvržení stránky: uživatel vybral **A – článek s přehrávačem**. Zam�
   - jeden krok za zhruba 1,2 s, let trvá zhruba 0,5 s;
   - na posledním kroku se zastaví;
   - Krok a Krok zpět přehrávání pozastaví.
-- **Samospuštění:** přehrávač se sám spustí jednou, když se poprvé objeví v okně (IntersectionObserver), kromě `prefers-reduced-motion`. **Moje volba**, v náhledu se to uživateli líbilo.
+- **Bez samospuštění:** přehrávač začíná zašedlý s velkým tlačítkem Přehrát a rozjede se až kliknutím. Rozhodnutí uživatele (2026-12-09); dřív se spouštěl sám, když se objevil v okně.
 - **Tečky postupu:** jedna na snímek. Test zaručí, že žádný příklad lekce nemá víc než 40 kroků.
 
 ### Tlačítko „Vyzkoušet v debuggeru“
