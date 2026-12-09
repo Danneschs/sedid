@@ -14,4 +14,5 @@ Cases:
 - blocks (`/b/{s/b/B/;p}`): a `}` step exists, `{` on line 1 is tagged `skipped`
 - limit (`:a;ba`, limit 12): `limit` true, 13 steps, 1 cycle
 - no input (`p`, no files): 0 steps
+- a large file takes time linear in its size: `-n /ms$/p` on a 10 000-line file (built from `runSed` + `parseTrace` directly) → `buildRecording` under 1000 ms, 30 000 steps
 - unicode (`s/./X/` on `čau`): pattern `Xau`

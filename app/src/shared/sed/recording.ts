@@ -18,6 +18,13 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 	let prev: (typeof trace.events)[number] | undefined;
 	let prevState: StepState | undefined;
 	let emptied = false; // after d/c, pattern space is empty until the next read
+	// Per input file, computed once: looking it up per step made big files quadratic
+	const sources = new Map(
+		before.map((f) => [
+			f.name,
+			{ lines: lineCount(f.text), changed: after.find((a) => a.name === f.name)?.text !== f.text },
+		]),
+	);
 	trace.events.forEach((ev, k) => {
 		// A cmd/end record can already name the next file (a `$` check opens it), so only a record that
 		// consumed a line (read, or n/N moving `line`) is trusted; the others inherit the file.
@@ -45,11 +52,10 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 						};
 		output += ev.out;
 		// shortcut: the same file named twice in a row keeps its base, so its second copy maps to a wrong or no line; upgrade if the trace marks file switches.
-		const text = before.find((f) => f.name === file)?.text;
+		const info = sources.get(file);
 		const line = ev.line - base;
-		const changed = after.find((f) => f.name === file)?.text !== text;
 		const source: SourceLine | null =
-			file === "-" || text === undefined || changed || line < 1 || line > lineCount(text) ? null : { file, line };
+			file === "-" || !info || info.changed || line < 1 || line > info.lines ? null : { file, line };
 		const pattern = emptied ? "" : ev.p;
 		const state: StepState = {
 			step: k + 1,

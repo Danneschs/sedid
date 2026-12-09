@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { buildRecording } from "../src/shared/sed/recording";
+import { runSed } from "../src/shared/sed/runSed";
+import { parseTrace } from "../src/shared/sed/trace";
 import { recordArgs } from "./recordArgs";
 
 const v = (text: string) => ({ "vstup.txt": text });
@@ -92,6 +95,15 @@ describe("buildRecording", () => {
 	});
 	it("no input", async () => {
 		expect((await recordArgs(["p"], {})).steps.length).toBe(0);
+	});
+	it("a large file takes time linear in its size", async () => {
+		const text = Array.from({ length: 10_000 }, (_, i) => `request ${i} took ${i % 97} ms`).join("\n") + "\n";
+		const before = [{ name: "vstup.txt", text }];
+		const trace = parseTrace((await runSed(["-n", "/ms$/p", "vstup.txt"], before)).stream)!;
+		const start = performance.now();
+		const r = buildRecording(trace, before, before);
+		expect(performance.now() - start).toBeLessThan(1000);
+		expect(r.steps.length).toBe(30_000);
 	});
 	it("unicode", async () => {
 		const r = await recordArgs(["s/./X/", "vstup.txt"], v("čau\n"));
