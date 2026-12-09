@@ -1,21 +1,35 @@
+/* White card like the lesson player */
 .table {
-	border-top: 1px solid var(--rule);
+	padding: 4px 20px;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
 }
 
-/* Code columns of fixed width, the explanation takes the rest. */
+/* Code columns of fixed width, the explanation takes the rest. Full card width, like the command rows. */
 .row {
 	display: grid;
 	grid-template-columns: repeat(var(--code-cols), minmax(0, 150px)) 1fr;
 	gap: 4px 16px;
-	padding: 10px 4px;
-	border-bottom: 1px solid var(--rule);
+	margin: 0 -20px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--rule);
 	font-size: 14px;
 }
+.row:first-child {
+	border-top: 0;
+}
 
+/* Column labels styled like the player's labels */
 .head {
+	padding-top: 12px;
 	color: var(--graphite);
-	font-size: 12px;
-	font-weight: 500;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
 }
 
 .syntax {

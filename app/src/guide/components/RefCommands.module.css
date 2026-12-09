@@ -1,34 +1,39 @@
 .groups {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 14px;
-	align-items: start;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
 }
 
+/* White card like the lesson player */
 .group {
-	padding: 14px 16px;
-	border-radius: 14px;
+	padding: 14px 20px 4px;
+	border-radius: var(--r-panel);
 	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
 }
 /* Overrides the page's .col h3 (17px) with a small caps label. */
 .groups .group h3 {
-	margin: 0 0 8px;
+	margin: 0 0 2px;
 	padding-top: 0;
-	font-size: 13px;
+	color: var(--graphite);
+	font-size: 11.5px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
-	color: var(--graphite);
 }
 
+/* Full card width, so the rule and the :target highlight reach the card edges */
 .row {
 	display: grid;
-	grid-template-columns: 110px minmax(0, 1fr);
-	gap: 4px 12px;
-	padding: 8px 0;
+	grid-template-columns: 190px minmax(0, 1fr);
+	gap: 6px 16px;
+	margin: 0 -20px;
+	padding: 10px 20px;
 	border-top: 1px solid var(--rule);
-	font-size: 13.5px;
-	/* Keeps the heading clear of the top edge when scrolled to by #anchor. */
+	font-size: 14px;
+	/* Keeps the row clear of the top edge when scrolled to by #anchor. */
 	scroll-margin-top: 16px;
 }
 .row:first-of-type {
@@ -39,37 +44,52 @@
 }
 
 .syntax {
-	font: 500 13px var(--font-mono);
 	color: var(--signal);
+	font: 500 13.5px var(--font-mono);
 	overflow-wrap: anywhere;
 }
 
+/* Command in a terminal chip, then input → output, colored like the player's columns */
 .example {
 	grid-column: 2;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
-	font: 12px var(--font-mono);
-	color: var(--graphite);
+	font: 12.5px var(--font-mono);
+	tab-size: 4;
+}
+.example code,
+.example span {
+	padding: 2px 8px;
+	border-radius: 6px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 .example code {
+	background: var(--term-bg);
+	color: var(--term-ink);
 	font: inherit;
-	overflow-wrap: anywhere;
 }
 .example span {
-	padding: 1px 6px;
-	border-radius: 4px;
 	background: var(--sunken);
-	overflow-wrap: anywhere;
+}
+.example .out {
+	background: #f1f8f3;
+	color: #1f5c36;
 }
 .example i {
+	color: var(--graphite);
+	font-size: 15px;
 	font-style: normal;
-	color: var(--rule-strong);
 }
 
+/* Narrow window: syntax above explanation */
 @media (max-width: 800px) {
-	.groups {
+	.row {
 		grid-template-columns: minmax(0, 1fr);
+	}
+	.example {
+		grid-column: 1;
 	}
 }

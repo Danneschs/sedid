@@ -30,7 +30,7 @@ export function RefCommands({
 									<code>{c.example.command}</code>
 									<span>{visible(c.example.input)}</span>
 									<i>→</i>
-									<span>{visible(c.example.output)}</span>
+									<span className={s.out}>{visible(c.example.output)}</span>
 								</div>
 							)}
 						</div>
