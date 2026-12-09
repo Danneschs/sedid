@@ -10,7 +10,7 @@ index f96fbca..3d75872 100644
 +    along with this program; If not, see <https://www.gnu.org/licenses/>.
 +
 +    Modified for SEDid (https://github.com/Danneschs/sed-id) by Daniel
-+    Sibolerski and Jan Gabriel Feřstek, November 2026: keeps label names
++    Sibolerski and Jan Gabriel Feřstek, December 2026: keeps label names
 +    when SED_TRACE is set. */
  
  /* compile.c: translate sed source into internal form */
@@ -37,8 +37,8 @@ index 485bca7..a282ab0 100644
 +    along with this program; If not, see <https://www.gnu.org/licenses/>.
 +
 +    Modified for SEDid (https://github.com/Danneschs/sed-id) by Daniel
-+    Sibolerski and Jan Gabriel Feřstek, November 2026: step trace for the
-+    debugger (SED_TRACE). */
++    Sibolerski and Jan Gabriel Feřstek, November–December 2026: step trace
++    for the debugger (SED_TRACE). */
  
  #define INITIAL_BUFFER_SIZE	50
  #define FREAD_BUFFER_SIZE	8192
