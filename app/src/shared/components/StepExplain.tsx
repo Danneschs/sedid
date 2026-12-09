@@ -3,7 +3,7 @@ import type { Command } from "../sed/commands";
 import type { StepEvent } from "../sed/types";
 import s from "./StepExplain.module.css";
 
-/** What a step did, in words: a read, the end of a cycle, or a command with its code, name and effect. */
+/** What a step did, in words: a read, the end of a cycle, or a command with its code, name and effect (n/N with no next line get their own). */
 export function StepExplain({
 	event,
 	patternChanged,
@@ -26,7 +26,10 @@ export function StepExplain({
 			{info && (
 				<span>
 					<b>{info[0]}:</b>{" "}
-					{event.skipped ? cs.hero.skipped : info[1] + cs.hero.changed(patternChanged, holdChanged)}
+					{event.skipped
+						? cs.hero.skipped
+						: (event.noNextLine ? cs.hero.noNextLine[event.noNextLine] : info[1]) +
+							cs.hero.changed(patternChanged, holdChanged)}
 				</span>
 			)}
 		</p>

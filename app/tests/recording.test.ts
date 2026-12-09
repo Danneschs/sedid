@@ -105,6 +105,17 @@ describe("buildRecording", () => {
 		expect(performance.now() - start).toBeLessThan(1000);
 		expect(r.steps.length).toBe(30_000);
 	});
+	it("marks n and N that find no next line", async () => {
+		const lesson = v("kočka leží na okně\npes spí na gauči\nkočka a pes\n");
+		const commands = (r: Awaited<ReturnType<typeof recordArgs>>, c: string) =>
+			r.steps.flatMap((s) => (s.event.kind === "command" && s.event.command === c ? [s.event] : []));
+		const N = commands(await recordArgs(["N;s/\\n/ + /", "vstup.txt"], lesson), "N");
+		expect(N.map((e) => e.noNextLine)).toEqual([undefined, "printed"]);
+		const n = commands(await recordArgs(["n;d", "vstup.txt"], lesson), "n");
+		expect(n.map((e) => e.noNextLine)).toEqual([undefined, "printed"]);
+		const quiet = commands(await recordArgs(["-n", "N;p", "vstup.txt"], lesson), "N");
+		expect(quiet.map((e) => e.noNextLine)).toEqual([undefined, "silent"]);
+	});
 	it("unicode", async () => {
 		const r = await recordArgs(["s/./X/", "vstup.txt"], v("čau\n"));
 		expect(r.steps[1].pattern).toBe("Xau");

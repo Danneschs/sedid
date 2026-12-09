@@ -14,10 +14,19 @@ export type SourceLine = { file: string; line: number };
 /** Commands the debugger shows: the shared table plus "}" and "F", which the puzzle does not have. */
 export type DebugCommand = Command | "}" | "F";
 
-/** What happened in a step. code = the command as sed printed it, e.g. "1!G"; command null = a letter the debugger has no text for. */
+/**
+ * What happened in a step. code = the command as sed printed it, e.g. "1!G"; command null = a letter the debugger has
+ * no text for. noNextLine = an executed n/N found no next line, so the cycle ended there, printing or not.
+ */
 export type StepEvent =
 	| { kind: "read"; line: number }
-	| { kind: "command"; command: DebugCommand | null; code: string; skipped: boolean }
+	| {
+			kind: "command";
+			command: DebugCommand | null;
+			code: string;
+			skipped: boolean;
+			noNextLine?: "printed" | "silent";
+	  }
 	| { kind: "endCycle" };
 
 /** One row of the step list. n counts from 1 over the whole run. */

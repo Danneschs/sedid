@@ -49,6 +49,10 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 							command: known.has(letter) ? (letter as DebugCommand) : null,
 							code: trace.program[ev.i],
 							skipped: ev.skip,
+							// n/N that read a line move `line`; one that did not found no next line and ended the cycle
+							...(executed && (letter === "n" || letter === "N") && ev.line === prev?.line
+								? { noNextLine: ev.out === "" ? ("silent" as const) : ("printed" as const) }
+								: {}),
 						};
 		output += ev.out;
 		// shortcut: the same file named twice in a row keeps its base, so its second copy maps to a wrong or no line; upgrade if the trace marks file switches.

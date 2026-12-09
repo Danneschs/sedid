@@ -15,4 +15,5 @@ Cases:
 - limit (`:a;ba`, limit 12): `limit` true, 13 steps, 1 cycle
 - no input (`p`, no files): 0 steps
 - a large file takes time linear in its size: `-n /ms$/p` on a 10 000-line file (built from `runSed` + `parseTrace` directly) → `buildRecording` under 1000 ms, 30 000 steps
+- marks n and N that find no next line: on the lesson input (3 lines), `N;s/\n/ + /` and `n;d` → the two `N` / `n` steps have `noNextLine` `undefined` then `"printed"`; `-n N;p` → `undefined` then `"silent"`
 - unicode (`s/./X/` on `čau`): pattern `Xau`

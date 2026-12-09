@@ -156,6 +156,12 @@ export const cs = {
 		progress: "Postup krokováním",
 		read: (line: number) => `Načten řádek ${line} do pattern space.`,
 		skipped: "adresa nesedí, příkaz se přeskočí.",
+		// n or N on the last line: no line to read, the cycle ends here (printed = sed printed the pattern space)
+		noNextLine: {
+			printed:
+				"další řádek už není, sed proto vypíše pattern space a ukončí cyklus. Zbytek skriptu se neprovede.",
+			silent: "další řádek už není, sed proto ukončí cyklus bez výpisu. Zbytek skriptu se neprovede.",
+		},
 		endCycle: "Konec cyklu.",
 		changed: (pattern: boolean, hold: boolean) =>
 			pattern && hold
