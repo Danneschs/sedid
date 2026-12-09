@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { cs } from "../cs";
 import { Inline } from "../guide/components/Inline";
@@ -49,12 +49,15 @@ function ExamplePlayer({ example }: { example: Example }) {
 export default function GuidePage() {
 	const { lessons, topics, reference: ref } = cs.guide;
 	const current = parseGuidePath(useParams()["*"] ?? "", lessons.length);
-	const { hash } = useLocation();
-	const onCommands = current !== null && "topic" in current && current.topic === "prikazy";
-	// React-router does not scroll to #anchors; do it on load and on every hash change.
+	const { pathname, hash } = useLocation();
+	const main = useRef<HTMLElement>(null);
+	// React-router scrolls neither to #anchors nor to the top of a new page, and <main> (not the window) is the
+	// scroll box that keeps its position between pages: on a new path or hash go to the anchor, else to the top.
 	useEffect(() => {
-		if (onCommands && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-	}, [onCommands, hash]);
+		const anchor = hash ? document.getElementById(hash.slice(1)) : null;
+		if (anchor) anchor.scrollIntoView();
+		else main.current?.scrollTo(0, 0);
+	}, [pathname, hash]);
 	if (!current) return <Navigate to={routes.lesson(1)} replace />;
 
 	const titles = lessons.map((l) => l.title);
@@ -68,7 +71,7 @@ export default function GuidePage() {
 	return (
 		<div className={s.page}>
 			<GuideMenu lessons={titles} current={current} />
-			<main className={s.main}>
+			<main className={s.main} ref={main}>
 				<article className={s.col}>
 					{"lesson" in current ? (
 						<>
@@ -124,11 +127,9 @@ export default function GuidePage() {
 									}))}
 								/>
 							)}
-							{current.topic !== "prikazy" && (
-								<p className={s.source}>
-									{ref.source} <a href={MANUAL_URL}>{ref.sourceLink}</a>
-								</p>
-							)}
+							<p className={s.source}>
+								{ref.source} <a href={MANUAL_URL}>{ref.sourceLink}</a>
+							</p>
 						</>
 					)}
 					{nextLink && (
