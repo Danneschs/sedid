@@ -17,11 +17,7 @@
 	flex-direction: column;
 	gap: 14px;
 }
-.idle > :not(.start) {
-	opacity: 0.55;
-	filter: grayscale(1);
-}
-/* Grey veil, so the white play icon has something to stand on */
+/* Dark blurred veil, the same as behind a modal (Sheet), so the white play icon stands out */
 .start {
 	position: absolute;
 	z-index: 1;
@@ -30,7 +26,8 @@
 	place-items: center;
 	border: 0;
 	border-radius: 12px;
-	background: rgb(32 36 44 / 0.3);
+	background: rgb(22 25 31 / 0.4);
+	backdrop-filter: blur(4px);
 	cursor: pointer;
 }
 .start:disabled {

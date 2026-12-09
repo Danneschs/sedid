@@ -6,8 +6,7 @@ Styles for [Player.md](Player.md). Tokens: [../../theme.md](../../theme.md).
 |---|---|
 | `.player` | flex column, gap 14, padding 18/20/14, radius `--r-panel`, `--surface`, shadow `--shadow-zone` + 1px `--rule` ring |
 | `.stage` | everything above the controls: relative flex column, gap 14 |
-| `.idle` | on `.stage`: every child but `.start` at opacity 0.55 and `grayscale(1)` |
-| `.start` | idle start button: absolute, `inset: -8px`, z-index 1, grey veil `rgb(32 36 44 / 0.3)`, radius 12, grid-centred content, pointer (`progress` when disabled) |
+| `.start` | idle start button: absolute, `inset: -8px`, z-index 1, veil like the modal backdrop ([Sheet](../../shared/components/Sheet.module.md)): `rgb(22 25 31 / 0.4)` + `backdrop-filter: blur(4px)`, radius 12, grid-centred content, pointer (`progress` when disabled) |
 | `.big` | the play icon: white, filled (`svg { fill: currentColor }`), `drop-shadow(0 2px 8px rgb(0 0 0 / 0.35))`; scale 1.08 on hover; opacity 0.5 when disabled |
 | `.head` | wrapping row, gap 8×10, 13px |
 | `.label` | 11.5px, 600, uppercase, letter-spacing 0.04em, `--graphite` (header and column labels) |
