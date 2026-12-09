@@ -129,6 +129,7 @@ export function ControlBar({
 					min={SPEED.min}
 					max={SPEED.max}
 					value={speed}
+					style={{ "--fill": (speed - SPEED.min) / (SPEED.max - SPEED.min) } as CSSProperties}
 					disabled={!position}
 					onChange={(e) => onSpeed?.(Number(e.target.value))}
 				/>

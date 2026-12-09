@@ -19,7 +19,7 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
 
   4. Separator.
   5. `play`/`pause` IconButton labelled Přehrát / Pozastavit by `playing`; `onTogglePlay`.
-  6. `<input type="range" aria-label="Rychlost přehrávání">`, `min`/`max` from the module constant `SPEED = { min: 1, max: 20 }` (steps per second), value `speed`; `aria-valuetext` and `title` (hover tooltip) are `cs.toolbar.speedValue(speed)`, e.g. "3 kroky za sekundu"; `onSpeed(number)`. Disabled without a run.
+  6. `<input type="range" aria-label="Rychlost přehrávání">`, `min`/`max` from the module constant `SPEED = { min: 1, max: 20 }` (steps per second), value `speed`; `aria-valuetext` and `title` (hover tooltip) are `cs.toolbar.speedValue(speed)`, e.g. "3 kroky za sekundu"; inline `--fill` = `(speed - SPEED.min) / (SPEED.max - SPEED.min)` for the filled part of the track; `onSpeed(number)`. Disabled without a run.
   7. Narrow track (200px): `<input type="range" aria-label="Postup krokováním">`, min 1, max `total`, value `step`, `aria-valuetext` "Krok N z M, cyklus K z C"; `title` = `cs.toolbar.cyclesHint` ("Každý úsek je jeden cyklus: …") only while the track is cut into pieces (2 to `MAX_MARKS` cycles); `onJump(step)`. Under it (`aria-hidden`) the track is drawn as one piece per cycle:
      - piece widths in steps, so each boundary falls halfway between the last step of one cycle and the first of the next (the first and last piece lose half a step, where the thumb stops);
      - each piece is filled (`--fill`) up to the thumb; the piece with the thumb is taller (`now`);

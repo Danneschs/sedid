@@ -46,7 +46,7 @@
 	gap: 2px;
 }
 
-/* Grey and thin, so it does not read as a second step track */
+/* Drawn like the step track: filled up to the thumb (--fill, 0–1), same thumb */
 .speed {
 	width: 84px;
 	height: 22px;
@@ -58,35 +58,21 @@
 .speed:disabled {
 	cursor: default;
 }
+/* The fill ends at the thumb centre, which moves from 7px to width − 7px */
 .speed::-webkit-slider-runnable-track {
 	height: 4px;
 	border-radius: 2px;
-	background: var(--rule-strong);
+	background: linear-gradient(to right, var(--signal) calc(7px + (100% - 14px) * var(--fill)), var(--rule-strong) 0);
 }
 .speed::-moz-range-track {
 	height: 4px;
 	border-radius: 2px;
+	background: linear-gradient(to right, var(--signal) calc(7px + (100% - 14px) * var(--fill)), var(--rule-strong) 0);
+}
+.speed:disabled::-webkit-slider-runnable-track {
 	background: var(--rule-strong);
 }
-.speed::-webkit-slider-thumb {
-	appearance: none;
-	width: 12px;
-	height: 12px;
-	margin-top: -4px;
-	border-radius: 50%;
-	background: var(--graphite);
-}
-.speed::-moz-range-thumb {
-	width: 12px;
-	height: 12px;
-	border: 0;
-	border-radius: 50%;
-	background: var(--graphite);
-}
-.speed:disabled::-webkit-slider-thumb {
-	background: var(--rule-strong);
-}
-.speed:disabled::-moz-range-thumb {
+.speed:disabled::-moz-range-track {
 	background: var(--rule-strong);
 }
 
@@ -146,7 +132,8 @@
 .slider::-moz-range-track {
 	background: transparent;
 }
-.slider::-webkit-slider-thumb {
+.slider::-webkit-slider-thumb,
+.speed::-webkit-slider-thumb {
 	appearance: none;
 	box-sizing: border-box;
 	width: 14px;
@@ -157,7 +144,12 @@
 	background: var(--surface);
 	box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
-.slider::-moz-range-thumb {
+/* Centred on the 4px speed track */
+.speed::-webkit-slider-thumb {
+	margin-top: -5px;
+}
+.slider::-moz-range-thumb,
+.speed::-moz-range-thumb {
 	box-sizing: border-box;
 	width: 14px;
 	height: 14px;
@@ -166,11 +158,13 @@
 	background: var(--surface);
 	box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
-.slider:disabled::-webkit-slider-thumb {
+.slider:disabled::-webkit-slider-thumb,
+.speed:disabled::-webkit-slider-thumb {
 	border-color: var(--rule-strong);
 	box-shadow: none;
 }
-.slider:disabled::-moz-range-thumb {
+.slider:disabled::-moz-range-thumb,
+.speed:disabled::-moz-range-thumb {
 	border-color: var(--rule-strong);
 	box-shadow: none;
 }
