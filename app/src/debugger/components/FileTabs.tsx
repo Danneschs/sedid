@@ -1,7 +1,8 @@
-import { useRef, type CSSProperties, type UIEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type UIEvent } from "react";
 import { cs } from "../../cs";
 import { Icon } from "../../shared/components/Icon";
 import type { SedFile, SourceLine } from "../../shared/sed/types";
+import type { FileNameError } from "../types";
 import { Panel } from "./Panel";
 import s from "./FileTabs.module.css";
 
@@ -13,21 +14,42 @@ type FileTabsProps = {
 	onSelect?: (name: string) => void;
 	onChange?: (name: string, text: string) => void;
 	onAdd?: () => void;
+	onRemove?: (name: string) => void;
+	/** Renames a file; a returned error code is shown under the tab and the field stays open. */
+	onRename?: (name: string, next: string) => FileNameError | null;
 };
 
 /** Lines as sed sees them: a final newline ends the last line, it does not start a new one. */
 const lineCount = (text: string) => (text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0));
 
 /**
- * Virtual files in tabs with an editor. The editor is a plain textarea over an underlay that draws
- * line numbers and the highlighted line; both use the same font and line height, so they stay aligned.
+ * Virtual files in tabs with an editor. A double click or Enter on a tab opens a field for its new name (Enter
+ * confirms, Esc or leaving the field cancels); × removes the file. The editor is a plain textarea over an underlay
+ * that draws line numbers and the highlighted line; both use the same font and line height, so they stay aligned.
  */
-export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd }: FileTabsProps) {
-	const file = files.find((f) => f.name === active) ?? files[0];
-	const lines = lineCount(file.text);
-	const now = highlight?.file === file.name ? highlight.line : null;
+export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, onRemove, onRename }: FileTabsProps) {
+	const file = files.find((f) => f.name === active) ?? files.at(0);
+	const lines = file ? lineCount(file.text) : 0;
+	const now = file && highlight?.file === file.name ? highlight.line : null;
 	const gutter = useRef<HTMLDivElement>(null);
 	const under = useRef<HTMLDivElement>(null);
+	/** Tab being renamed, with the typed name and the last refusal. */
+	const [editing, setEditing] = useState<{ name: string; next: string; error: FileNameError | null } | null>(null);
+	// Closing the field unmounts it; focus goes back to the tab (under its new name) instead of the page
+	const refocus = useRef<string | null>(null);
+	const errorId = useId();
+
+	function close(name: string) {
+		refocus.current = name;
+		setEditing(null);
+	}
+
+	function confirm() {
+		if (!editing) return;
+		const error = onRename?.(editing.name, editing.next) ?? null;
+		if (error) setEditing({ ...editing, error });
+		else close(editing.next);
+	}
 
 	// Scrolling moves the textarea's text; move the numbers and the highlight with it (no re-render)
 	function sync(e: UIEvent<HTMLTextAreaElement>) {
@@ -40,47 +62,102 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd }
 		<Panel className={s.files}>
 			<div className={s.tabs} role="tablist" aria-label={cs.files.label}>
 				{files.map((f) => (
-					<button
-						key={f.name}
-						type="button"
-						role="tab"
-						aria-selected={f.name === file.name}
-						className={`${s.tab} ${f.name === file.name ? s.on : ""}`}
-						onClick={() => onSelect?.(f.name)}>
-						{f.name}
-					</button>
+					<span key={f.name} className={`${s.tab} ${f.name === file?.name ? s.on : ""}`}>
+						{editing?.name === f.name ? (
+							<>
+								<input
+									className={s.rename}
+									aria-label={cs.files.rename}
+									aria-invalid={editing.error !== null}
+									aria-describedby={editing.error ? errorId : undefined}
+									size={Math.max(editing.next.length, 6)}
+									spellCheck={false}
+									autoFocus
+									value={editing.next}
+									onChange={(e) => setEditing({ ...editing, next: e.target.value, error: null })}
+									onKeyDown={(e) => {
+										if (e.key === "Enter") confirm();
+										else if (e.key === "Escape") close(f.name);
+										else return;
+										e.preventDefault();
+									}}
+									onBlur={() => setEditing(null)}
+								/>
+								{editing.error && (
+									<span id={errorId} className={s.error} role="alert">
+										{cs.files.errors[editing.error]}
+									</span>
+								)}
+							</>
+						) : (
+							<button
+								ref={(el) => {
+									if (el && refocus.current === f.name) {
+										refocus.current = null;
+										el.focus();
+									}
+								}}
+								type="button"
+								role="tab"
+								aria-selected={f.name === file?.name}
+								className={s.name}
+								onClick={() => onSelect?.(f.name)}
+								onDoubleClick={() => setEditing({ name: f.name, next: f.name, error: null })}
+								onKeyDown={(e) => {
+									// Plain Enter only: Ctrl+Enter must reach the window shortcut that runs sed
+									if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey) return;
+									// Enter would click the tab; here it opens the rename field
+									e.preventDefault();
+									setEditing({ name: f.name, next: f.name, error: null });
+								}}>
+								{f.name}
+							</button>
+						)}
+						<button
+							type="button"
+							className={s.remove}
+							aria-label={`${cs.input.removeFile} ${f.name}`}
+							title={cs.input.removeFile}
+							onClick={() => onRemove?.(f.name)}>
+							<Icon name="close" size={12} />
+						</button>
+					</span>
 				))}
 				<button type="button" className={s.add} title={cs.input.addFile} onClick={onAdd}>
 					<Icon name="plus" size={14} />
 					{cs.files.add}
 				</button>
-				<span className={s.meta}>{lines ? cs.files.lines(lines) : cs.files.empty}</span>
+				{file && <span className={s.meta}>{lines ? cs.files.lines(lines) : cs.files.empty}</span>}
 			</div>
-			{/* key: another file starts with its own scroll position, so the underlay transforms reset too */}
-			<div key={file.name} className={s.editor} role="tabpanel" aria-label={file.name}>
-				<div ref={gutter} className={s.gutter} aria-hidden="true">
-					{Array.from({ length: lines }, (_, i) => (
-						<div key={i} className={i + 1 === now ? s.nowNo : undefined}>
-							{i + 1}
-						</div>
-					))}
-				</div>
-				<div className={s.area}>
-					<div ref={under} className={s.under} aria-hidden="true">
-						{now !== null && <div className={s.band} style={{ "--line": now - 1 } as CSSProperties} />}
+			{file ? (
+				/* key: another file starts with its own scroll position, so the underlay transforms reset too */
+				<div key={file.name} className={s.editor} role="tabpanel" aria-label={file.name}>
+					<div ref={gutter} className={s.gutter} aria-hidden="true">
+						{Array.from({ length: lines }, (_, i) => (
+							<div key={i} className={i + 1 === now ? s.nowNo : undefined}>
+								{i + 1}
+							</div>
+						))}
 					</div>
-					<textarea
-						className={s.text}
-						aria-label={file.name}
-						wrap="off"
-						spellCheck={false}
-						placeholder={cs.input.placeholder}
-						value={file.text}
-						onChange={(e) => onChange?.(file.name, e.target.value)}
-						onScroll={sync}
-					/>
+					<div className={s.area}>
+						<div ref={under} className={s.under} aria-hidden="true">
+							{now !== null && <div className={s.band} style={{ "--line": now - 1 } as CSSProperties} />}
+						</div>
+						<textarea
+							className={s.text}
+							aria-label={file.name}
+							wrap="off"
+							spellCheck={false}
+							placeholder={cs.input.placeholder}
+							value={file.text}
+							onChange={(e) => onChange?.(file.name, e.target.value)}
+							onScroll={sync}
+						/>
+					</div>
 				</div>
-			</div>
+			) : (
+				<p className={s.none}>{cs.input.noFiles}</p>
+			)}
 		</Panel>
 	);
 }

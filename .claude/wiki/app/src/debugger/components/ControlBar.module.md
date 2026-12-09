@@ -5,7 +5,7 @@ Styles for [ControlBar.md](ControlBar.md). Tokens: [../../../theme.md](../../../
 | Class | Rules |
 |---|---|
 | `.bar` | `flex: none`; flex row that wraps, gap 8px 14px, min height 54px, padding `8px var(--gap-window)`, `--surface` bg, bottom border `--rule` |
-| `.run` | pill: height `--h-ctl`, padding 0 16px 0 12px, gap 8px, `--signal` bg, `--surface` text, 500; hover darkens (`color-mix` of `--signal` 85 % with `--ink`) |
+| `.run` | pill: height `--h-ctl`, padding 0 16px 0 12px, gap 8px, `--signal` bg, `--surface` text, 500; hover darkens (`color-mix` of `--signal` 85 % with `--ink`); `:disabled` (a run in progress): `--graphite` bg, `cursor: progress` |
 | `.key` | 12px, 400, opacity 0.75 |
 | `.sep` | 1 × 24px line in `--rule` |
 | `.group` | flex row, gap 2px |

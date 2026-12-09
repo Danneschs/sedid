@@ -32,8 +32,8 @@
 	flex: 1 1 0;
 }
 
-/* Right: the current step at its own height, program and steps share the rest */
-.right > :nth-child(1) {
+/* Right: the notice and the current step at their own height, program and steps share the rest */
+.right > * {
 	flex: none;
 }
 

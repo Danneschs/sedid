@@ -8,7 +8,7 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 
 | Work folder | What | Wiki |
 |---|---|---|
-| `app/` | SEDid web app (React + Vite + TS): navbar with sections (placeholders), design tokens, shared modal and button components; no section logic | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `app/` | SEDid web app (React + Vite + TS): navbar with sections, the debugger UI (sample data, no sed run connected), placeholder puzzle and share; design tokens, shared components | [app section](#app--sedid-web-app) below, pages under `app/` |
 | `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/shared/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
@@ -26,8 +26,8 @@ Repo root files:
 
 ### Purpose
 
-- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (routes `/guide/*`: lessons and reference, skeleton), **Debugger** (route `/debugger`, default; UI built from sample data, sed not connected), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: navbar, sections, styles and the **debugger UI** (`DebuggerPage` + `debugger/components/`), drawn from hand-written sample data (`debugger/sample.ts`). No section logic yet: sed is not run, stepping buttons are not connected, no puzzle. Also present: global design tokens, shared components (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default; UI only: shows a hand-written sample run, nothing runs sed), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- Current state: navbar, sections, styles; the **debugger** is UI only (`DebuggerPage` + `debugger/components/`): it shows `debugger/sample.ts` (a hand-written run of `sed '1!G;h;$!d'` at step 7 of 15); typing into the terminal, switching tabs and editing a file work, nothing runs sed and the stepping controls do nothing. No puzzle. The sed engine in `shared/sed/` (`runSed`, `record`, …) is not used by any page yet. Also present: global design tokens, shared components (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -100,7 +100,7 @@ app/
     theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
-      DebuggerPage.tsx / .module.css  Debugger: two-column layout, sample data (sed not connected)
+      DebuggerPage.tsx / .module.css  Debugger: two-column layout over the sample data
       PuzzleModal.tsx            Skládačka (placeholder modal)
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx             Sdílet odkazem (placeholder)
@@ -122,14 +122,14 @@ app/
         trace.ts                 parseTrace: trace stream to program, step events with output, limit flag
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
     debugger/
-      types.ts                   TerminalEntry, Run, DebuggerView
-      sample.ts                  hand-written sample run for the UI
+      types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
+      sample.ts                  hand-written sample run the debugger UI shows
       components/                visual parts of the debugger window
         Panel.tsx / .module.css  card with an optional header, body scrolls by itself
         Tag.tsx / .module.css    small grey or blue label
         ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
         Terminal.tsx / .module.css    dark terminal: command history with sed's output, prompt
-        FileTabs.tsx / .module.css    virtual files in tabs, editor with line numbers and highlighted line
+        FileTabs.tsx / .module.css    virtual files in tabs (add, rename, remove, empty state), editor with line numbers and highlighted line
         StepCard.tsx / .module.css    current step: where, explanation, pattern and hold space
         Program.tsx / .module.css     sed's parsed commands, current one, breakpoint toggles
         Steps.tsx / .module.css       steps grouped by cycle, collapsible, current one

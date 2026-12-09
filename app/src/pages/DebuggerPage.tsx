@@ -12,7 +12,8 @@ import s from "./DebuggerPage.module.css";
 
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
- * the current step, program and steps on the right. Shows sample data until sed is connected.
+ * the current step, program and steps on the right. Shows sample data: no sed run is connected, so only typing into
+ * the terminal and editing and switching files do anything.
  */
 export default function DebuggerPage() {
 	const [prompt, setPrompt] = useState(sampleView.prompt);
@@ -27,7 +28,7 @@ export default function DebuggerPage() {
 					run && {
 						step: run.current.step,
 						total: run.current.total,
-						cycles: run.cycles.map((c) => c.steps.length),
+						cycles: run.cycles.map((c) => c.size),
 					}
 				}
 				playing={sampleView.playing}
@@ -56,7 +57,7 @@ export default function DebuggerPage() {
 									current={run.current.command}
 									breakpoints={run.breakpoints}
 								/>
-								<Steps cycles={run.cycles} current={run.current.step} expanded={[run.current.cycle]} />
+								<Steps cycles={run.cycles} current={run.current.step} expanded={run.expanded} />
 							</div>
 						</>
 					) : (

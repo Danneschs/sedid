@@ -10,6 +10,8 @@ type ControlBarProps = {
 	playing: boolean;
 	/** Steps per second. */
 	speed: number;
+	/** A run is in progress: the run button is disabled and says so. */
+	busy?: boolean;
 	onRun?: () => void;
 	onRestart?: () => void;
 	onStepBack?: () => void;
@@ -62,12 +64,13 @@ function cycleOf(step: number, cycles: number[]) {
 
 /**
  * Second bar under the navbar: run, stepping, playback and a slider over all steps.
- * Buttons that cannot do anything at the current step are disabled.
+ * Buttons that cannot do anything at the current step are disabled, and so is the run button while a run is in progress.
  */
 export function ControlBar({
 	position,
 	playing,
 	speed,
+	busy = false,
 	onRun,
 	onRestart,
 	onStepBack,
@@ -87,9 +90,15 @@ export function ControlBar({
 
 	return (
 		<div role="toolbar" aria-label={t.stepping} className={s.bar}>
-			<button type="button" className={s.run} title={`${t.run} (${t.runKey})`} onClick={onRun}>
+			<button
+				type="button"
+				className={s.run}
+				title={`${t.run} (${t.runKey})`}
+				disabled={busy}
+				aria-busy={busy}
+				onClick={onRun}>
 				<Icon name="play" size={16} />
-				{t.run}
+				{busy ? t.running : t.run}
 				<small className={s.key}>{t.runKey}</small>
 			</button>
 			<span className={s.sep} aria-hidden="true" />

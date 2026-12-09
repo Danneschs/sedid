@@ -9,7 +9,8 @@ Styles for [Steps.md](Steps.md). Tokens: [../../../theme.md](../../../theme.md).
 | `.arrow` / `.open` | `▸` with a `--t-fast` transform transition; `.open` rotates it 90° |
 | `.list` | no bullets or padding, 4px below |
 | `.step` | full-width button, flex row, gap 8px, padding 3px 8px, radius 6px, transparent, 13px; hover `--sunken`; its `code` 12.5px |
+| `.more` | line for steps left out of the window: padding 3px 8px, `--graphite`, 12px |
 | `.now` | `--signal-soft` bg (also on hover) |
 | `.skipped` | `--graphite` text (dimmed but readable, 6.8:1; `--rule-strong` would be 2.1:1) |
-| `.n` | step number: 22px wide, `--rule-strong`, 11.5px, right-aligned |
+| `.n` | step number: at least 22px wide (`min-width`, so 4–5 digit numbers of long runs widen it instead of overlapping the label), `--rule-strong`, 11.5px, right-aligned |
 | `.tags` | flex row, gap 4px, pushed right |

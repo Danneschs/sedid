@@ -27,6 +27,10 @@
 .run:hover {
 	background: color-mix(in srgb, var(--signal) 85%, var(--ink));
 }
+.run:disabled {
+	background: var(--graphite);
+	cursor: progress;
+}
 
 .key {
 	font-size: 12px;

@@ -1,5 +1,7 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
+import type { FileNameError } from "./debugger/types";
 import type { Command, Group } from "./shared/sed/commands";
+import type { ShellError } from "./shared/sed/shell";
 import type { DebugCommand } from "./shared/sed/types";
 
 /** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
@@ -98,6 +100,25 @@ export const cs = {
 		example: "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt",
 		prompt: "Příkaz sed",
 		stepping: (step: number, total: number) => `krok ${step} z ${total}`,
+		// Why a line was not run (the terminal is not a shell)
+		refusals: {
+			empty: "Prázdný příkaz. Napiš příkaz sed.",
+			unclosedQuote: "Chybí uzavírací apostrof nebo uvozovky.",
+			notSed: "Tady se spouští jen sed: příkaz musí začínat slovem sed.",
+			operator:
+				"Terminál není shell: roury, přesměrování, ;, &, závorky ani víc příkazů za sebou nepodporuje. Spusť jeden příkaz sed.",
+			variable: "Proměnné shellu ($…) terminál nerozvíjí. Dej skript do apostrofů, třeba sed 's/$/!/'.",
+			expansion: "Rozvinutí shellu ($'…', ~, {a,b}) terminál neprovádí. Dej skript do apostrofů.",
+			trailingBackslash: "Příkaz končí zpětným lomítkem, chybí pokračování.",
+		} satisfies Record<ShellError, string>,
+		// Muted line under a run; n = steps recorded
+		notices: {
+			limit: (n: number) =>
+				`Sed zastaven po ${n.toLocaleString("cs")} ${plural(n, "kroku", "krocích", "krocích")} (limit kroků, asi nekonečná smyčka). Kroky do té doby si můžeš projít.`,
+			tooLarge: (n: number) =>
+				`Sed zastaven po ${n.toLocaleString("cs")} ${plural(n, "kroku", "krocích", "krocích")}: vypsal příliš mnoho dat. Kroky do té doby si můžeš projít.`,
+			noInput: "Sed nenačetl žádný řádek vstupu, není co krokovat. Bez jména souboru dostane prázdný vstup.",
+		},
 	},
 
 	files: {
@@ -105,11 +126,20 @@ export const cs = {
 		add: "Soubor",
 		lines: (n: number) => `${n} ${plural(n, "řádek", "řádky", "řádků")}`,
 		empty: "prázdný",
+		rename: "Nové jméno souboru",
+		// Why a new name was refused (shown under the tab)
+		errors: {
+			empty: "Jméno nesmí být prázdné.",
+			slash: "Jméno nesmí obsahovat / ani být . nebo ..",
+			taken: "Soubor s tímto jménem už existuje.",
+		} satisfies Record<FileNameError, string>,
 	},
 
 	toolbar: {
 		run: "Spustit",
 		runKey: "Ctrl+Enter",
+		// On the run button while sed runs
+		running: "Sed běží…",
 		stepping: "Krokování",
 		restart: "Od začátku",
 		stepBack: "Krok zpět",

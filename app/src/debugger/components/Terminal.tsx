@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { cs } from "../../cs";
 import type { TerminalEntry } from "../types";
 import { Panel } from "./Panel";
@@ -10,10 +10,45 @@ type TerminalProps = {
 	onPromptChange?: (text: string) => void;
 	/** Enter without Shift. */
 	onSubmit?: () => void;
+	/** ↑ on the prompt's first line (-1) or ↓ on its last line (1): browse earlier commands. */
+	onHistory?: (direction: -1 | 1) => void;
 };
 
+/** One command and what sed answered. Memoized: typing and stepping re-render only the entry that changed. */
+const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
+	return (
+		<div className={s.entry}>
+			<div>
+				<span className={s.sign}>$ </span>
+				{entry.command}
+			</div>
+			{/* sed's output ends with a newline; a trailing empty line would only add a gap. The stepped entry keeps
+			    the element even when empty, so a step changes only text, which the live region does not announce */}
+			{(entry.output || entry.stepping) && <div className={s.out}>{entry.output.replace(/\n$/, "")}</div>}
+			{entry.error && <div className={s.error}>{entry.error.replace(/\n$/, "")}</div>}
+			{entry.refusal && <div className={s.error}>{cs.terminal.refusals[entry.refusal]}</div>}
+			{entry.failed !== undefined && (
+				<div className={s.error}>{`${cs.notices.text.runFailed} ${entry.failed}`}</div>
+			)}
+			{entry.notice && (
+				<div className={s.dim}>
+					{entry.notice.kind === "noInput"
+						? cs.terminal.notices.noInput
+						: cs.terminal.notices[entry.notice.kind](entry.notice.steps)}
+				</div>
+			)}
+			{entry.stepping && (
+				<div className={s.dim}>
+					({cs.terminal.stepping(entry.stepping.step, entry.stepping.total)})
+					{!entry.output && ` ${cs.output.nothingToStep}`}
+				</div>
+			)}
+		</div>
+	);
+});
+
 /** sed's command line: earlier commands with what sed printed, then the prompt. Shift+Enter adds a line. */
-export function Terminal({ entries, prompt, onPromptChange, onSubmit }: TerminalProps) {
+export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory }: TerminalProps) {
 	const screen = useRef<HTMLDivElement>(null);
 
 	// A new entry pushes the prompt down; keep it in view like a real terminal
@@ -25,24 +60,11 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit }: Terminal
 	return (
 		<Panel dark title={cs.terminal.title} meta={cs.terminal.keys} className={s.terminal}>
 			<div ref={screen} className={s.screen}>
-				<div aria-live="polite">
+				{/* Only added entries are announced, not the stepped output changing on every step */}
+				<div aria-live="polite" aria-relevant="additions">
 					{entries.length === 0 && <p className={s.dim}>{cs.terminal.example}</p>}
 					{entries.map((entry, i) => (
-						<div key={i} className={s.entry}>
-							<div>
-								<span className={s.sign}>$ </span>
-								{entry.command}
-							</div>
-							{/* sed's output ends with a newline; a trailing empty line would only add a gap */}
-							{entry.output && <div className={s.out}>{entry.output.replace(/\n$/, "")}</div>}
-							{entry.error && <div className={s.error}>{entry.error}</div>}
-							{entry.stepping && (
-								<div className={s.dim}>
-									({cs.terminal.stepping(entry.stepping.step, entry.stepping.total)})
-									{!entry.output && ` ${cs.output.nothingToStep}`}
-								</div>
-							)}
-						</div>
+						<Entry key={i} entry={entry} />
 					))}
 				</div>
 				<div className={s.promptLine}>
@@ -61,9 +83,22 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit }: Terminal
 							value={prompt}
 							onChange={(e) => onPromptChange?.(e.target.value)}
 							onKeyDown={(e) => {
-								if (e.key !== "Enter" || e.shiftKey) return;
-								e.preventDefault();
-								onSubmit?.();
+								const { value, selectionStart, selectionEnd } = e.currentTarget;
+								if (e.key === "Enter" && !e.shiftKey) {
+									e.preventDefault();
+									// A held Enter would start a new run each time the last one finishes
+									if (!e.repeat) onSubmit?.();
+									return;
+								}
+								// With a modifier the arrows keep their native meaning (Shift+↑ selects)
+								if (!onHistory || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+								if (e.key === "ArrowUp" && !value.slice(0, selectionStart).includes("\n")) {
+									e.preventDefault();
+									onHistory(-1);
+								} else if (e.key === "ArrowDown" && !value.slice(selectionEnd).includes("\n")) {
+									e.preventDefault();
+									onHistory(1);
+								}
 							}}
 						/>
 					</div>

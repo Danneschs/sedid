@@ -8,7 +8,7 @@ Styles for [DebuggerPage.md](DebuggerPage.md). Tokens: [../theme.md](../theme.md
 | `.body` | `flex: 1`, `min-height: 0`, grid of two equal columns, gap 16px, padding `16px var(--gap-window) 20px` |
 | `.left`, `.right` | flex columns, gap 16px, `min-width: 0`, `min-height: 0` |
 | `.left > :nth-child(1)` / `(2)` | `flex: 1.15 1 0` / `flex: 1 1 0` (top and bottom part of the left column) |
-| `.right > :nth-child(1)` | `flex: none` (first part keeps its own height) |
+| `.right > *` | `flex: none` (the step card keeps its own height; `.pair` and `.idle` override it) |
 | `.pair` | `flex: 1`, `min-height: 0`, grid of two equal columns, gap 16px |
 | `.right > .idle` | `flex: 1`, `--pad: 24px` (card before the first run fills the column) |
 | `.idleText` | `margin: auto` (centered), max width 360px, `--graphite`, centered text |

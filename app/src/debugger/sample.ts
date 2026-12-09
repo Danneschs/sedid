@@ -1,8 +1,8 @@
-// Sample data for the debugger UI until sed is connected: the run of `sed '1!G;h;$!d' vstup.txt`
+// Sample data for the debugger UI while no sed run is connected: the run of `sed '1!G;h;$!d' vstup.txt`
 // (reverse lines) on A, B, C, written by hand from what GNU sed does. It only serves to show the UI.
 import type { Command } from "../shared/sed/commands";
-import type { Cycle, Step, StepTag } from "../shared/sed/types";
-import type { DebuggerView } from "./types";
+import type { Step, StepTag } from "../shared/sed/types";
+import type { CycleRows, DebuggerView } from "./types";
 
 const command = (n: number, cmd: Command, code: string, skipped: boolean, changed: StepTag[] = []): Step => ({
 	n,
@@ -11,22 +11,28 @@ const command = (n: number, cmd: Command, code: string, skipped: boolean, change
 });
 
 /** Cycle c (1–3): reads line c, 1!G is skipped on line 1, $!d is skipped on the last line, which is then printed. */
-const cycle = (c: number): Cycle => {
+const steps = (c: number): Step[] => {
 	const n = (c - 1) * 5;
 	const last = c === 3;
-	return {
-		n: c,
-		steps: [
-			{ n: n + 1, event: { kind: "read", line: c }, tags: [] },
-			command(n + 2, "G", "1!G", c === 1, ["pattern"]),
-			command(n + 3, "h", "h", false, ["hold"]),
-			command(n + 4, "d", "$!d", last),
-			{ n: n + 5, event: { kind: "endCycle" }, tags: last ? ["output"] : [] },
-		],
-	};
+	return [
+		{ n: n + 1, event: { kind: "read", line: c }, tags: [] },
+		command(n + 2, "G", "1!G", c === 1, ["pattern"]),
+		command(n + 3, "h", "h", false, ["hold"]),
+		command(n + 4, "d", "$!d", last),
+		{ n: n + 5, event: { kind: "endCycle" }, tags: last ? ["output"] : [] },
+	];
 };
 
-/** The page while stepping: step 7 of 15, after 1!G on line 2. */
+/** Step list row of cycle c: an expanded cycle shows all its 5 steps, a collapsed one none. */
+const rows = (c: number, expanded: boolean): CycleRows => ({
+	n: c,
+	size: 5,
+	steps: expanded ? steps(c) : [],
+	hiddenBefore: 0,
+	hiddenAfter: 0,
+});
+
+/** The page while stepping: step 7 of 15, after 1!G on line 2; cycle 2 expanded. */
 export const sampleView: DebuggerView = {
 	terminal: [
 		{ command: "sed -n '$p' vstup.txt", output: "C\n" },
@@ -48,7 +54,8 @@ export const sampleView: DebuggerView = {
 	run: {
 		program: ["1!G", "h", "$!d"],
 		breakpoints: [1],
-		cycles: [cycle(1), cycle(2), cycle(3)],
+		expanded: [2],
+		cycles: [rows(1, false), rows(2, true), rows(3, false)],
 		current: {
 			step: 7,
 			total: 15,
@@ -63,15 +70,4 @@ export const sampleView: DebuggerView = {
 			holdChanged: false,
 		},
 	},
-};
-
-/** The page before the first run. */
-export const idleView: DebuggerView = {
-	terminal: [],
-	prompt: "",
-	files: [{ name: "vstup.txt", text: "" }],
-	activeFile: "vstup.txt",
-	speed: 3,
-	playing: false,
-	run: null,
 };

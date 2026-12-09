@@ -8,4 +8,4 @@ Inline SVG icon set: 24×24 viewBox, 2 px round stroke, color from `currentColor
   - debugger controls: restart = bar + left triangle, stepBack = `<`, step = `>`, skipCycle = `>>`, toBreakpoint = arrow to a small circle, play = triangle, pause = two bars, plus = +.
 - `Icon({ name, size = 20 })` → `<svg width/height=size fill="none" stroke="currentColor" aria-hidden="true">`.
 
-Used by [Controls.md](Controls.md).
+Used by [Controls.md](Controls.md), the debugger's [ControlBar](../../debugger/components/ControlBar.md) and [FileTabs](../../debugger/components/FileTabs.md) (`plus` of "+ Soubor", `close` of a tab's ×).

@@ -1,10 +1,12 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. The puzzle texts, notices, `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
 - `type DebugCommand` from [shared/sed/types.md](shared/sed/types.md) (type-only).
+- `type ShellError` from [shared/sed/shell.md](shared/sed/shell.md) (type-only; `terminal.refusals` must have a text for every code).
+- `type FileNameError` from [debugger/types.md](debugger/types.md) (type-only; `files.errors` must have a text for every code).
 
 ## Private helpers
 - `plural(n, one, few, many)`: Czech plural — `1` → one, `2..4` → few, else (0, 5+) → many.
@@ -56,10 +58,10 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `brand` | `{ mark: 'SED', rest: 'id' }` — brand "SEDid", `mark` in the accent box ([Grid.md](Grid.md)) |
 | `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu |
 | `placeholder` | `'Připravujeme.'` — text of sections that do not exist yet |
-| `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek", `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M" |
-| `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný |
+| `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek", `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M", `refusals` (`satisfies Record<ShellError, string>`, table below), `notices`: `limit(n)` / `tooLarge(n)` (n = steps recorded, `toLocaleString("cs")`, "po 1 kroku" / "po N krocích") and `noInput` (texts below) |
+| `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný, `rename` "Nové jméno souboru" (label of the rename field), `errors` (`satisfies Record<FileNameError, string>`: `empty` "Jméno nesmí být prázdné.", `slash` "Jméno nesmí obsahovat / ani být . nebo ..", `taken` "Soubor s tímto jménem už existuje.") |
 | `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
-| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání, `speedValue(n)` "{n} krok/kroky/kroků za sekundu" (slider value text), `cyclesHint` "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu." |
+| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `running` "Sed běží…" (the run button while a run is in progress), `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání, `speedValue(n)` "{n} krok/kroky/kroků za sekundu" (slider value text), `cyclesHint` "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu." |
 | `optionLabels` | `[pill label, explanation]` per flag: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
 | `zones` | `script` Skript, `input` Vstup, `debugger` Debugger, `steps` Kroky |
 | `input` | `placeholder`, `addFile`, `removeFile`, `noFiles`, `size(bytes)` → `"1 204 B"` (`toLocaleString('cs')`) |
@@ -75,7 +77,21 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |
 
+`terminal.refusals` (exact):
+
+| Code | Text |
+|---|---|
+| `empty` | Prázdný příkaz. Napiš příkaz sed. |
+| `unclosedQuote` | Chybí uzavírací apostrof nebo uvozovky. |
+| `notSed` | Tady se spouští jen sed: příkaz musí začínat slovem sed. |
+| `operator` | Terminál není shell: roury, přesměrování, ;, &, závorky ani víc příkazů za sebou nepodporuje. Spusť jeden příkaz sed. |
+| `variable` | Proměnné shellu ($…) terminál nerozvíjí. Dej skript do apostrofů, třeba sed 's/$/!/'. |
+| `expansion` | Rozvinutí shellu ($'…', ~, {a,b}) terminál neprovádí. Dej skript do apostrofů. |
+| `trailingBackslash` | Příkaz končí zpětným lomítkem, chybí pokračování. |
+
+`terminal.notices` (exact): `limit(n)` "Sed zastaven po N krocích (limit kroků, asi nekonečná smyčka). Kroky do té doby si můžeš projít." · `tooLarge(n)` "Sed zastaven po N krocích: vypsal příliš mnoho dat. Kroky do té doby si můžeš projít." · `noInput` "Sed nenačetl žádný řádek vstupu, není co krokovat. Bez jména souboru dostane prázdný vstup."
+
 Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
 
 ## Used by
-[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, `idle`, About text and shortcuts); the debugger components in `debugger/components/` (`toolbar`, `terminal`, `files`, `input`, `hero`, `program`, `state`, `output.nothingToStep`, `steps`, `zones.steps`); [shared/sed/types.md](shared/sed/types.md) derives `StepTag` from `steps.tags`; access helpers in [shared/sed/commands.md](shared/sed/commands.md).
+[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, `idle`, About text and shortcuts); the debugger components in `debugger/components/` (`toolbar`, `terminal`, `files`, `input`, `hero`, `program`, `state`, `output.nothingToStep`, `notices.text.runFailed`, `steps`, `zones.steps`); [shared/sed/types.md](shared/sed/types.md) derives `StepTag` from `steps.tags`; access helpers in [shared/sed/commands.md](shared/sed/commands.md).

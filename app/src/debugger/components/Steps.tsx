@@ -1,11 +1,14 @@
+import { useEffect, useRef } from "react";
 import { cs } from "../../cs";
-import type { Cycle, Step } from "../../shared/sed/types";
+import type { Step } from "../../shared/sed/types";
+import type { CycleRows } from "../types";
 import { Panel } from "./Panel";
 import { Tag } from "./Tag";
 import s from "./Steps.module.css";
 
 type StepsProps = {
-	cycles: Cycle[];
+	/** Step list rows: a collapsed cycle carries only its size. */
+	cycles: CycleRows[];
 	/** Number of the current step. */
 	current: number;
 	/** Numbers of the cycles shown expanded. */
@@ -14,53 +17,78 @@ type StepsProps = {
 	onToggleCycle?: (cycle: number) => void;
 };
 
-/** All steps of the run grouped by sed cycle; a collapsed cycle shows only how many steps it has. */
+/**
+ * All steps of the run grouped by sed cycle; a collapsed cycle shows only how many steps it has, an expanded one
+ * its window of steps with a line for the steps left out before and after it. When the current step changes,
+ * the panel scrolls just enough to show it.
+ */
 export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: StepsProps) {
-	const total = cycles.reduce((n, cycle) => n + cycle.steps.length, 0);
+	const total = cycles.reduce((n, cycle) => n + cycle.size, 0);
+	const list = useRef<HTMLDivElement>(null);
+
+	// Not scrollIntoView: it also scrolls overflow: hidden ancestors and the page. The Panel body is the scroll box.
+	useEffect(() => {
+		const box = list.current?.parentElement;
+		const row = list.current?.querySelector<HTMLElement>('[aria-current="step"]');
+		if (!box || !row) return;
+		const top = row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+		if (top < box.scrollTop) box.scrollTop = top;
+		else if (top + row.offsetHeight > box.scrollTop + box.clientHeight)
+			box.scrollTop = top + row.offsetHeight - box.clientHeight;
+	}, [current]);
+
 	return (
 		<Panel title={cs.zones.steps} meta={cs.steps.count(total)}>
-			{cycles.map((cycle) => {
-				const open = expanded.includes(cycle.n);
-				return (
-					<div key={cycle.n} className={s.cycle}>
-						<button
-							type="button"
-							className={s.head}
-							aria-expanded={open}
-							onClick={() => onToggleCycle?.(cycle.n)}>
-							{open
-								? cs.steps.cycle(cycle.n)
-								: `${cs.steps.cycle(cycle.n)} · ${cs.steps.count(cycle.steps.length)}`}
-							<span className={`${s.arrow} ${open ? s.open : ""}`} aria-hidden="true">
-								▸
-							</span>
-						</button>
-						{open && (
-							<ol className={s.list}>
-								{cycle.steps.map((step) => (
-									<li key={step.n}>
-										<button
-											type="button"
-											className={`${s.step} ${step.n === current ? s.now : ""} ${isSkipped(step) ? s.skipped : ""}`}
-											aria-current={step.n === current ? "step" : undefined}
-											onClick={() => onJump?.(step.n)}>
-											<span className={s.n}>{step.n}</span>
-											<Label step={step} />
-											<span className={s.tags}>
-												{step.tags.map((tag) => (
-													<Tag key={tag} tone={tag === "pattern" ? "signal" : "neutral"}>
-														{cs.steps.tags[tag]}
-													</Tag>
-												))}
-											</span>
-										</button>
-									</li>
-								))}
-							</ol>
-						)}
-					</div>
-				);
-			})}
+			<div ref={list}>
+				{cycles.map((cycle) => {
+					const open = expanded.includes(cycle.n);
+					return (
+						<div key={cycle.n} className={s.cycle}>
+							<button
+								type="button"
+								className={s.head}
+								aria-expanded={open}
+								onClick={() => onToggleCycle?.(cycle.n)}>
+								{open
+									? cs.steps.cycle(cycle.n)
+									: `${cs.steps.cycle(cycle.n)} · ${cs.steps.count(cycle.size)}`}
+								<span className={`${s.arrow} ${open ? s.open : ""}`} aria-hidden="true">
+									▸
+								</span>
+							</button>
+							{open && (
+								<ol className={s.list}>
+									{cycle.hiddenBefore > 0 && (
+										<li className={s.more}>{cs.steps.hiddenBefore(cycle.hiddenBefore)}</li>
+									)}
+									{cycle.steps.map((step) => (
+										<li key={step.n}>
+											<button
+												type="button"
+												className={`${s.step} ${step.n === current ? s.now : ""} ${isSkipped(step) ? s.skipped : ""}`}
+												aria-current={step.n === current ? "step" : undefined}
+												onClick={() => onJump?.(step.n)}>
+												<span className={s.n}>{step.n}</span>
+												<Label step={step} />
+												<span className={s.tags}>
+													{step.tags.map((tag) => (
+														<Tag key={tag} tone={tag === "pattern" ? "signal" : "neutral"}>
+															{cs.steps.tags[tag]}
+														</Tag>
+													))}
+												</span>
+											</button>
+										</li>
+									))}
+									{cycle.hiddenAfter > 0 && (
+										<li className={s.more}>{cs.steps.hiddenAfter(cycle.hiddenAfter)}</li>
+									)}
+								</ol>
+							)}
+						</div>
+					);
+				})}
+			</div>
 		</Panel>
 	);
 }

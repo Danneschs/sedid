@@ -58,14 +58,22 @@
 	background: var(--signal-soft);
 }
 
+/* Line for steps left out of the window */
+.more {
+	padding: 3px 8px;
+	color: var(--graphite);
+	font-size: 12px;
+}
+
 /* Dimmed but still readable: the code of a skipped command is content */
 .skipped {
 	color: var(--graphite);
 }
 
+/* min-width, not width: up to 3 digits keep the column, longer numbers (limit runs) widen it */
 .n {
 	flex: none;
-	width: 22px;
+	min-width: 22px;
 	color: var(--rule-strong);
 	font-size: 11.5px;
 	text-align: right;

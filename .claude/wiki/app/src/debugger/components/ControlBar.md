@@ -2,10 +2,11 @@
 
 Second bar of the debugger page, under the navbar. Visual only: every action is an optional `onX` callback. Styles: [ControlBar.module.md](ControlBar.module.md). Texts: `cs.toolbar`, `cs.hero.progress`, `cs.hero.stepOf`, `cs.hero.cycleOf` ([../../cs.md](../../cs.md)).
 
-`ControlBar({ position, playing, speed, onRun?, onRestart?, onStepBack?, onStep?, onSkipCycle?, onToBreakpoint?, onTogglePlay?, onSpeed?, onJump? })`:
+`ControlBar({ position, playing, speed, busy?, onRun?, onRestart?, onStepBack?, onStep?, onSkipCycle?, onToBreakpoint?, onTogglePlay?, onSpeed?, onJump? })`:
 - `position: { step, total, cycles: number[] } | null`: `cycles` = how many steps each cycle has, in order (sums to `total`); `null` = nothing has run yet.
+- `busy` (default `false`): a run is in progress.
 - `<div role="toolbar" aria-label="Krokování">`, left to right:
-  1. **Spustit** (private markup, not `IconButton`): `play` icon, `cs.toolbar.run`, smaller `runKey` (Ctrl+Enter); `title` "Spustit (Ctrl+Enter)"; `onRun`.
+  1. **Spustit** (private markup, not `IconButton`): `play` icon, `cs.toolbar.run`, smaller `runKey` (Ctrl+Enter); `title` "Spustit (Ctrl+Enter)"; `onRun`. While `busy`: `disabled`, `aria-busy`, and the label is `cs.toolbar.running` "Sed běží…" instead of "Spustit".
   2. Separator (`aria-hidden`).
   3. [IconButton](../../shared/components/Controls.md)s (ghost), `title` with the shortcut where `cs.toolbar` has one:
 
@@ -27,6 +28,7 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
   8. "Krok N z M · cyklus K z C" (`cs.hero.stepOf` + `cs.hero.cycleOf`; the cycle part only when `cycles` is not empty), only with a `position`.
 - Disabled:
   - with `position === null`: everything except Spustit;
+  - while `busy`: Spustit;
   - at step 1: Od začátku and Krok zpět;
   - at the last step: Krok, Přeskoč cyklus and Běž na breakpoint.
 - Both ranges are controlled: without `onSpeed`/`onJump` they do not change.

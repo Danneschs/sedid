@@ -2,17 +2,86 @@
 	--pad: 0;
 }
 
+/* Many tabs wrap to more rows; a scrolling row would clip the rename error under a tab */
 .tabs {
 	flex: none;
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 2px;
-	height: 42px;
-	padding: 0 8px;
+	min-height: 42px;
+	padding: 6px 8px;
 	border-bottom: 1px solid var(--rule);
 }
 
-.tab,
+/* A tab is its name button plus ×; the pair shares the background */
+.tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	border-radius: var(--r-control);
+	color: var(--graphite);
+}
+.tab:hover,
+.on,
+.add:hover {
+	color: var(--ink);
+	background: var(--sunken);
+}
+
+.name {
+	padding: 5px 4px 5px 12px;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	color: inherit;
+	font: 500 13px var(--font-mono);
+	white-space: nowrap;
+}
+
+.remove {
+	display: inline-flex;
+	margin-right: 6px;
+	padding: 3px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--graphite);
+}
+.remove:hover {
+	color: var(--ink);
+	background: var(--rule);
+}
+
+.rename {
+	margin: 0 4px 0 6px;
+	padding: 2px 6px;
+	border: 1px solid var(--signal);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--ink);
+	font: 500 13px var(--font-mono);
+}
+/* The field exists only while focused; its border is the focus mark */
+.rename:focus-visible {
+	outline: 0;
+}
+
+/* Below the tab, over the editor; ink, not --stop (reserved for breakpoints) */
+.error {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	z-index: 1;
+	padding: 4px 10px;
+	border-radius: var(--r-chip);
+	background: var(--surface);
+	box-shadow: 0 2px 8px rgb(22 25 31 / 0.16);
+	color: var(--ink);
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+
 .add {
 	display: inline-flex;
 	align-items: center;
@@ -22,19 +91,8 @@
 	border-radius: var(--r-control);
 	background: transparent;
 	color: var(--graphite);
-	white-space: nowrap;
-}
-.tab {
-	font: 500 13px var(--font-mono);
-}
-.add {
 	font-size: 13px;
-}
-.tab:hover,
-.add:hover,
-.on {
-	color: var(--ink);
-	background: var(--sunken);
+	white-space: nowrap;
 }
 
 .meta {
@@ -110,4 +168,10 @@
 /* The area clips overflow, so the focus ring goes inside */
 .text:focus-visible {
 	outline-offset: -2px;
+}
+
+/* No files: the message in the middle of the panel */
+.none {
+	margin: auto;
+	color: var(--graphite);
 }
