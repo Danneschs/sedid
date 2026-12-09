@@ -32,7 +32,6 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
-	margin-left: auto;
 }
 
 .tab {
@@ -70,9 +69,11 @@
 	background: var(--signal);
 }
 
+/* Pushes the icon buttons to the right; the tabs stay next to the brand */
 .end {
 	display: flex;
 	gap: 8px;
+	margin-left: auto;
 }
 /* Whole window: navbar on top, the current page fills the rest. The window itself never scrolls. */
 .frame {
