@@ -10,8 +10,8 @@
 		0 0 0 1px var(--rule);
 }
 
-/* Everything above the controls; the start button covers it while idle */
-/* Slow start, long soft landing: the veil lifts calmly instead of snapping away */
+/* Everything above the controls; the start button covers it while idle.
+   --ease-calm: slow start, long soft landing, so the veil lifts calmly instead of snapping away */
 .stage {
 	--ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 	position: relative;
@@ -19,7 +19,7 @@
 	flex-direction: column;
 	gap: 14px;
 }
-/* Light blurred veil: the example stays readable, the shadowed white play icon still stands out */
+/* Frosted white glass: a light blur, colors kept lively (saturate), a top highlight like a glass edge */
 .start {
 	position: absolute;
 	z-index: 1;
@@ -28,8 +28,9 @@
 	place-items: center;
 	border: 0;
 	border-radius: 12px;
-	background: color-mix(in srgb, var(--ink) 15%, transparent);
-	backdrop-filter: blur(1.5px);
+	background: linear-gradient(160deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.38));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+	backdrop-filter: blur(1px) saturate(160%);
 	cursor: pointer;
 	/* visibility flips only after the fade, so a hidden veil leaves the tab order and screen readers */
 	transition:
@@ -47,23 +48,34 @@
 		opacity 700ms var(--ease-calm),
 		visibility 0s 700ms;
 }
+/* The play icon in a glass disc: stronger frost than the veil, a soft shadow and a bright rim */
 .big {
 	display: grid;
-	color: var(--surface);
-	filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.45));
+	place-items: center;
+	width: 76px;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.55);
+	backdrop-filter: blur(10px) saturate(180%);
+	box-shadow:
+		0 10px 30px rgb(22 25 31 / 0.14),
+		inset 0 0 0 1px rgb(255 255 255 / 0.7),
+		inset 0 1px 1px rgb(255 255 255 / 0.95);
+	color: var(--signal);
 	transition: transform var(--t-fast);
 }
 .big svg {
+	margin-left: 4px; /* the triangle's visual center sits right of its box center */
 	fill: currentColor;
 }
 .start:hover:not(:disabled) .big {
-	transform: scale(1.08);
+	transform: scale(1.06);
 }
 .start:disabled:not(.gone) .big {
 	opacity: 0.5;
 }
 .gone .big {
-	transform: scale(1.25);
+	transform: scale(1.15);
 	transition: transform 700ms var(--ease-calm);
 }
 
