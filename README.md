@@ -23,6 +23,7 @@ Příkazy se spouští ve složce `app/`:
 | `npm run dev` | vývojový server |
 | `npm run build` | kontrola typů a produkční build do `dist/` |
 | `npm run preview` | spustí sestavený build |
+| `npm test` | spustí testy (Vitest) |
 | `npm run lint` | lint (oxlint) |
 | `npm run format` | formátování (Prettier) |
 
