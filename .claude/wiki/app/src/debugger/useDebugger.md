@@ -1,0 +1,42 @@
+# src/debugger/useDebugger.ts
+
+The debugger's state and logic: runs terminal commands through sed ([record](../shared/sed/record.md)), holds the files, the terminal and the run being stepped. Used only by [../pages/DebuggerPage.md](../pages/DebuggerPage.md). Computations live in pure modules: [view](view.md) (what the components show) and [files](files.md) (tab helpers).
+
+## `useDebugger(initialFiles: SedFile[])`
+
+State, in three groups:
+- files: `files`, `activeFile` (the first initial file);
+- terminal: `prompt`, `entries: TerminalEntry[]`, `history: string[]`, `back` (how far back in history the prompt is, 0 = a new line), `busy`;
+- stepping: `stepped: { recording, entry } | null` (the run being stepped and the index of its terminal entry), `step` (index into `recording.steps`), `breakpoints`, `expanded` (cycles opened by hand), `playing`, `speed` (starts at 3).
+
+No browser storage.
+
+Returns:
+
+| Key | Content |
+|---|---|
+| `view` | `DebuggerView`: `terminal` = entries with the stepped one replaced by `steppingEntry`, `prompt`, `files`, `activeFile`, `speed`, `playing`, `busy`, `run` = `toRun(...)` (`null` without a stepped run) |
+| `controls` | ControlBar callbacks, see below |
+| `terminal` | `onPromptChange` (sets the prompt, back to a new line), `onSubmit` (runs the prompt and clears it), `onHistory(-1 \| 1)` (↑ older, stops at the oldest; ↓ newer, past the newest to an empty prompt; ↓ on a new line does nothing) |
+| `files` | `onSelect`, `onChange` (replaces a file's text), `onAdd` (empty file named `newFileName`, made active), `onRemove` (when it was active, the first remaining file becomes active), `onRename` (`nameError`, else renames and keeps it active) |
+| `onToggleBreakpoint(index)` / `onToggleCycle(n)` | add or remove the index in `breakpoints` / the cycle in `expanded` |
+
+### Running a command
+Ignored while `busy`. Sets `busy`, stops playback, goes back to a new line in history, appends the command to `history` (not when blank or equal to the last one). The entry is `terminalEntry(command, await record(command, files))`. When sed ran: unless `tooLarge`, sed's files are merged into the tabs (`mergeFiles`); the run becomes the stepped one at step 0 with no hand-opened cycles, or none when it has 0 steps (the right side shows idle); breakpoints are cleared when the program differs from the previous stepped one. A refusal keeps the stepped run. When `record` rejects (sed-wasm did not load, sed crashed) the entry is `{ command, output: "", failed: message }`.
+
+### Controls
+| Callback | Effect |
+|---|---|
+| `onRun` | runs the prompt when something is typed, else the last command in history again (on the current files); nothing without either |
+| `onRestart` / `onStepBack` / `onStep` | step 0 / one back / one forward |
+| `onSkipCycle` | first later step in a later cycle, or the last step |
+| `onToBreakpoint` | first later step whose `command` index is in `breakpoints` (executed or skipped), or the last step |
+| `onTogglePlay` | pause; or play, from step 0 when at the last step |
+| `onSpeed` | sets steps per second |
+| `onJump(n)` | step `n` counted from 1 (ControlBar slider, Steps rows) |
+
+Every stepping callback stops playback; steps are kept inside the run. Playback: while `playing`, a `setTimeout(1000 / speed)` moves one step; reaching the last step stops it.
+
+### Keyboard (window `keydown`, skipped when the event's default was prevented)
+- Ctrl/⌘+Enter → `onRun` (in the terminal its own Enter handler runs first and prevents the default, so it runs once).
+- With a stepped run: F10 → `onStep`, Shift+F10 → `onStepBack`, F5 → `onToBreakpoint` (default prevented, so F5 does not reload).
