@@ -11,7 +11,9 @@
 }
 
 /* Everything above the controls; the start button covers it while idle */
+/* Slow start, long soft landing: the veil lifts calmly instead of snapping away */
 .stage {
+	--ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -27,11 +29,11 @@
 	border: 0;
 	border-radius: 12px;
 	background: color-mix(in srgb, var(--ink) 15%, transparent);
-	backdrop-filter: blur(3px);
+	backdrop-filter: blur(1.5px);
 	cursor: pointer;
 	/* visibility flips only after the fade, so a hidden veil leaves the tab order and screen readers */
 	transition:
-		opacity 350ms ease,
+		opacity 700ms var(--ease-calm),
 		visibility 0s;
 }
 .start:disabled {
@@ -42,8 +44,8 @@
 	visibility: hidden;
 	pointer-events: none;
 	transition:
-		opacity 350ms ease,
-		visibility 0s 350ms;
+		opacity 700ms var(--ease-calm),
+		visibility 0s 700ms;
 }
 .big {
 	display: grid;
@@ -61,8 +63,8 @@
 	opacity: 0.5;
 }
 .gone .big {
-	transform: scale(1.6);
-	transition: transform 350ms ease;
+	transform: scale(1.25);
+	transition: transform 700ms var(--ease-calm);
 }
 
 .head {
