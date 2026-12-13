@@ -10,8 +10,14 @@ Blockly.setLocale(csMsg as unknown as Record<string, string>);
 /** CSS class of the command code label on a block; styled in BlocklyWorkspace.module.css. */
 const CODE_CLASS = "sedCode";
 
+/** Name of the statement input that holds the inner blocks of a `body` block. */
+const BODY_INPUT = "BODY";
+
 /** Blockly block type of a sed command. */
 const blockType = (command: Command) => `sed_${command}`;
+
+/** Label field showing command code on a block. */
+const codeLabel = (text: string) => ({ type: "field_label", text, class: CODE_CLASS });
 
 /** The only place that talks to Blockly: registers a block and its code for every spec. */
 export class SedBlocks {
@@ -28,11 +34,14 @@ export class SedBlocks {
 			kind: "flyoutToolbox",
 			contents: this.commands.map((cmd) => ({ kind: "block", type: blockType(cmd) })),
 		};
-		// Blocks stacked under each other are one line of the script, joined by ';'.
+		// Stacked blocks are joined by ';', except after a command that ends its line (its code already ends with \n).
 		this.generator.scrub_ = (block, code, thisOnly) => {
 			const next = block.nextConnection?.targetBlock();
-			return next && !thisOnly ? `${code};${this.generator.blockToCode(next)}` : code;
+			if (!next || thisOnly) return code;
+			return `${code}${code.endsWith("\n") ? "" : ";"}${this.generator.blockToCode(next)}`;
 		};
+		// Inner blocks of { } are not indented: the script stays one line where sed allows it.
+		this.generator.INDENT = "";
 	}
 
 	/** Blockly theme from the design tokens; read on first use, when theme.css is loaded. */
@@ -56,7 +65,7 @@ export class SedBlocks {
 		return this.cachedTheme;
 	}
 
-	/** sed script built from the workspace: one line per stack of blocks, "" for an empty workspace. */
+	/** sed script built from the workspace: stacks on separate lines, "" for an empty workspace. */
 	script(workspace: Blockly.Workspace) {
 		return this.generator.workspaceToCode(workspace).trim();
 	}
@@ -69,7 +78,7 @@ export class SedBlocks {
 		const json = {
 			message0: [commandName(command), "%1", ...params.map(([, p], i) => `${p.label} %${i + 2}`)].join(" "),
 			args0: [
-				{ type: "field_label", text: command, class: CODE_CLASS },
+				codeLabel(command),
 				...params.map(([key, p]) => ({
 					type: "field_input",
 					name: key,
@@ -77,6 +86,13 @@ export class SedBlocks {
 					spellcheck: false,
 				})),
 			],
+			// A body block gets a slot for inner blocks and a closing } row.
+			...(spec.body && {
+				message1: "%1",
+				args1: [{ type: "input_statement", name: BODY_INPUT }],
+				message2: "%1",
+				args2: [codeLabel("}")],
+			}),
 			previousStatement: null,
 			nextStatement: null,
 			style: groupOf(command),
@@ -90,8 +106,11 @@ export class SedBlocks {
 				}
 			},
 		};
-		this.generator.forBlock[type] = (block) =>
-			spec.code(Object.fromEntries(params.map(([key]) => [key, block.getFieldValue(key) as string])));
+		this.generator.forBlock[type] = (block) => {
+			const values = Object.fromEntries(params.map(([key]) => [key, block.getFieldValue(key) as string]));
+			const body = spec.body ? this.generator.statementToCode(block, BODY_INPUT) : "";
+			return spec.code(values, body) + (spec.endsLine ? "\n" : "");
+		};
 	}
 }
 

@@ -18,6 +18,7 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	P: ["Vypsat první řádek", "vypíše pattern space do prvního konce řádku."],
 	l: ["Vypsat viditelně", "vypíše pattern space s viditelnými netisknutelnými znaky."],
 	"=": ["Číslo řádku", "vypíše číslo aktuálního řádku vstupu."],
+	F: ["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."],
 	h: ["Uložit do hold", "zkopíruje pattern space do hold space."],
 	H: ["Přidat do hold", "připojí za hold space nový řádek a obsah pattern space."],
 	g: ["Načíst z hold", "nahradí pattern space obsahem hold space."],
@@ -41,6 +42,7 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	e: ["Spustit příkaz", "spustí příkaz v simulovaném shellu a vloží jeho výstup."],
 	"{": ["Blok příkazů", "provede příkazy uvnitř jen na vybraných řádcích."],
 	"#": ["Komentář", "poznámka pro lidi, sed ji přeskočí."],
+	v: ["Kontrola verze", "nic nedělá; skončí chybou, pokud sed nepodporuje rozšíření GNU."],
 };
 
 // Parameter labels by param key (the keys of the puzzle block specs). Commands without parameters are missing.
@@ -63,6 +65,7 @@ const argLabels = {
 	W: { file: "Soubor" },
 	e: { command: "Příkaz" },
 	"#": { text: "Text" },
+	v: { version: "Verze" },
 } satisfies Partial<Record<Command, Record<string, string>>>;
 
 /** All UI texts. Several types in debugger/types.ts are derived from its keys. */

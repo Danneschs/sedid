@@ -12,9 +12,13 @@ export type ParamSpec = {
 export type BlockSpec<P extends string = string> = {
 	/** Fields by key, in command-syntax order (the order they appear on the block). */
 	params: Record<P, ParamSpec>;
+	/** The command reads its text up to the end of the line, so the next command must start on a new line, not after ';'. */
+	endsLine?: boolean;
+	/** The block holds other blocks (the { } block); their code is passed to `code` as `body`. */
+	body?: boolean;
 	// Method syntax on purpose: it lets a spec with concrete keys fit BlockSpec<string>.
-	/** sed code of the block from its field values. */
-	code(values: Record<P, string>): string;
+	/** sed code of the block from its field values; `body` is the code of the inner blocks ("" without `body`). */
+	code(values: Record<P, string>, body: string): string;
 };
 
 /** Identity helper: infers the param keys, so `code` gets typed values (v.pattern, not v["PATTERN"]). */

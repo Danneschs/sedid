@@ -11,7 +11,7 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 |---|---|
 | Neutral surfaces (cool blue-grey "notebook") | `--paper #d9dfe7` page bg · `--surface #ffffff` cards, modals, round buttons · `--sunken #edf0f4` hover backgrounds, keys · `--ink #16191f` text · `--graphite #525c68` secondary text, icons · `--rule #d3d9e1` fine dividers · `--rule-strong #aab4c1` disabled buttons |
 | Single accent ("school ink") | `--signal #1d4ea0` brand, active tab, focus, links |
-| Puzzle block colors (one per `Group`) | `--g-edit #b4531f` — read as `--g-<group>` by `SedBlocks.theme()` ([puzzle/SedBlocks.md](puzzle/SedBlocks.md)); other groups not defined yet |
+| Puzzle block colors (one per `Group`) | `--g-edit #b4531f` · `--g-print #1f6f8b` · `--g-hold #6b46a8` · `--g-flow #2f7a3e` · `--g-jump #b0303f` · `--g-file #7a5a2e` · `--g-struct #4f5b68` — read as `--g-<group>` by `SedBlocks.theme()` ([puzzle/SedBlocks.md](puzzle/SedBlocks.md)) |
 | Typography | `--font-ui 'Lexend', system-ui, sans-serif` · `--font-mono 'IBM Plex Mono', ui-monospace, monospace` · `--fs-base 15.5px` |
 | Shapes / spacing | `--r-panel 18px` · `--r-control 10px` · `--r-chip 7px` · `--gap-window 24px` · `--h-ctl 36px` · `--shadow-zone 0 1px 2px rgb(22 25 31 / 0.08)` |
 | Motion | `--t-fast 120ms` · `--t-sheet 160ms` |

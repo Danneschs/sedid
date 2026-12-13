@@ -8,7 +8,7 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 
 | Work folder | What | Wiki |
 |---|---|---|
-| `app/` | SEDid web app (React + Vite + TS): navbar with sections, design tokens, shared modal and button components; puzzle with one Blockly block (`s`) generating a sed command; no debugger logic | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `app/` | SEDid web app (React + Vite + TS): navbar with sections, design tokens, shared modal and button components; puzzle with Blockly blocks for all 34 sed commands generating a sed command; no debugger logic | [app section](#app--sedid-web-app) below, pages under `app/` |
 | `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
@@ -26,8 +26,8 @@ Repo root files:
 
 ### Purpose
 
-- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar: Blockly canvas with one stackable block `s`, shows the generated `sed '…'` command), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: **navbar, sections, styles and a first puzzle**. The puzzle has one block (`s`) and generates the command; no debugger, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar: Blockly canvas with a stackable block per sed command (`{` holds inner blocks), shows the generated `sed '…'` command), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- Current state: **navbar, sections, styles and a first puzzle**. The puzzle has a block for every sed command (no addresses yet) and generates the command; no debugger, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -107,7 +107,7 @@ app/
         commands.ts              sed commands by group, Group/Command types, lookups
     puzzle/                      Skládačka section only
       blockSpec.ts               types of a block spec (params, code), defineBlock helper
-      blockSpecs.ts              the one table of puzzle commands (now: s)
+      blockSpecs.ts              the one table of puzzle commands (all 34)
       SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, theme, script; shellCommand
       BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace, onChange(script)
     debugger/

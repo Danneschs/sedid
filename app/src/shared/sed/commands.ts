@@ -3,15 +3,18 @@ import { cs } from "../../cs";
 /** Command group; in the puzzle each has its own color (--g-*) and a name in cs.puzzle.groups. */
 export type Group = "edit" | "print" | "hold" | "flow" | "jump" | "file" | "struct";
 
-/** Contents of the piece palette: sed commands by group, in display order. */
+/**
+ * All 34 commands of GNU sed 4.9 by group, in display order.
+ * The closing } is not a command of its own: it belongs to {, which writes it.
+ */
 export const palette = {
 	edit: ["s", "y", "a", "i", "c"],
-	print: ["p", "P", "l", "="],
+	print: ["p", "P", "l", "=", "F"],
 	hold: ["h", "H", "g", "G", "x"],
 	flow: ["n", "N", "d", "D", "q", "Q", "z"],
 	jump: ["b", "t", "T", ":"],
 	file: ["r", "R", "w", "W", "e"],
-	struct: ["{", "#"],
+	struct: ["{", "#", "v"],
 } as const satisfies Record<Group, readonly string[]>;
 
 /** Single-character sed command. */

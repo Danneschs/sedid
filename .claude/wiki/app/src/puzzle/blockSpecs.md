@@ -1,16 +1,39 @@
 # src/puzzle/blockSpecs.ts
 
-The single table of commands the puzzle offers. Adding a command = one entry here plus its texts in [../cs.md](../cs.md) (`commands`, `argLabels`). Types: [blockSpec.md](blockSpec.md).
+The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) (`commands`, `argLabels`). Types: [blockSpec.md](blockSpec.md).
 
 ## Private helpers
-- `escapePart(text)`: `/` → `\/`, newline → `\n` (GNU sed reads `\n` as newline in regex and replacement). Backslashes are not escaped: the user writes regex syntax directly.
-- `keepFlags(text)`: removes every char not in `g p i I m M e 0-9`. The `w` flag is not allowed (it would need a file name).
+| Helper | Behavior |
+|---|---|
+| `escapePart(text)` | `/` → `\/`, newline → `\n` (GNU sed reads `\n` as newline). Backslashes not escaped: the user writes regex syntax |
+| `escapeChars(text)` | for `y`: doubles `\` first (characters are literal), then `escapePart` |
+| `keepFlags(text)` | keeps only `g p i I m M e 0-9`; the `w` flag is not allowed (needs a file name) |
+| `keepDigits(text)` | keeps only digits |
+| `keepLabel(text)` | removes whitespace and `;` (they end a label in GNU sed) |
+| `withArg(cmd, arg)` | `cmd arg`, or just `cmd` when `arg` is `""` |
+| `plain(cmd)` | spec without params, code = `cmd` |
+| `withNumber(cmd, label)` | param `n` (`keepDigits`), code `withArg(cmd, n)` |
+| `jump(cmd, label)` | param `label` (`keepLabel`), code `withArg(cmd, label)`; empty label = jump to script end |
+| `text(cmd, label)` | param `text`, `endsLine`, code `cmd text` |
+| `file(cmd, label)` | param `file`, `endsLine`, code `cmd file` |
 
 ## Export `blockSpecs`
-`{ … } satisfies Partial<Record<Command, BlockSpec>>` — keys must be sed commands; each value made by `defineBlock`.
+`{ … } satisfies Record<Command, BlockSpec>` — every command must have an entry (a missing one is a compile error).
 
-| Command | Params (key → label) | Code |
-|---|---|---|
-| `s` | `pattern` → `cs.argLabels.s.pattern` (Hledaný vzor) · `replacement` → `…replacement` (Náhrada) · `flags` → `…flags` (Příznaky), `validate: keepFlags` | `s/<escapePart(pattern)>/<escapePart(replacement)>/<flags>`; empty pattern gives `s//…/` (sed reuses the last regex, or fails if none) |
+| Command | Params (key, label source) | endsLine | Code |
+|---|---|---|---|
+| `s` | `pattern`, `replacement`, `flags` (`keepFlags`) — `cs.argLabels.s.*` | — | `s/<escapePart(pattern)>/<escapePart(replacement)>/<flags>`; empty pattern gives `s//…/` (sed reuses the last regex, or fails) |
+| `y` | `source`, `target` — `cs.argLabels.y.*` | — | `y/<escapeChars(source)>/<escapeChars(target)>/`; unequal lengths are reported by sed |
+| `a` `i` `c` | `text` (helper `text`) | yes | `a text` (empty text → sed error "expected \ after a, c or i") |
+| `p` `P` `=` `F` `h` `H` `g` `G` `x` `n` `N` `d` `D` `z` | none (helper `plain`) | — | the command letter |
+| `l` | `n` ← `argLabels.l.width` (`withNumber`) | — | `l` / `l 5` |
+| `q` `Q` | `n` ← `argLabels.q/Q.exitCode` (`withNumber`) | — | `q` / `q 3` |
+| `b` `t` `T` | `label` (`jump`) | — | `b` / `b top` |
+| `:` | `name` (`keepLabel`) | — | `:name` |
+| `r` `R` `w` `W` | `file` (helper `file`) | yes | `w out.txt` |
+| `e` | `command` | yes | `e` (runs the pattern space as a command) / `e date` |
+| `{` | none, `body: true` | — | `{<body>}`, e.g. `{s/a/b/;p}` |
+| `#` | `text` | yes | `# text` — the space keeps `#n` on the first line from acting as `-n` |
+| `v` | `version` (keeps digits and `.`) | — | `v` / `v 4.2` |
 
 Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs)`).

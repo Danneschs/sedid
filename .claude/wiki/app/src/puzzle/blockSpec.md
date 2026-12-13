@@ -9,6 +9,8 @@ Types describing one puzzle block (one sed command). No runtime code except the 
   - `validate?: (text) => string` — cleans typed text; the returned text is what the field keeps (attached as Blockly field validator).
 - `type BlockSpec<P extends string = string>`:
   - `params: Record<P, ParamSpec>` — fields by key, in command-syntax order (object key order = order on the block). The key is also the Blockly field name.
-  - `code(values: Record<P, string>): string` — sed code of the block from its field values. Declared with method syntax so a spec with concrete keys is assignable to `BlockSpec<string>` (method params are bivariant).
+  - `endsLine?: boolean` — the command reads its text to the end of the line; the generator appends `\n` to its code, so the next command goes on a new line instead of after `;`.
+  - `body?: boolean` — the block holds inner blocks (the `{ }` block); their code is passed to `code` as `body`.
+  - `code(values: Record<P, string>, body: string): string` — sed code of the block from its field values; `body` is `""` without `body: true`. Declared with method syntax so a spec with concrete keys is assignable to `BlockSpec<string>` (method params are bivariant).
   - Name, tooltip and color are not in the spec; they come from the command ([../shared/sed/commands.md](../shared/sed/commands.md)).
 - `defineBlock<P>(spec: BlockSpec<P>) => spec` — identity; infers `P` from `params`, so `code` gets typed values (`v.pattern`; a typo is a compile error).
