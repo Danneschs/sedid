@@ -1,7 +1,7 @@
-import { Fragment } from "react";
 import { cs } from "../../cs";
 import { StepExplain } from "../../shared/components/StepExplain";
 import type { Snapshot } from "../../shared/sed/types";
+import { NewlineText } from "../../shared/components/ui/NewlineText";
 import { Panel } from "../../shared/components/ui/Panel";
 import { Tag } from "../../shared/components/ui/Tag";
 import s from "./StepCard.module.css";
@@ -25,7 +25,6 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 
 /** Pattern or hold space. A newline shows as ↵ before the line break, an empty space as "prázdný". */
 function Space({ label, text, changed }: { label: string; text: string; changed: boolean }) {
-	const lines = text.split("\n");
 	return (
 		<div className={`${s.box} ${changed ? s.changed : ""}`}>
 			<h3 className={s.label}>
@@ -36,19 +35,7 @@ function Space({ label, text, changed }: { label: string; text: string; changed:
 				<p className={s.empty}>{cs.state.empty}</p>
 			) : (
 				<pre className={s.text}>
-					{lines.map((part, i) => (
-						<Fragment key={i}>
-							{part}
-							{i < lines.length - 1 && (
-								<>
-									<span className={s.nl} aria-hidden="true">
-										↵
-									</span>
-									{"\n"}
-								</>
-							)}
-						</Fragment>
-					))}
+					<NewlineText text={text} />
 				</pre>
 			)}
 		</div>

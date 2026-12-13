@@ -5,8 +5,6 @@ Styles for [ControlBar.md](ControlBar.md). Tokens: [../../theme.md](../../theme.
 | Class | Rules |
 |---|---|
 | `.bar` | `flex: none`; flex row that wraps, gap 8px 14px, min height 54px, padding `8px var(--gap-window)`, `--surface` bg, bottom border `--rule` |
-| `.run` | pill: height `--h-ctl`, padding 0 16px 0 12px, gap 8px, `--signal` bg, `--surface` text, 500; hover darkens (`color-mix` of `--signal` 85 % with `--ink`); `:disabled` (a run in progress): `--graphite` bg, `cursor: progress` |
-| `.key` | 12px, 400, opacity 0.75 |
 | `.sep` | 1 × 24px line in `--rule` |
 | `.group` | flex row, gap 2px |
 | `.speed` | speed range drawn like the step track: width 84px, height 22px, 6px left margin, no native look, pointer cursor (default when disabled); track 4px (radius 2px), `--signal` up to the thumb centre (`calc(7px + (100% - 14px) * var(--fill))`, `--fill` 0–1 set inline) and `--rule-strong` after it, all `--rule-strong` when disabled; thumb shared with `.slider` (below), `margin-top: -5px` to centre it on the 4px track |

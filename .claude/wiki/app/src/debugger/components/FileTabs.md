@@ -8,8 +8,8 @@ Virtual files of the debugger in tabs, with an editor. Visual only: changes go o
 - Tab row (`role="tablist"`, label "Soubory"):
   - per file a `.tab` wrapper holding:
     - a `role="tab"` button with the name (`aria-selected`): click → `onSelect(name)`; double click, or a plain Enter (no Ctrl, Meta or Alt; its default click is prevented), opens the rename field in its place; Ctrl+Enter is left alone, so the window shortcut runs sed;
-    - a × button (`close` icon, `aria-label` "Odebrat soubor <name>", `title` "Odebrat soubor") → `onRemove(name)`.
-  - "+ Soubor" button (`plus` icon, `title` "Přidat soubor"), `onAdd()`;
+    - a × button: small ghost [IconButton](../../shared/components/ui/IconButton.md) (`close`, `aria-label` "Odebrat soubor <name>", `title` "Odebrat soubor") → `onRemove(name)`.
+  - "+ Soubor": small ghost [Button](../../shared/components/ui/Button.md) (`plus` icon, `title` "Přidat soubor"), `onAdd()`;
   - on the right "N řádek/řádky/řádků" (`cs.files.lines`), or "prázdný" for an empty file; nothing without files.
 - Rename field: `<input aria-label="Nové jméno souboru">` with the current name, focused on open (`autoFocus`), `size` = max(typed length, 6).
   - Enter → `onRename(name, typed)` (the text as typed, not trimmed). `null` (or no `onRename`) closes the field; an error code keeps it open and shows `cs.files.errors[code]` in a `role="alert"` bubble under the tab, linked by `aria-describedby`, with `aria-invalid`. Typing clears the error.

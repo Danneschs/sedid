@@ -27,7 +27,7 @@ Repo root files:
 ### Purpose
 
 - App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default; UI only: shows a hand-written sample run, nothing runs sed), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: navbar, sections, styles; the **debugger** is UI only (`DebuggerPage` + `debugger/components/`): it shows `debugger/sample.ts` (a hand-written run of `sed '1!G;h;$!d'` at step 7 of 15); typing into the terminal, switching tabs and editing a file work, nothing runs sed and the stepping controls do nothing. No puzzle. The sed engine in `shared/sed/` (`runSed`, `record`, …) is not used by any page yet. Also present: global design tokens, generic UI components in `shared/components/ui/` (`IconButton`, `Icon`, `Sheet`/`SheetCard`, `ShortcutList`, `Panel`, `Tag`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
+- Current state: navbar, sections, styles; the **debugger** is UI only (`DebuggerPage` + `debugger/components/`): it shows `debugger/sample.ts` (a hand-written run of `sed '1!G;h;$!d'` at step 7 of 15); typing into the terminal, switching tabs and editing a file work, nothing runs sed and the stepping controls do nothing. No puzzle. The sed engine in `shared/sed/` (`runSed`, `record`, …) is not used by any page yet. Also present: global design tokens, generic UI components in `shared/components/ui/` (`Button`, `IconButton`, `Icon`, `Sheet`/`SheetCard`, `ShortcutList`, `Panel`, `Tag`, `NewlineText`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -108,11 +108,15 @@ app/
       components/
         StepExplain.tsx / .module.css  what a step did in words: read, end of cycle, command
         ui/                      generic building blocks, no sed or section knowledge
+          Button.tsx / .module.css  pill button with text, optional icons and shortcut hint
           IconButton.tsx / .module.css  icon-only button
           Icon.tsx               inline SVG icons
           ShortcutList.tsx / .module.css  key → action list
           Sheet.tsx / .module.css  modal <dialog> and SheetCard
-          sed/
+          Panel.tsx / .module.css  card with an optional header, body scrolls by itself
+          Tag.tsx / .module.css    small grey or blue label
+          NewlineText.tsx / .module.css  text with newlines drawn as ↵
+      sed/
         commands.ts              sed commands by group, Group/Command types, lookups
         types.ts                 SedFile, SourceLine, DebugCommand, StepEvent, StepTag, Step, Cycle, Snapshot, StepState, Recording
         sed.d.mts                types of the generated loader
@@ -126,8 +130,6 @@ app/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
       sample.ts                  hand-written sample run the debugger UI shows
       components/                visual parts of the debugger window
-        Panel.tsx / .module.css  card with an optional header, body scrolls by itself
-        Tag.tsx / .module.css    small grey or blue label
         ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
         Terminal.tsx / .module.css    dark terminal: command history with sed's output, prompt
         FileTabs.tsx / .module.css    virtual files in tabs (add, rename, remove, empty state), editor with line numbers and highlighted line
@@ -142,7 +144,7 @@ app/
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
-- `app/src/shared/components/ui/`: [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md))
+- `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md))
 - `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md)
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [sample](app/src/debugger/sample.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 

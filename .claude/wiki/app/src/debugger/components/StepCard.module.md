@@ -10,5 +10,4 @@ Styles for [StepCard.md](StepCard.md). Tokens: [../../theme.md](../../theme.md).
 | `.changed` | border and inset ring `--signal` |
 | `.label` | `h3`: flex row (name left, tag right), `--graphite`, 12.5px / 500, 4px below |
 | `.text` | `pre`: 14px / 1.5, `white-space: pre-wrap`, `overflow-wrap: anywhere` |
-| `.nl` | `↵` in `--rule-strong` |
 | `.empty` | `--graphite`, 14px, italic |

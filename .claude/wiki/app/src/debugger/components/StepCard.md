@@ -17,7 +17,7 @@ The current step of the run: where sed is, what the step did in words, and patte
 
 3. Two boxes side by side (private `Space`): Pattern space and Hold space.
    - A changed box has a blue border and a blue `Tag` "změněno".
-   - Content is in a `<pre>`: each newline shows as `↵` (`aria-hidden`) before the line break; spaces are kept.
+   - Content is in a `<pre>` through [NewlineText](../../shared/components/ui/NewlineText.md): each newline shows as `↵` before the line break; spaces are kept.
    - An empty space shows "prázdný" in italics.
    - Long content wraps and scrolls inside the box.
 

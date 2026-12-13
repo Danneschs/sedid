@@ -2,13 +2,19 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	height: var(--h-ctl);
 	aspect-ratio: 1;
 	padding: 0;
 	border: 0;
 	border-radius: 999px;
 	background: transparent;
 	transition: background-color var(--t-fast);
+}
+
+.md {
+	height: var(--h-ctl);
+}
+.sm {
+	height: 20px;
 }
 
 .button:disabled {
@@ -34,4 +40,9 @@
 .round:hover:not(:disabled) {
 	color: var(--ink);
 	background: var(--sunken);
+}
+
+/* Rows that hold a small button already turn --sunken on hover */
+.ghost.sm:hover:not(:disabled) {
+	background: var(--rule);
 }

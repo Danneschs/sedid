@@ -6,7 +6,7 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
 - `position: { step, total, cycles: number[] } | null`: `cycles` = how many steps each cycle has, in order (sums to `total`); `null` = nothing has run yet.
 - `busy` (default `false`): a run is in progress.
 - `<div role="toolbar" aria-label="Krokování">`, left to right:
-  1. **Spustit** (private markup, not `IconButton`): `play` icon, `cs.toolbar.run`, smaller `runKey` (Ctrl+Enter); `title` "Spustit (Ctrl+Enter)"; `onRun`. While `busy`: `disabled`, `aria-busy`, and the label is `cs.toolbar.running` "Sed běží…" instead of "Spustit".
+  1. **Spustit**: primary [Button](../../shared/components/ui/Button.md) with the `play` icon, `cs.toolbar.run` and shortcut `runKey` (Ctrl+Enter; title "Spustit (Ctrl+Enter)"); `onRun`. While `busy`: `disabled`, `aria-busy`, and the label is `cs.toolbar.running` "Sed běží…" instead of "Spustit".
   2. Separator (`aria-hidden`).
   3. [IconButton](../../shared/components/ui/IconButton.md)s (ghost), `title` with the shortcut where `cs.toolbar` has one:
 

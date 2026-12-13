@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type UIEvent } from "react";
 import { cs } from "../../cs";
-import { Icon } from "../../shared/components/ui/Icon";
+import { Button } from "../../shared/components/ui/Button";
+import { IconButton } from "../../shared/components/ui/IconButton";
 import type { SedFile, SourceLine } from "../../shared/sed/types";
 import type { FileNameError } from "../types";
 import { Panel } from "../../shared/components/ui/Panel";
@@ -113,20 +114,19 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 								{f.name}
 							</button>
 						)}
-						<button
-							type="button"
-							className={s.remove}
-							aria-label={`${cs.input.removeFile} ${f.name}`}
+						<IconButton
+							icon="close"
+							size="sm"
+							label={`${cs.input.removeFile} ${f.name}`}
 							title={cs.input.removeFile}
-							onClick={() => onRemove?.(f.name)}>
-							<Icon name="close" size={12} />
-						</button>
+							className={s.remove}
+							onClick={() => onRemove?.(f.name)}
+						/>
 					</span>
 				))}
-				<button type="button" className={s.add} title={cs.input.addFile} onClick={onAdd}>
-					<Icon name="plus" size={14} />
+				<Button size="sm" icon="plus" title={cs.input.addFile} onClick={onAdd}>
 					{cs.files.add}
-				</button>
+				</Button>
 				{file && <span className={s.meta}>{lines ? cs.files.lines(lines) : cs.files.empty}</span>}
 			</div>
 			{file ? (

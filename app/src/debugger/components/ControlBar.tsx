@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { cs } from "../../cs";
+import { Button } from "../../shared/components/ui/Button";
 import { IconButton } from "../../shared/components/ui/IconButton";
-import { Icon } from "../../shared/components/ui/Icon";
 import s from "./ControlBar.module.css";
 
 type ControlBarProps = {
@@ -90,17 +90,9 @@ export function ControlBar({
 
 	return (
 		<div role="toolbar" aria-label={t.stepping} className={s.bar}>
-			<button
-				type="button"
-				className={s.run}
-				title={`${t.run} (${t.runKey})`}
-				disabled={busy}
-				aria-busy={busy}
-				onClick={onRun}>
-				<Icon name="play" size={16} />
+			<Button variant="primary" icon="play" shortcut={t.runKey} disabled={busy} aria-busy={busy} onClick={onRun}>
 				{busy ? t.running : t.run}
-				<small className={s.key}>{t.runKey}</small>
-			</button>
+			</Button>
 			<span className={s.sep} aria-hidden="true" />
 			<div className={s.group}>
 				<IconButton icon="restart" label={t.restart} disabled={atStart} onClick={onRestart} />

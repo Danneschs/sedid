@@ -45,10 +45,6 @@
 	overflow-wrap: anywhere;
 }
 
-.nl {
-	color: var(--rule-strong);
-}
-
 .empty {
 	color: var(--graphite);
 	font-size: 14px;

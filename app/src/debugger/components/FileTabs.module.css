@@ -23,8 +23,7 @@
 	color: var(--graphite);
 }
 .tab:hover,
-.on,
-.add:hover {
+.on {
 	color: var(--ink);
 	background: var(--sunken);
 }
@@ -39,18 +38,9 @@
 	white-space: nowrap;
 }
 
+/* Layout only; the look is the small ghost IconButton's */
 .remove {
-	display: inline-flex;
 	margin-right: 6px;
-	padding: 3px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	color: var(--graphite);
-}
-.remove:hover {
-	color: var(--ink);
-	background: var(--rule);
 }
 
 .rename {
@@ -79,19 +69,6 @@
 	box-shadow: 0 2px 8px rgb(22 25 31 / 0.16);
 	color: var(--ink);
 	font-size: 12.5px;
-	white-space: nowrap;
-}
-
-.add {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 5px 12px;
-	border: 0;
-	border-radius: var(--r-control);
-	background: transparent;
-	color: var(--graphite);
-	font-size: 13px;
 	white-space: nowrap;
 }
 
