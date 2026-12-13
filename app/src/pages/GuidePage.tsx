@@ -10,7 +10,7 @@ import { RefTable } from "../guide/components/RefTable";
 import { parseGuidePath, REF_TOPICS } from "../guide/paths";
 import type { Example } from "../guide/types";
 import { useExample } from "../guide/useExample";
-import { routes } from "../routes";
+import { routes, type DebuggerState } from "../routes";
 import { commandExplain, commandName, groups, palette } from "../shared/sed/commands";
 import s from "./GuidePage.module.css";
 
@@ -21,7 +21,7 @@ const ANCHOR_NAMES: Record<string, string> = { "=": "eq", ":": "colon", "{": "br
 /** Anchor id of a command in the command reference (`cmd-s`, `cmd-eq`, ...). */
 const anchorId = (command: string) => `cmd-${ANCHOR_NAMES[command] ?? command}`;
 
-/** A played lesson example: useExample holds its run and position; "Vyzkoušet" opens the debugger. */
+/** A played lesson example: useExample holds its run and position; "Vyzkoušet" opens it in the debugger. */
 function ExamplePlayer({ example }: { example: Example }) {
 	const { command, input } = example;
 	const { data, failed, frame, playing, first, prev, toggle, next } = useExample(example);
@@ -38,7 +38,11 @@ function ExamplePlayer({ example }: { example: Example }) {
 			onPrev={prev}
 			onToggle={toggle}
 			onNext={next}
-			onTry={() => navigate(routes.debugger)}
+			onTry={() =>
+				navigate(routes.debugger, {
+					state: { command, files: [{ name: "vstup.txt", text: input }] } satisfies DebuggerState,
+				})
+			}
 		/>
 	);
 }
