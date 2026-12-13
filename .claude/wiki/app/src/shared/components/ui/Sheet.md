@@ -1,4 +1,4 @@
-# src/shared/components/Sheet.tsx
+# src/shared/components/ui/Sheet.tsx
 
 Modal window over a blurred backdrop using native `<dialog>`. Styles: [Sheet.module.md](Sheet.module.md).
 
@@ -12,4 +12,4 @@ Modal window over a blurred backdrop using native `<dialog>`. Styles: [Sheet.mod
 ## `SheetCard({ title, closeLabel, onClose?, children })`
 Content of a small sheet: header with `h2` title and close `IconButton` (shortcut "Esc"), body below.
 
-Used by [../../pages/PuzzleModal.md](../../pages/PuzzleModal.md), [../../pages/AboutModal.md](../../pages/AboutModal.md), [../../pages/ShareModal.md](../../pages/ShareModal.md).
+Used by [../../../pages/PuzzleModal.md](../../../pages/PuzzleModal.md), [../../../pages/AboutModal.md](../../../pages/AboutModal.md), [../../../pages/ShareModal.md](../../../pages/ShareModal.md).

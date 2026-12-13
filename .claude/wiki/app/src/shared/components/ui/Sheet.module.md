@@ -1,6 +1,6 @@
-# src/shared/components/Sheet.module.css
+# src/shared/components/ui/Sheet.module.css
 
-Styles for [Sheet.md](Sheet.md). Tokens: [../../theme.md](../../theme.md).
+Styles for [Sheet.md](Sheet.md). Tokens: [../../../theme.md](../../../theme.md).
 
 | Class | Rules |
 |---|---|

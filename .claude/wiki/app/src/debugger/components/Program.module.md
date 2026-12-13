@@ -1,6 +1,6 @@
 # src/debugger/components/Program.module.css
 
-Styles for [Program.md](Program.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [Program.md](Program.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

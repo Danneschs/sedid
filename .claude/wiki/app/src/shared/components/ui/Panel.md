@@ -1,4 +1,4 @@
-# src/debugger/components/Panel.tsx
+# src/shared/components/ui/Panel.tsx
 
 Card of the debugger window. Visual only. Styles: [Panel.module.md](Panel.module.md).
 

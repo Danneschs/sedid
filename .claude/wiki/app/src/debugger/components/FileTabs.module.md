@@ -1,6 +1,6 @@
 # src/debugger/components/FileTabs.module.css
 
-Styles for [FileTabs.md](FileTabs.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [FileTabs.md](FileTabs.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

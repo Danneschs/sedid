@@ -8,7 +8,7 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
 - `<div role="toolbar" aria-label="Krokování">`, left to right:
   1. **Spustit** (private markup, not `IconButton`): `play` icon, `cs.toolbar.run`, smaller `runKey` (Ctrl+Enter); `title` "Spustit (Ctrl+Enter)"; `onRun`. While `busy`: `disabled`, `aria-busy`, and the label is `cs.toolbar.running` "Sed běží…" instead of "Spustit".
   2. Separator (`aria-hidden`).
-  3. [IconButton](../../shared/components/Controls.md)s (ghost), `title` with the shortcut where `cs.toolbar` has one:
+  3. [IconButton](../../shared/components/ui/IconButton.md)s (ghost), `title` with the shortcut where `cs.toolbar` has one:
 
      | Icon | Label | Shortcut | Callback |
      |---|---|---|---|

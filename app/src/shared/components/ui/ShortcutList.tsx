@@ -1,4 +1,4 @@
-import s from "./List.module.css";
+import s from "./ShortcutList.module.css";
 
 /** Keyboard shortcuts: key on the left, what it does on the right. */
 export function ShortcutList({ items }: { items: [key: string, label: string][] }) {

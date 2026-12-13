@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type CSSProperties, type UIEvent } from "react";
 import { cs } from "../../cs";
-import { Icon } from "../../shared/components/Icon";
+import { Icon } from "../../shared/components/ui/Icon";
 import type { SedFile, SourceLine } from "../../shared/sed/types";
 import type { FileNameError } from "../types";
-import { Panel } from "./Panel";
+import { Panel } from "../../shared/components/ui/Panel";
 import s from "./FileTabs.module.css";
 
 type FileTabsProps = {

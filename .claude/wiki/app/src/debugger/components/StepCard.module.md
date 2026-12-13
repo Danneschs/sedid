@@ -1,6 +1,6 @@
 # src/debugger/components/StepCard.module.css
 
-Styles for [StepCard.md](StepCard.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [StepCard.md](StepCard.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

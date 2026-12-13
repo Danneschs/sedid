@@ -1,6 +1,6 @@
-# src/shared/components/List.module.css
+# src/shared/components/ui/ShortcutList.module.css
 
-Styles for [List.md](List.md). Tokens: [../../theme.md](../../theme.md).
+Styles for [ShortcutList.md](ShortcutList.md). Tokens: [../../../theme.md](../../../theme.md).
 
 | Class | Rules |
 |---|---|

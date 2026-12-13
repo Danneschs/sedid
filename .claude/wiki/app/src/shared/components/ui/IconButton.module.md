@@ -1,6 +1,6 @@
-# src/shared/components/Controls.module.css
+# src/shared/components/ui/IconButton.module.css
 
-Styles for [Controls.md](Controls.md). Tokens: [../../theme.md](../../theme.md).
+Styles for [IconButton.md](IconButton.md). Tokens: [../../../theme.md](../../../theme.md).
 
 | Class | Rules |
 |---|---|

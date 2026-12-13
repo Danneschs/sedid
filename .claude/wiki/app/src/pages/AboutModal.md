@@ -14,4 +14,4 @@
 | Esc | `cs.about.closeWindow` |
 | Delete | `cs.about.deletePiece` |
 
-- `export default function AboutModal({ open, onClose })`: small `Sheet` → `SheetCard` (title `cs.about.title`, close → `onClose`) containing the `cs.about.text` paragraphs, `h3` `cs.about.shortcuts` and `ShortcutList` ([../shared/components/List.md](../shared/components/List.md)).
+- `export default function AboutModal({ open, onClose })`: small `Sheet` → `SheetCard` (title `cs.about.title`, close → `onClose`) containing the `cs.about.text` paragraphs, `h3` `cs.about.shortcuts` and `ShortcutList` ([../shared/components/ui/ShortcutList.md](../shared/components/ui/ShortcutList.md)).

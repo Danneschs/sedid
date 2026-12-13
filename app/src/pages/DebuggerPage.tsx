@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
-import { Panel } from "../debugger/components/Panel";
+import { Panel } from "../shared/components/ui/Panel";
 import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
 import { Steps } from "../debugger/components/Steps";

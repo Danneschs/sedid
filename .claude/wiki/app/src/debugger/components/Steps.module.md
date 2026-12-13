@@ -1,6 +1,6 @@
 # src/debugger/components/Steps.module.css
 
-Styles for [Steps.md](Steps.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [Steps.md](Steps.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

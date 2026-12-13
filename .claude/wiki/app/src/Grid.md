@@ -8,7 +8,7 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").
     - `<nav aria-label={cs.nav.label}>` (pushed right): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`).
-    - Round `IconButton`s ([shared/components/Controls.md](shared/components/Controls.md)): `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
+    - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
   - `.page` > `<Outlet />` — the page of the current route.
   - Modal sections, each `open={modal === id}`, `onClose = close`: [PuzzleModal](pages/PuzzleModal.md), [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md).
 

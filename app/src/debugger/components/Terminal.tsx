@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { cs } from "../../cs";
 import type { TerminalEntry } from "../types";
-import { Panel } from "./Panel";
+import { Panel } from "../../shared/components/ui/Panel";
 import s from "./Terminal.module.css";
 
 type TerminalProps = {

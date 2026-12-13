@@ -1,4 +1,4 @@
-# src/debugger/components/Panel.module.css
+# src/shared/components/ui/Panel.module.css
 
 Styles for [Panel.md](Panel.md). Tokens: [../../../theme.md](../../../theme.md).
 

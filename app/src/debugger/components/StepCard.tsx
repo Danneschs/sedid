@@ -2,8 +2,8 @@ import { Fragment } from "react";
 import { cs } from "../../cs";
 import { StepExplain } from "../../shared/components/StepExplain";
 import type { Snapshot } from "../../shared/sed/types";
-import { Panel } from "./Panel";
-import { Tag } from "./Tag";
+import { Panel } from "../../shared/components/ui/Panel";
+import { Tag } from "../../shared/components/ui/Tag";
 import s from "./StepCard.module.css";
 
 /** The current step: where sed is, what the step did in words, and pattern and hold space after it. */

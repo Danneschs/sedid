@@ -1,6 +1,6 @@
 # src/debugger/components/Terminal.module.css
 
-Styles for [Terminal.md](Terminal.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [Terminal.md](Terminal.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

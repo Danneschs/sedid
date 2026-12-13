@@ -1,5 +1,5 @@
 import { cs } from "../../cs";
-import { Panel } from "./Panel";
+import { Panel } from "../../shared/components/ui/Panel";
 import s from "./Program.module.css";
 
 type ProgramProps = {

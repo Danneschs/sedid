@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { Icon, type IconName } from "./Icon";
-import s from "./Controls.module.css";
+import s from "./IconButton.module.css";
 
 /** "Zavřít (Esc)": label with its shortcut, for title. */
 const withShortcut = (label: string, shortcut?: string) => (shortcut ? `${label} (${shortcut})` : label);

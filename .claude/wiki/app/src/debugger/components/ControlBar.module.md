@@ -1,6 +1,6 @@
 # src/debugger/components/ControlBar.module.css
 
-Styles for [ControlBar.md](ControlBar.md). Tokens: [../../../theme.md](../../../theme.md).
+Styles for [ControlBar.md](ControlBar.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|

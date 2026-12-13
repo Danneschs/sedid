@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { IconButton } from "./Controls";
+import { IconButton } from "./IconButton";
 import s from "./Sheet.module.css";
 
 type SheetProps = {

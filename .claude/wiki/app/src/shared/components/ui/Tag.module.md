@@ -1,4 +1,4 @@
-# src/debugger/components/Tag.module.css
+# src/shared/components/ui/Tag.module.css
 
 Styles for [Tag.md](Tag.md). Tokens: [../../../theme.md](../../../theme.md).
 

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { cs } from "../../cs";
-import { IconButton } from "../../shared/components/Controls";
-import { Icon } from "../../shared/components/Icon";
+import { IconButton } from "../../shared/components/ui/IconButton";
+import { Icon } from "../../shared/components/ui/Icon";
 import s from "./ControlBar.module.css";
 
 type ControlBarProps = {

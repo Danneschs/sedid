@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { cs } from "../../cs";
 import type { Step } from "../../shared/sed/types";
 import type { CycleRows } from "../types";
-import { Panel } from "./Panel";
-import { Tag } from "./Tag";
+import { Panel } from "../../shared/components/ui/Panel";
+import { Tag } from "../../shared/components/ui/Tag";
 import s from "./Steps.module.css";
 
 type StepsProps = {

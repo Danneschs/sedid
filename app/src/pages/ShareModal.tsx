@@ -1,5 +1,5 @@
 import { cs } from "../cs";
-import { Sheet, SheetCard } from "../shared/components/Sheet";
+import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 
 /** Share modal, opened by the navbar link icon: will share the app state by link. Placeholder for now. */
 export default function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {

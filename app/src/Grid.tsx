@@ -5,7 +5,7 @@ import AboutModal from "./pages/AboutModal";
 import PuzzleModal from "./pages/PuzzleModal";
 import ShareModal from "./pages/ShareModal";
 import { routes, type ModalId } from "./routes";
-import { IconButton } from "./shared/components/Controls";
+import { IconButton } from "./shared/components/ui/IconButton";
 import s from "./Grid.module.css";
 
 /**

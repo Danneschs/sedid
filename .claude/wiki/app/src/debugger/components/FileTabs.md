@@ -4,7 +4,7 @@ Virtual files of the debugger in tabs, with an editor. Visual only: changes go o
 
 `FileTabs({ files: SedFile[], active: string, highlight: SourceLine | null, onSelect?, onChange?, onAdd?, onRemove?, onRename? })` ([../../shared/sed/types.md](../../shared/sed/types.md)):
 - Shown file: the one named `active`, else the first; none when `files` is `[]`.
-- [Panel](Panel.md) without title, `--pad: 0`.
+- [Panel](../../shared/components/ui/Panel.md) without title, `--pad: 0`.
 - Tab row (`role="tablist"`, label "Soubory"):
   - per file a `.tab` wrapper holding:
     - a `role="tab"` button with the name (`aria-selected`): click → `onSelect(name)`; double click, or a plain Enter (no Ctrl, Meta or Alt; its default click is prevented), opens the rename field in its place; Ctrl+Enter is left alone, so the window shortcut runs sed;
