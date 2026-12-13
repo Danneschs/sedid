@@ -6,6 +6,7 @@ export type TraceEvent =
 	| ({ e: "cmd"; i: number; skip: boolean } & State & { out: string })
 	| ({ e: "end" } & State & { out: string });
 
+/** A parsed trace: the program sed compiled, its step events and whether the step limit stopped it. */
 export type Trace = {
 	/** Command text with trailing newlines removed, decoded to UTF-8 (sed's debug printer escapes non-ASCII regex bytes). */
 	program: string[];
