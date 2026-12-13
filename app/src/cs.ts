@@ -379,11 +379,6 @@ export const cs = {
 			failed: "Ukázku se nepodařilo spustit.",
 		},
 		remember: "Co si zapamatovat",
-		replace: {
-			question: "Nahradit rozdělanou práci příkladem z průvodce?",
-			replace: "Nahradit",
-			keep: "Ponechat",
-		},
 		topics: {
 			prepinace: "Spuštění a přepínače",
 			adresy: "Adresy",
