@@ -1,6 +1,6 @@
 # src/debugger/view.ts
 
-Pure functions that compute what the debugger components show from a sed run. Used by [useDebugger](useDebugger.md). Types from [types.md](types.md), [../shared/sed/types.md](../shared/sed/types.md) and `Recorded` from [../shared/sed/record.md](../shared/sed/record.md). Tests: [view.test](../../tests/view.test.md).
+Pure functions that compute what the debugger components show from a sed run (the debugger's counterpart of [../guide/frames.md](../guide/frames.md)). Used by [useDebugger](useDebugger.md). Types from [types.md](types.md), [../shared/sed/types.md](../shared/sed/types.md) and `Recorded` from [../shared/sed/record.md](../shared/sed/record.md). Tests: [view.test](../../tests/view.test.md).
 
 ## Constants
 - `STEP_WINDOW = 50`: most steps an expanded cycle lists at once (a `b`/`t` loop can run thousands of steps in one cycle).
