@@ -96,7 +96,7 @@ export const cs = {
 
 	terminal: {
 		title: "Terminál",
-		keys: "Enter spustí · Shift+Enter nový řádek",
+		keys: "Enter spustí · Shift+Enter nový řádek · Tab doplní",
 		/** The clear button; typing clear or cls does the same. */
 		clear: "Vymazat",
 		example: "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt",

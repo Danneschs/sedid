@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { record } from "../shared/sed/record";
 import type { Recording, SedFile, StepState } from "../shared/sed/types";
+import { complete } from "./complete";
 import { mergeFiles, nameError, newFileName } from "./files";
 import type { DebuggerView, TerminalEntry } from "./types";
 import { steppingEntry, terminalEntry, toRun } from "./view";
@@ -164,6 +165,13 @@ export function useDebugger(initialFiles: SedFile[]) {
 			},
 			onSubmit: submit,
 			onClear: clearTerminal,
+			onComplete: () => {
+				const next = complete(
+					prompt,
+					files.map((f) => f.name),
+				);
+				if (next !== null) setPrompt(next);
+			},
 			/** ↑ (-1) goes to older commands, ↓ (1) to newer ones and past the newest to an empty line. */
 			onHistory: (direction: -1 | 1) => {
 				const next = Math.max(0, Math.min(back - direction, history.length));

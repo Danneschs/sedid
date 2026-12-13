@@ -15,6 +15,8 @@ type TerminalProps = {
 	onHistory?: (direction: -1 | 1) => void;
 	/** The clear button in the header. */
 	onClear?: () => void;
+	/** Tab with the cursor at the end of a non-empty prompt: complete the last word. */
+	onComplete?: () => void;
 };
 
 /** One command and what sed answered. Memoized: typing and stepping re-render only the entry that changed. */
@@ -51,7 +53,7 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 });
 
 /** sed's command line: earlier commands with what sed printed, then the prompt. Shift+Enter adds a line. */
-export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory, onClear }: TerminalProps) {
+export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory, onClear, onComplete }: TerminalProps) {
 	const screen = useRef<HTMLDivElement>(null);
 
 	// A new entry pushes the prompt down; keep it in view like a real terminal
@@ -102,6 +104,18 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory,
 									e.preventDefault();
 									// A held Enter would start a new run each time the last one finishes
 									if (!e.repeat) onSubmit?.();
+									return;
+								}
+								// On an empty prompt Tab moves focus on as usual, so the keyboard can leave the terminal
+								if (
+									e.key === "Tab" &&
+									onComplete &&
+									!e.shiftKey &&
+									value &&
+									selectionEnd === value.length
+								) {
+									e.preventDefault();
+									onComplete();
 									return;
 								}
 								// With a modifier the arrows keep their native meaning (Shift+↑ selects)
