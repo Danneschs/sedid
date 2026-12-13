@@ -1,6 +1,6 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).

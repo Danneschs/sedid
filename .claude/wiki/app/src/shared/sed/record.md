@@ -1,6 +1,6 @@
 # src/shared/sed/record.ts
 
-Turns a typed `sed …` command line into a step recording. Shared by the debugger and the guide's lesson player.
+Turns a typed `sed …` command line into a step recording. Not called by any page yet.
 
 - `type Recorded = { refusal: ShellError } | { sed: SedResult; recording: Recording | null }`: `recording` is null when sed stopped before running (bad script, `--help`).
 - `record(command, files: SedFile[]): Promise<Recorded>`:
