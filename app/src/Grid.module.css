@@ -23,7 +23,7 @@
 	padding: 0 8px;
 	border-radius: var(--r-chip);
 	background: var(--signal);
-	color: #fff;
+	color: var(--surface);
 	font-weight: 500;
 	transform: rotate(-3deg);
 }
