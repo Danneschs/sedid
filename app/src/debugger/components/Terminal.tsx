@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { cs } from "../../cs";
 import type { TerminalEntry } from "../types";
+import { Button } from "../../shared/components/ui/Button";
 import { Panel } from "../../shared/components/ui/Panel";
 import s from "./Terminal.module.css";
 
@@ -12,6 +13,8 @@ type TerminalProps = {
 	onSubmit?: () => void;
 	/** ↑ on the prompt's first line (-1) or ↓ on its last line (1): browse earlier commands. */
 	onHistory?: (direction: -1 | 1) => void;
+	/** The clear button in the header. */
+	onClear?: () => void;
 };
 
 /** One command and what sed answered. Memoized: typing and stepping re-render only the entry that changed. */
@@ -48,7 +51,7 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 });
 
 /** sed's command line: earlier commands with what sed printed, then the prompt. Shift+Enter adds a line. */
-export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory }: TerminalProps) {
+export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory, onClear }: TerminalProps) {
 	const screen = useRef<HTMLDivElement>(null);
 
 	// A new entry pushes the prompt down; keep it in view like a real terminal
@@ -58,7 +61,18 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory 
 	}, [entries]);
 
 	return (
-		<Panel dark title={cs.terminal.title} meta={cs.terminal.keys} className={s.terminal}>
+		<Panel
+			dark
+			title={cs.terminal.title}
+			meta={
+				<>
+					{cs.terminal.keys}
+					<Button size="sm" disabled={entries.length === 0} onClick={onClear}>
+						{cs.terminal.clear}
+					</Button>
+				</>
+			}
+			className={s.terminal}>
 			<div ref={screen} className={s.screen}>
 				{/* Only added entries are announced, not the stepped output changing on every step */}
 				<div aria-live="polite" aria-relevant="additions">

@@ -8,6 +8,9 @@ import { steppingEntry, terminalEntry, toRun } from "./view";
 /** Adds x to the list, or removes it when it is there. */
 const toggle = (list: number[], x: number) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
+/** Commands that clear the terminal instead of going to sed, as in a shell. */
+const CLEAR_COMMANDS = ["clear", "cls"];
+
 /**
  * The debugger's state and logic: files, terminal and the run being stepped. DebuggerPage shows `view` and
  * passes the callbacks on to the components.
@@ -39,13 +42,20 @@ export function useDebugger(initialFiles: SedFile[]) {
 	const last = recording ? recording.steps.length - 1 : 0;
 	const run = recording ? toRun(recording, step, breakpoints, expanded) : null;
 
-	/** Runs a command line through sed and adds its entry to the terminal. */
+	/** Empties the terminal. The run being stepped stays, its entry moves to the top. */
+	function clearTerminal() {
+		setEntries(stepped ? [entries[stepped.entry]] : []);
+		if (stepped) setStepped({ ...stepped, entry: 0 });
+	}
+
+	/** Runs a command line through sed and adds its entry to the terminal; clear and cls clear it instead. */
 	async function runCommand(command: string) {
 		if (busy) return;
-		setBusy(true);
-		setPlaying(false);
 		setBack(0);
 		if (command.trim() && history.at(-1) !== command) setHistory([...history, command]);
+		if (CLEAR_COMMANDS.includes(command.trim())) return clearTerminal();
+		setBusy(true);
+		setPlaying(false);
 
 		let entry: TerminalEntry;
 		try {
@@ -153,6 +163,7 @@ export function useDebugger(initialFiles: SedFile[]) {
 				setBack(0);
 			},
 			onSubmit: submit,
+			onClear: clearTerminal,
 			/** ↑ (-1) goes to older commands, ↓ (1) to newer ones and past the newest to an empty line. */
 			onHistory: (direction: -1 | 1) => {
 				const next = Math.max(0, Math.min(back - direction, history.length));
