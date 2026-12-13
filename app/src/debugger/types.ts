@@ -1,4 +1,4 @@
-// What the debugger UI shows. The UI only reads these; for now sample.ts fills them (no sed run is connected).
+// What the debugger UI shows. The UI only reads these; useDebugger fills them from a sed run.
 // Texts are not here: the UI composes them from cs.ts.
 import type { ShellError } from "../shared/sed/shell";
 import type { SedFile, Snapshot, Step } from "../shared/sed/types";
@@ -52,6 +52,8 @@ export type DebuggerView = {
 	/** Playback speed in steps per second. */
 	speed: number;
 	playing: boolean;
+	/** sed is running: the run button is disabled. */
+	busy: boolean;
 	/** null = nothing has run yet. */
 	run: Run | null;
 };

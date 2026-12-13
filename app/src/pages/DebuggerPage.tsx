@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
@@ -7,19 +6,19 @@ import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
 import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
-import { sampleView } from "../debugger/sample";
+import { useDebugger } from "../debugger/useDebugger";
 import s from "./DebuggerPage.module.css";
+
+/** Files the debugger starts with; the terminal's hint runs `sed 's/kočka/pes/' vstup.txt` on them. */
+const START_FILES = [{ name: "vstup.txt", text: "kočka leží na okně\npes spí na gauči\nkočka a pes\n" }];
 
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
- * the current step, program and steps on the right. Shows sample data: no sed run is connected, so only typing into
- * the terminal and editing and switching files do anything.
+ * the current step, program and steps on the right. useDebugger holds the state and runs sed.
  */
 export default function DebuggerPage() {
-	const [prompt, setPrompt] = useState(sampleView.prompt);
-	const [files, setFiles] = useState(sampleView.files);
-	const [activeFile, setActiveFile] = useState(sampleView.activeFile);
-	const { run } = sampleView;
+	const d = useDebugger(START_FILES);
+	const { run } = d.view;
 
 	return (
 		<div className={s.page}>
@@ -31,20 +30,19 @@ export default function DebuggerPage() {
 						cycles: run.cycles.map((c) => c.size),
 					}
 				}
-				playing={sampleView.playing}
-				speed={sampleView.speed}
+				playing={d.view.playing}
+				speed={d.view.speed}
+				busy={d.view.busy}
+				{...d.controls}
 			/>
 			<div className={s.body}>
 				<div className={s.left}>
-					<Terminal entries={sampleView.terminal} prompt={prompt} onPromptChange={setPrompt} />
+					<Terminal entries={d.view.terminal} prompt={d.view.prompt} {...d.terminal} />
 					<FileTabs
-						files={files}
-						active={activeFile}
+						files={d.view.files}
+						active={d.view.activeFile}
 						highlight={run?.current.source ?? null}
-						onSelect={setActiveFile}
-						onChange={(name, text) =>
-							setFiles((all) => all.map((f) => (f.name === name ? { ...f, text } : f)))
-						}
+						{...d.files}
 					/>
 				</div>
 				<div className={s.right}>
@@ -56,8 +54,15 @@ export default function DebuggerPage() {
 									program={run.program}
 									current={run.current.command}
 									breakpoints={run.breakpoints}
+									onToggleBreakpoint={d.onToggleBreakpoint}
 								/>
-								<Steps cycles={run.cycles} current={run.current.step} expanded={run.expanded} />
+								<Steps
+									cycles={run.cycles}
+									current={run.current.step}
+									expanded={run.expanded}
+									onJump={d.controls.onJump}
+									onToggleCycle={d.onToggleCycle}
+								/>
 							</div>
 						</>
 					) : (
