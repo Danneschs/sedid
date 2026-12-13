@@ -17,7 +17,7 @@ Returns:
 |---|---|
 | `view` | `DebuggerView`: `terminal` = entries with the stepped one replaced by `steppingEntry`, `prompt`, `files`, `activeFile`, `speed`, `playing`, `busy`, `run` = `toRun(...)` (`null` without a stepped run) |
 | `controls` | ControlBar callbacks, see below |
-| `terminal` | `onPromptChange` (sets the prompt, back to a new line), `onSubmit` (runs the prompt and clears it), `onClear` (`clearTerminal`), `onHistory(-1 \| 1)` (↑ older, stops at the oldest; ↓ newer, past the newest to an empty prompt; ↓ on a new line does nothing) |
+| `terminal` | `onPromptChange` (sets the prompt, back to a new line), `onSubmit` (runs the prompt and clears it), `onClear` (`clearTerminal`), `onComplete` (sets the prompt to [complete](complete.md)`(prompt, file names)` when it is not null), `onHistory(-1 \| 1)` (↑ older, stops at the oldest; ↓ newer, past the newest to an empty prompt; ↓ on a new line does nothing) |
 | `files` | `onSelect`, `onChange` (replaces a file's text), `onAdd` (empty file named `newFileName`, made active), `onRemove` (when it was active, the first remaining file becomes active), `onRename` (`nameError`, else renames and keeps it active) |
 | `onToggleBreakpoint(index)` / `onToggleCycle(n)` | add or remove the index in `breakpoints` / the cycle in `expanded` |
 

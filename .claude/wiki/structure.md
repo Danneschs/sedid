@@ -93,6 +93,7 @@ app/
     trace.test.ts                parseTrace on synthetic streams (Vitest)
     view.test.ts                 toRun, terminalEntry, steppingEntry against real sed-wasm (Vitest)
     files.test.ts                nameError, newFileName, mergeFiles cases (Vitest)
+    complete.test.ts             Tab completion cases (Vitest)
   src/
     main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
     App.tsx                      all routes inside Grid
@@ -133,6 +134,7 @@ app/
       useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
       view.ts                    toRun, terminalEntry, steppingEntry: what the components show from a run
       files.ts                   nameError, newFileName, mergeFiles: tab helpers
+      complete.ts                complete: Tab completion of the prompt (sed, file names)
       components/                visual parts of the debugger window
         ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
         Terminal.tsx / .module.css    dark terminal: command history with sed's output, prompt
@@ -149,8 +151,8 @@ app/
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
 - `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md))
-- `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md)
-- `app/src/debugger/`: [types](app/src/debugger/types.md), [useDebugger](app/src/debugger/useDebugger.md), [view](app/src/debugger/view.md), [files](app/src/debugger/files.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
+- `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md)
+- `app/src/debugger/`: [types](app/src/debugger/types.md), [useDebugger](app/src/debugger/useDebugger.md), [view](app/src/debugger/view.md), [files](app/src/debugger/files.md), [complete](app/src/debugger/complete.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 
 ---
 
