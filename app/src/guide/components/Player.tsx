@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, type Ref } from "react";
 import { cs } from "../../cs";
 import { StepExplain } from "../../shared/components/StepExplain";
-import { Button } from "../../shared/components/ui/Button";
+import { TryButton } from "../../shared/components/TryButton";
 import { Icon } from "../../shared/components/ui/Icon";
 import { IconButton } from "../../shared/components/ui/IconButton";
 import { NewlineText } from "../../shared/components/ui/NewlineText";
@@ -228,9 +228,7 @@ export function Player({
 						)}
 					</>
 				)}
-				<Button variant="soft" size="sm" iconEnd="step" className={s.try} onClick={onTry}>
-					{t.try}
-				</Button>
+				<TryButton className={s.try} onClick={onTry} />
 			</div>
 		</div>
 	);

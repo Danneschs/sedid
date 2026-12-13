@@ -128,6 +128,8 @@ export const cs = {
 	},
 
 	placeholder: "Připravujeme.",
+	/** The TryButton (guide examples, puzzle). */
+	tryInDebugger: "Vyzkoušet v debuggeru",
 
 	/** The share modal (navbar link icon). */
 	share: {
@@ -375,7 +377,6 @@ export const cs = {
 			play: "Přehrát",
 			pause: "Pozastavit",
 			next: "Krok",
-			try: "Vyzkoušet v debuggeru",
 			failed: "Ukázku se nepodařilo spustit.",
 		},
 		remember: "Co si zapamatovat",
