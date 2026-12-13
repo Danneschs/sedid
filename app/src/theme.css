@@ -14,6 +14,7 @@
 	--graphite: #525c68; /* secondary text, icons */
 	--rule: #d3d9e1; /* fine dividers */
 	--rule-strong: #aab4c1; /* disabled buttons */
+	--veil: rgb(22 25 31 / 0.4); /* dimmed, blurred layer under a modal */
 
 	/* The only accent: school ink. Brand, active tab, focus, links. --stop is reserved for breakpoints */
 	--signal: #1d4ea0;

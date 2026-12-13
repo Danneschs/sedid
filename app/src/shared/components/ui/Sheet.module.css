@@ -18,7 +18,7 @@
 }
 
 .sheet::backdrop {
-	background: rgb(22 25 31 / 0.4);
+	background: var(--veil);
 	backdrop-filter: blur(4px);
 }
 

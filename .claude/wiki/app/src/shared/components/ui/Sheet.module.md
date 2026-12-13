@@ -7,7 +7,7 @@ Styles for [Sheet.md](Sheet.md). Tokens: [../../../theme.md](../../../theme.md).
 | `.sheet` | `<dialog>` reset: no max sizes, padding, border; radius 24; transparent bg |
 | `.large` | 94vw × 90vh |
 | `.small` | width `min(560px, 94vw)`, max-height 90vh |
-| `.sheet::backdrop` | `rgb(22 25 31 / 0.4)` + `backdrop-filter: blur(4px)` |
+| `.sheet::backdrop` | `--veil` + `backdrop-filter: blur(4px)` |
 | `.sheet[open]` | `rise` animation (`--t-sheet`, ease-out): from opacity 0, translateY 12px |
 | `.card` | white column, radius 24 |
 | `.cardHead` | 64px row, space-between, padding `0 16px 0 24px`; `h2` 20px/600 |
