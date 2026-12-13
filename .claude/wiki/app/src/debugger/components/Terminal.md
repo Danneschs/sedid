@@ -2,8 +2,8 @@
 
 sed's command line in the debugger: earlier commands with what sed printed, then the prompt. Visual only. Styles: [Terminal.module.md](Terminal.module.md). Texts: `cs.terminal` (incl. `refusals`, `notices`), `cs.notices.text.runFailed`, `cs.output.nothingToStep` ([../../cs.md](../../cs.md)).
 
-`Terminal({ entries: TerminalEntry[], prompt: string, onPromptChange?, onSubmit?, onHistory? })` ([../types.md](../types.md)):
-- Renders a dark [Panel](../../shared/components/ui/Panel.md): title "Terminál", meta "Enter spustí · Shift+Enter nový řádek".
+`Terminal({ entries: TerminalEntry[], prompt: string, onPromptChange?, onSubmit?, onHistory?, onClear? })` ([../types.md](../types.md)):
+- Renders a dark [Panel](../../shared/components/ui/Panel.md): title "Terminál", meta "Enter spustí · Shift+Enter nový řádek" followed by a small ghost [Button](../../shared/components/ui/Button.md) `cs.terminal.clear` "Vymazat" → `onClear`, disabled while there are no entries.
 - Inside is one scrolling screen (monospace, wraps long lines). History is in an `aria-live="polite" aria-relevant="additions"` region: screen readers announce added entries, not text changes, so stepping (which only changes the stepped entry's text) and a stepped entry going back to its full output are not re-announced.
   - no entries: dim hint `cs.terminal.example`;
   - each entry is drawn by the private `Entry`, wrapped in React `memo`: typing in the prompt re-renders no entry, and a change re-renders only the entries whose objects changed:
