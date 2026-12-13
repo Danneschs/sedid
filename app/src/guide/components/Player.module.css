@@ -17,7 +17,7 @@
 	flex-direction: column;
 	gap: 14px;
 }
-/* Dark blurred veil, the same as behind a modal (Sheet), so the white play icon stands out */
+/* Light blurred veil: the example stays readable, the shadowed white play icon still stands out */
 .start {
 	position: absolute;
 	z-index: 1;
@@ -26,17 +26,29 @@
 	place-items: center;
 	border: 0;
 	border-radius: 12px;
-	background: var(--veil);
-	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--ink) 15%, transparent);
+	backdrop-filter: blur(3px);
 	cursor: pointer;
+	/* visibility flips only after the fade, so a hidden veil leaves the tab order and screen readers */
+	transition:
+		opacity 350ms ease,
+		visibility 0s;
 }
 .start:disabled {
 	cursor: progress;
 }
+.gone {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity 350ms ease,
+		visibility 0s 350ms;
+}
 .big {
 	display: grid;
 	color: var(--surface);
-	filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
+	filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.45));
 	transition: transform var(--t-fast);
 }
 .big svg {
@@ -45,8 +57,12 @@
 .start:hover:not(:disabled) .big {
 	transform: scale(1.08);
 }
-.start:disabled .big {
+.start:disabled:not(.gone) .big {
 	opacity: 0.5;
+}
+.gone .big {
+	transform: scale(1.6);
+	transition: transform 350ms ease;
 }
 
 .head {

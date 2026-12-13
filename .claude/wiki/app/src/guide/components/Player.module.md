@@ -6,8 +6,9 @@ Styles for [Player.md](Player.md). Tokens: [../../theme.md](../../theme.md).
 |---|---|
 | `.player` | flex column, gap 14, padding 18/20/14, radius `--r-panel`, `--surface`, shadow `--shadow-zone` + 1px `--rule` ring |
 | `.stage` | everything above the controls: relative flex column, gap 14 |
-| `.start` | idle start button: absolute, `inset: -8px`, z-index 1, veil like the modal backdrop ([Sheet](../../shared/components/ui/Sheet.module.md)): `--veil` + `backdrop-filter: blur(4px)`, radius 12, grid-centred content, pointer (`progress` when disabled) |
-| `.big` | the play icon: `--surface` (white), filled (`svg { fill: currentColor }`), `drop-shadow(0 2px 8px rgb(0 0 0 / 0.35))`; scale 1.08 on hover; opacity 0.5 when disabled |
+| `.start` | idle start button: absolute, `inset: -8px`, z-index 1, light veil: `--ink` at 15 % (`color-mix`) + `backdrop-filter: blur(3px)`, radius 12, grid-centred content, pointer (`progress` when disabled); opacity transition 350ms |
+| `.gone` | after start: opacity 0, no pointer events, `visibility: hidden` only after the 350ms fade (then out of tab order and accessibility tree) |
+| `.big` | the play icon: `--surface` (white), filled (`svg { fill: currentColor }`), `drop-shadow(0 2px 10px rgb(0 0 0 / 0.45))`; scale 1.08 on hover; opacity 0.5 when disabled (not while `.gone`); inside `.gone` scales to 1.6 over 350ms |
 | `.head` | wrapping row, gap 8×10, 13px |
 | `.label` | 11.5px, 600, uppercase, letter-spacing 0.04em, `--graphite` (header and column labels) |
 | `.line` | command line chip: `--term-bg` / `--term-ink`, radius `--r-control`, wraps anywhere |

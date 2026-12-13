@@ -43,7 +43,8 @@ const plain = (text: string): Segment[] => (text ? [{ kind: "same", text }] : []
 /**
  * Lesson example player: command line and program chips, then input → pattern space (→ hold space) → output, the
  * step caption and controls. Stepping one frame forward flies copies of the moved text between the columns.
- * At the first frame and paused, everything above the controls lies under a dark blurred veil with a big white play icon.
+ * At the first frame and paused, everything above the controls lies under a light blurred veil with a big white play
+ * icon; on start the veil fades out and the icon grows away.
  */
 export function Player({
 	command,
@@ -111,8 +112,14 @@ export function Player({
 	return (
 		<div className={s.player}>
 			<div className={s.stage}>
-				{idle && (
-					<button type="button" className={s.start} aria-label={t.play} disabled={!data} onClick={onToggle}>
+				{/* Stays mounted after the start, so the veil can fade out (and back in on a return to frame 0) */}
+				{!failed && (
+					<button
+						type="button"
+						className={`${s.start} ${idle ? "" : s.gone}`}
+						aria-label={t.play}
+						disabled={!data || !idle}
+						onClick={onToggle}>
 						<span className={s.big}>
 							<Icon name="play" size={64} />
 						</span>
