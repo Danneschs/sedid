@@ -21,6 +21,13 @@
 	--signal-soft: #e3ebf8; /* current line and step */
 	--stop: #c8432c; /* breakpoint */
 
+	/* Guide: sed's output, the change a step made, the "keep this" box (colors of the approved mockup) */
+	--out-bg: #f1f8f3;
+	--out-ink: #1f5c36;
+	--diff-removed: #fde7a6; /* amber */
+	--diff-added: #c9f0d3; /* green */
+	--remember-bg: #fff8e6; /* pale amber */
+
 	/* Terminal (dark): sed's command line and output */
 	--term-bg: var(--ink);
 	--term-ink: #e6e9ee; /* typed text */

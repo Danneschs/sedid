@@ -67,7 +67,7 @@
 }
 .on i {
 	background: var(--signal);
-	color: #fff;
+	color: var(--surface);
 }
 
 @media (max-width: 900px) {

@@ -75,8 +75,8 @@
 	background: var(--sunken);
 }
 .example .out {
-	background: #f1f8f3;
-	color: #1f5c36;
+	background: var(--out-bg);
+	color: var(--out-ink);
 }
 .example i {
 	color: var(--graphite);

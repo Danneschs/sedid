@@ -7,7 +7,7 @@
 .remember {
 	padding: 12px 16px;
 	border-radius: 12px;
-	background: #fff8e6; /* pale amber, the "keep this" box of the approved mockup */
+	background: var(--remember-bg);
 	font-size: 14.5px;
 }
 .remember b {

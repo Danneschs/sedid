@@ -1,8 +1,10 @@
 import { Fragment, useLayoutEffect, useRef, type Ref } from "react";
 import { cs } from "../../cs";
-import { IconButton } from "../../shared/components/ui/IconButton";
-import { Icon } from "../../shared/components/ui/Icon";
 import { StepExplain } from "../../shared/components/StepExplain";
+import { Button } from "../../shared/components/ui/Button";
+import { Icon } from "../../shared/components/ui/Icon";
+import { IconButton } from "../../shared/components/ui/IconButton";
+import { NewlineText } from "../../shared/components/ui/NewlineText";
 import type { PlayerData, Segment } from "../frames";
 import s from "./Player.module.css";
 
@@ -197,25 +199,19 @@ export function Player({
 						<IconButton
 							icon="restart"
 							label={t.first}
-							className={s.btn}
+							variant="filled"
 							disabled={!data}
 							onClick={onFirst}
 						/>
-						<IconButton
-							icon="stepBack"
-							label={t.prev}
-							className={s.btn}
-							disabled={!data}
-							onClick={onPrev}
-						/>
+						<IconButton icon="stepBack" label={t.prev} variant="filled" disabled={!data} onClick={onPrev} />
 						<IconButton
 							icon={playing ? "pause" : "play"}
 							label={playing ? t.pause : t.play}
-							className={`${s.btn} ${s.play}`}
+							variant="primary"
 							disabled={!data}
 							onClick={onToggle}
 						/>
-						<IconButton icon="step" label={t.next} className={s.btn} disabled={!data} onClick={onNext} />
+						<IconButton icon="step" label={t.next} variant="filled" disabled={!data} onClick={onNext} />
 						{data && (
 							<span className={s.dots} aria-hidden="true">
 								{data.frames.map((_, i) => (
@@ -225,10 +221,9 @@ export function Player({
 						)}
 					</>
 				)}
-				<button type="button" className={s.try} onClick={onTry}>
+				<Button variant="soft" size="sm" iconEnd="step" className={s.try} onClick={onTry}>
 					{t.try}
-					<Icon name="step" size={16} />
-				</button>
+				</Button>
 			</div>
 		</div>
 	);
@@ -256,14 +251,16 @@ function Space({
 						? segments.map((seg, i) =>
 								seg.kind === "removed" ? (
 									<del key={i} className={s.removed}>
-										{breaks(seg.text)}
+										<NewlineText text={seg.text} />
 									</del>
 								) : seg.kind === "added" ? (
 									<ins key={i} className={s.added}>
-										{breaks(seg.text)}
+										<NewlineText text={seg.text} />
 									</ins>
 								) : (
-									<Fragment key={i}>{breaks(seg.text)}</Fragment>
+									<Fragment key={i}>
+										<NewlineText text={seg.text} />
+									</Fragment>
 								),
 							)
 						: cs.state.empty}
@@ -271,23 +268,6 @@ function Space({
 			</div>
 		</>
 	);
-}
-
-/** Text with every newline drawn as ↵ before the real line break. */
-function breaks(text: string) {
-	return text.split("\n").map((part, i) => (
-		<Fragment key={i}>
-			{i > 0 && (
-				<>
-					<span className={s.nl} aria-hidden="true">
-						↵
-					</span>
-					{"\n"}
-				</>
-			)}
-			{part}
-		</Fragment>
-	));
 }
 
 /** Flies a fixed-position copy of text from one element onto the first target; the returned stop cancels it and removes the copy. */

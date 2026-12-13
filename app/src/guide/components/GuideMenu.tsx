@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { cs } from "../../cs";
 import { routes } from "../../routes";
@@ -14,7 +14,7 @@ import s from "./GuideMenu.module.css";
 export function GuideMenu({ lessons, current }: { lessons: string[]; current: GuideLocation }) {
 	const [open, setOpen] = useState(false);
 	const close = () => setOpen(false);
-	const item = (to: string, key: string, on: boolean, mark: string | null, label: React.ReactNode) => (
+	const item = (to: string, key: string, on: boolean, mark: string | null, label: ReactNode) => (
 		<Link
 			key={key}
 			to={to}

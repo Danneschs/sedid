@@ -42,6 +42,29 @@
 	background: var(--sunken);
 }
 
+.filled {
+	background: var(--sunken);
+	color: var(--ink);
+}
+.filled:hover:not(:disabled) {
+	background: var(--rule);
+}
+.filled:not(:disabled) svg {
+	color: var(--graphite);
+}
+
+/* Disabled, it turns into a filled one */
+.primary {
+	background: var(--signal);
+	color: var(--surface);
+}
+.primary:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--signal) 85%, var(--ink));
+}
+.primary:disabled {
+	background: var(--sunken);
+}
+
 /* Rows that hold a small button already turn --sunken on hover */
 .ghost.sm:hover:not(:disabled) {
 	background: var(--rule);

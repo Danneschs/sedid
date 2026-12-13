@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import { Inline } from "./Inline";
 import s from "./RefTable.module.css";
 
 /** Reference table: every cell but the last is syntax (code), the last is the explanation. `head` labels the columns. */
 export function RefTable({ rows, head }: { rows: string[][]; head?: string[] }) {
 	const cols = (rows[0] ?? head ?? []).length - 1;
-	const grid = { "--code-cols": cols } as React.CSSProperties;
+	const grid = { "--code-cols": cols } as CSSProperties;
 	return (
 		<div className={s.table} style={grid}>
 			{head && (
