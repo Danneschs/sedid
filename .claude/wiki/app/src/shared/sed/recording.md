@@ -1,6 +1,6 @@
 # src/shared/sed/recording.ts
 
-Turns a parsed trace ([trace](trace.md)) into the sed state after every step. Pure, no I/O. The debugger's stepping is to be built on it. Types: [types](types.md). Tested by [recording.test](../../../tests/recording.test.md) through [recordArgs](../../../tests/recordArgs.md).
+Turns a parsed trace ([trace](trace.md)) into the sed state after every step. Pure, no I/O. The debugger's stepping and the guide's player are built on it. Types: [types](types.md). Tested by [recording.test](../../../tests/recording.test.md) through [recordArgs](../../../tests/recordArgs.md).
 
 ## Exports
 
