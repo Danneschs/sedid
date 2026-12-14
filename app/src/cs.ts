@@ -89,6 +89,24 @@ export const cs = {
 
 	placeholder: "Připravujeme.",
 
+	/** The share modal (navbar link icon). */
+	share: {
+		text: "Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.",
+		link: "Odkaz ke sdílení",
+		copy: "Kopírovat",
+		copied: "Zkopírováno",
+		copyFailed: "Prohlížeč kopírování nedovolil. Označ odkaz a zkopíruj ho ručně (Ctrl+C).",
+		/** Instead of the link when the tabs do not fit; mb = the limit. */
+		tooLarge: (mb: number) =>
+			`Soubory jsou na odkaz příliš velké: odkaz unese nejvýš ${mb} MB textu. Zmenši je, nebo je pošli jinak.`,
+		/** The debugger's idle panel after opening a link over the limit. */
+		opened: {
+			tooLargeTitle: "Odkaz je příliš velký",
+			tooLarge: (mb: number) =>
+				`Data v odkazu mají po rozbalení víc než ${mb} MB, proto se neotevřela. Máš tu své uložené soubory.`,
+		},
+	},
+
 	idle: {
 		title: "Zatím nic neběželo",
 		text: "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space.",

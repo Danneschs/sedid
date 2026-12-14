@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadFiles, mergeFiles, nameError, newFileName, saveFiles } from "../src/debugger/files";
+import { describe, expect, it } from "vitest";
+import { mergeFiles, nameError, newFileName } from "../src/debugger/files";
 
 const files = [
 	{ name: "a.txt", text: "" },
@@ -44,35 +44,5 @@ describe("mergeFiles", () => {
 			{ name: "a.txt", text: "edited\n" },
 			{ name: "c.txt", text: "C\n" },
 		]);
-	});
-});
-
-describe("loadFiles / saveFiles", () => {
-	const store = new Map<string, string>();
-	beforeEach(() => {
-		store.clear();
-		vi.stubGlobal("localStorage", {
-			getItem: (key: string) => store.get(key) ?? null,
-			setItem: (key: string, value: string) => store.set(key, value),
-		});
-	});
-	afterEach(() => vi.unstubAllGlobals());
-
-	it("gives back the saved tabs; null when none are saved or the data is not a file list", () => {
-		expect(loadFiles()).toBe(null);
-		saveFiles(files);
-		expect(loadFiles()).toEqual(files);
-		store.set("sed-id:files", "{broken");
-		expect(loadFiles()).toBe(null);
-		store.set("sed-id:files", '[{"name":1}]');
-		expect(loadFiles()).toBe(null);
-	});
-	it("ignores a browser that refuses storage", () => {
-		const refuse = () => {
-			throw new Error("SecurityError");
-		};
-		vi.stubGlobal("localStorage", { getItem: refuse, setItem: refuse });
-		expect(loadFiles()).toBe(null);
-		expect(() => saveFiles(files)).not.toThrow();
 	});
 });

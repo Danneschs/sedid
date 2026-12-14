@@ -1,0 +1,23 @@
+/* The link and its copy button on one line */
+.row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+/* One line of the link; the field scrolls, a click selects it all */
+.link {
+	flex: 1;
+	min-width: 0;
+	height: var(--h-ctl);
+	padding: 0 12px;
+	border: 1px solid var(--rule-strong);
+	border-radius: var(--r-control);
+	background: var(--sunken);
+	color: var(--ink);
+	font: 13px var(--font-mono);
+}
+
+.failed {
+	color: var(--stop);
+}
