@@ -154,7 +154,7 @@ app/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
       useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
       view.ts                    toRun, terminalEntry, steppingEntry: what the components show from a run
-      files.ts                   nameError, newFileName, mergeFiles: tab helpers; loadFiles, saveFiles: tabs in localStorage
+      files.ts                   nameError, newFileName, mergeFiles: tab helpers
       complete.ts                complete: Tab completion of the prompt (sed, file names)
       components/                visual parts of the debugger window
         ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
