@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { record } from "../shared/sed/record";
 import type { Recording, SedFile, StepState } from "../shared/sed/types";
 import { complete } from "./complete";
@@ -14,9 +14,9 @@ const CLEAR_COMMANDS = ["clear", "cls"];
 
 /**
  * The debugger's state and logic: files, terminal and the run being stepped. DebuggerPage shows `view` and
- * passes the callbacks on to the components.
+ * passes the callbacks on to the components. `startCommand` (an example opened with the page) runs once on mount.
  */
-export function useDebugger(initialFiles: SedFile[]) {
+export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 	// --- Files ---
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFile, setActiveFile] = useState(initialFiles[0]?.name ?? "");
@@ -79,6 +79,14 @@ export function useDebugger(initialFiles: SedFile[]) {
 		setEntries([...entries, entry]);
 		setBusy(false);
 	}
+
+	// a ref, not state: StrictMode mounts twice in development and the command must run only once
+	const started = useRef(false);
+	useEffect(() => {
+		if (!startCommand || started.current) return;
+		started.current = true;
+		void runCommand(startCommand);
+	});
 
 	/** Runs what is typed in the prompt. */
 	function submit() {
