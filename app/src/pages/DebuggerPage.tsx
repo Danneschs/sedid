@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { cs } from "../cs";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
@@ -6,6 +7,7 @@ import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
 import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
+import { loadFiles, saveFiles } from "../debugger/files";
 import { useDebugger } from "../debugger/useDebugger";
 import s from "./DebuggerPage.module.css";
 
@@ -15,10 +17,13 @@ const START_FILES = [{ name: "vstup.txt", text: "kočka leží na okně\npes sp�
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
  * the current step, program and steps on the right. useDebugger holds the state and runs sed.
+ * The tabs saved in localStorage open (START_FILES on the first visit); every change of the tabs is saved.
  */
 export default function DebuggerPage() {
-	const d = useDebugger(START_FILES);
-	const { run } = d.view;
+	const [startFiles] = useState(() => loadFiles() ?? START_FILES);
+	const d = useDebugger(startFiles);
+	const { run, files } = d.view;
+	useEffect(() => saveFiles(files), [files]);
 
 	return (
 		<div className={s.page}>
