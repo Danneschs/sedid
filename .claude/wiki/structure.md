@@ -75,7 +75,7 @@ Repo root files:
 | Favicon | `app/public/favicon.svg` |
 | Design tokens | `app/src/theme.css` |
 | UI texts, sed command table | `app/src/cs.ts` |
-| Browser storage | none |
+| Browser storage | `localStorage` key `sed-id:files`: the debugger's file tabs ([files](app/src/debugger/files.md)) |
 | Env vars | none |
 
 ### Source tree
@@ -133,7 +133,7 @@ app/
       types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
       useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
       view.ts                    toRun, terminalEntry, steppingEntry: what the components show from a run
-      files.ts                   nameError, newFileName, mergeFiles: tab helpers
+      files.ts                   nameError, newFileName, mergeFiles: tab helpers; loadFiles, saveFiles: tabs in localStorage
       complete.ts                complete: Tab completion of the prompt (sed, file names)
       components/                visual parts of the debugger window
         ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
