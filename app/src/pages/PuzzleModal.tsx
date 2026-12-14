@@ -14,8 +14,7 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 		<Sheet open={open} label={cs.puzzle.title} size="large" onClose={onClose}>
 			<SheetCard title={cs.puzzle.title} closeLabel={cs.puzzle.close} onClose={onClose}>
 				<div className={s.canvas}>
-					<BlocklyWorkspace onChange={setScript} />
-					{!script && <p className={s.hint}>{cs.puzzle.emptyCanvas}</p>}
+					<BlocklyWorkspace onChange={setScript} resizeLabel={cs.puzzle.resizePalette} />
 				</div>
 				<section className={s.result} aria-label={cs.puzzle.result}>
 					<h3>{cs.puzzle.result}</h3>

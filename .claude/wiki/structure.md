@@ -108,8 +108,8 @@ app/
     puzzle/                      Skládačka section only
       blockSpec.ts               types of a block spec (params, code), defineBlock helper
       blockSpecs.ts              the one table of puzzle commands (all 34)
-      SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, theme, script; shellCommand
-      BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace, onChange(script)
+      SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand
+      BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script)
     debugger/
       sed/
         sed.d.mts                types of the generated loader

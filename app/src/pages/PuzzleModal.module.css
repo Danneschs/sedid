@@ -1,20 +1,8 @@
 .canvas {
-	position: relative;
 	flex: 1;
 	min-height: 0;
 	border: 1px solid var(--rule);
 	border-radius: var(--r-panel);
-}
-
-.hint {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	padding: 0 24px;
-	color: var(--graphite);
-	text-align: center;
-	pointer-events: none; /* drops must reach the workspace under the hint */
 }
 
 .result {

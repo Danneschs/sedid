@@ -19,10 +19,42 @@ const blockType = (command: Command) => `sed_${command}`;
 /** Label field showing command code on a block. */
 const codeLabel = (text: string) => ({ type: "field_label", text, class: CODE_CLASS });
 
+/** Zoom of the block box (flyout) and the starting zoom of the canvas. */
+export const BLOCK_SCALE = 1.1;
+
+/** Block box (flyout) with a fixed zoom and an optional width set by the user. */
+class PaletteFlyout extends Blockly.VerticalFlyout {
+	/** Width in px chosen by the user; undefined = Blockly's width (fits the widest block). */
+	fixedWidth?: number;
+
+	// Zooming the canvas must not resize the box with the blocks.
+	override getFlyoutScale() {
+		return BLOCK_SCALE;
+	}
+
+	// Blockly sets the width to fit the widest block on every reflow; a user width replaces it afterwards.
+	protected override reflowInternal_() {
+		super.reflowInternal_();
+		if (this.fixedWidth === undefined || this.width_ === this.fixedWidth) return;
+		this.width_ = this.fixedWidth;
+		this.position();
+		this.targetWorkspace.resizeContents();
+		this.targetWorkspace.recordDragTargets();
+	}
+}
+
+/** The block box of a workspace injected with `sedBlocks.plugins`. */
+const paletteOf = (workspace: Blockly.WorkspaceSvg) => workspace.getFlyout() as PaletteFlyout;
+
+/** Current value of a design token from theme.css. */
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
 /** The only place that talks to Blockly: registers a block and its code for every spec. */
 export class SedBlocks {
 	/** Flyout with every registered block, in palette order. */
 	readonly toolbox: Blockly.utils.toolbox.ToolboxInfo;
+	/** Inject plugins: the block box with a fixed zoom. */
+	readonly plugins = { flyoutsVerticalToolbox: PaletteFlyout };
 	private readonly commands: Command[];
 	private readonly generator = new Blockly.CodeGenerator("sed");
 	private cachedTheme?: Blockly.Theme;
@@ -47,8 +79,6 @@ export class SedBlocks {
 	/** Blockly theme from the design tokens; read on first use, when theme.css is loaded. */
 	theme() {
 		if (this.cachedTheme) return this.cachedTheme;
-		const css = getComputedStyle(document.documentElement);
-		const token = (name: string) => css.getPropertyValue(name).trim();
 		// Only groups that have blocks: Blockly rejects an empty color, and --g-* exists only for those.
 		const usedGroups = [...new Set(this.commands.map(groupOf))];
 		this.cachedTheme = Blockly.Theme.defineTheme("sedid", {
@@ -63,6 +93,23 @@ export class SedBlocks {
 			fontStyle: { family: token("--font-ui"), weight: "500", size: 11 },
 		});
 		return this.cachedTheme;
+	}
+
+	/** Grid of small crosses on the canvas (not drawn in the block box), colored from the design tokens. */
+	grid() {
+		return { spacing: 24, length: 3, colour: token("--rule-strong"), snap: false };
+	}
+
+	/** Current width of the block box in px. */
+	paletteWidth(workspace: Blockly.WorkspaceSvg) {
+		return paletteOf(workspace).getWidth();
+	}
+
+	/** Sets the width of the block box in px; wider blocks are cut off at its edge. */
+	setPaletteWidth(workspace: Blockly.WorkspaceSvg, width: number) {
+		const palette = paletteOf(workspace);
+		palette.fixedWidth = width;
+		palette.reflow();
 	}
 
 	/** sed script built from the workspace: stacks on separate lines, "" for an empty workspace. */

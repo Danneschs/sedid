@@ -1,11 +1,18 @@
 # src/puzzle/BlocklyWorkspace.tsx
 
-React host for a Blockly workspace. Fills its parent. Styles: [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md).
+React host for a Blockly workspace with a divider that resizes the block box (flyout). Fills its parent. Styles: [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md).
 
-## `BlocklyWorkspace({ onChange? })`
+## Constants (private)
+- `MIN_PALETTE = 120`, `MIN_CANVAS = 200` — narrowest block box and narrowest canvas beside it (px); the divider is clamped to `[MIN_PALETTE, host width − MIN_CANVAS]` (at least `MIN_PALETTE`).
+- `KEY_STEP = 16` — px moved per arrow key on the divider.
+
+## `BlocklyWorkspace({ onChange?, resizeLabel })`
 - `onChange?: (script: string) => void` — called with `sedBlocks.script(workspace)` ([SedBlocks.md](SedBlocks.md)) after every non-UI Blockly event (create, delete, move, field change); not called on mount (initial script is `""` in the parent).
-- Mount effect (runs once): `Blockly.inject(div, options)`, adds the change listener; cleanup `workspace.dispose()` (also handles React StrictMode double mount).
-- Inject options: `toolbox: sedBlocks.toolbox`, `theme: sedBlocks.theme()`, `renderer: 'thrasos'`, `trashcan: true`, `sounds: false`, `move` {scrollbars, drag, wheel}, `zoom` {controls, `startScale: 1.1`}.
+- `resizeLabel: string` — `aria-label` of the divider.
+- Mount effect (runs once): `Blockly.inject(div, options)`, adds the change listener, stores the workspace in a ref and the block box width (`sedBlocks.paletteWidth`) in state `paletteWidth`; cleanup clears the ref and calls `workspace.dispose()` (also handles React StrictMode double mount).
+- Inject options: `toolbox: sedBlocks.toolbox`, `plugins: sedBlocks.plugins` (block box with a fixed zoom and settable width), `grid: sedBlocks.grid()`, `theme: sedBlocks.theme()`, `renderer: 'thrasos'`, `trashcan: true`, `sounds: false`, `move` {`scrollbars: true`, `drag: true`, `wheel: false`}, `zoom` {`controls: true`, `wheel: true`, `startScale: BLOCK_SCALE` (1.1)}.
+- Result: the canvas moves by dragging with the left mouse button; the mouse wheel and the +/− buttons zoom only the canvas; the block box keeps its zoom. Scrollbars must be on, because Blockly allows dragging the canvas only with scrollbars (`parseMoveOptions`: `drag` is `false` without them); they are hidden by CSS. Wheel move is off, because with it on Blockly zooms only with Ctrl.
+- Divider: rendered once `paletteWidth > 0`, at `left: paletteWidth` over the host. `role="separator"`, `aria-orientation="vertical"`, `aria-valuenow` = width, `tabIndex 0`. Pointer down captures the pointer; pointer move (while captured) resizes to the pointer x relative to the host; ←/→ change the width by `KEY_STEP`. Resizing clamps, rounds, calls `sedBlocks.setPaletteWidth` and updates `paletteWidth`. The width is not stored anywhere (a new modal starts with Blockly's width).
 - The latest `onChange` is kept in a ref, so a new callback does not re-inject.
 - Blockly's widget/dropdown/tooltip divs are placed in the workspace's injection div (Blockly default), so text editing works inside the modal `<dialog>`.
 

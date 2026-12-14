@@ -1,16 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import * as Blockly from "blockly/core";
-import { sedBlocks } from "./SedBlocks";
+import { BLOCK_SCALE, sedBlocks } from "./SedBlocks";
 import s from "./BlocklyWorkspace.module.css";
 
 type BlocklyWorkspaceProps = {
 	/** Called with the generated sed script after every change of the blocks ("" when the workspace is empty). */
 	onChange?: (script: string) => void;
+	/** Accessible label of the divider that resizes the block box. */
+	resizeLabel: string;
 };
 
-/** Blockly workspace with the sed block flyout on the left; fills its parent. */
-export function BlocklyWorkspace({ onChange }: BlocklyWorkspaceProps) {
+/** Narrowest block box and narrowest canvas left beside it, in px. */
+const MIN_PALETTE = 120;
+const MIN_CANVAS = 200;
+/** Arrow key step of the divider in px. */
+const KEY_STEP = 16;
+
+/** Blockly workspace with the sed block box on the left and a divider that resizes it; fills its parent. */
+export function BlocklyWorkspace({ onChange, resizeLabel }: BlocklyWorkspaceProps) {
 	const host = useRef<HTMLDivElement>(null);
+	const workspaceRef = useRef<Blockly.WorkspaceSvg>(null);
+	/** Width of the block box in px (where the divider is drawn); 0 until the workspace exists. */
+	const [paletteWidth, setPaletteWidth] = useState(0);
 	// The workspace is injected once; the latest callback is read through a ref.
 	const onChangeRef = useRef(onChange);
 	useEffect(() => {
@@ -21,19 +32,70 @@ export function BlocklyWorkspace({ onChange }: BlocklyWorkspaceProps) {
 		if (!host.current) return;
 		const workspace = Blockly.inject(host.current, {
 			toolbox: sedBlocks.toolbox,
+			plugins: sedBlocks.plugins,
+			grid: sedBlocks.grid(),
 			theme: sedBlocks.theme(),
 			renderer: "thrasos",
 			trashcan: true,
 			sounds: false,
-			move: { scrollbars: true, drag: true, wheel: true },
-			zoom: { controls: true, startScale: 1.1 },
+			// Blockly allows dragging the canvas only with scrollbars on; they are hidden in the CSS.
+			// The wheel zooms (with wheel scrolling on, Blockly would zoom only with Ctrl).
+			move: { scrollbars: true, drag: true, wheel: false },
+			zoom: { controls: true, wheel: true, startScale: BLOCK_SCALE },
 		});
 		workspace.addChangeListener((event) => {
 			if (event.isUiEvent) return;
 			onChangeRef.current?.(sedBlocks.script(workspace));
 		});
-		return () => workspace.dispose();
+		workspaceRef.current = workspace;
+		setPaletteWidth(sedBlocks.paletteWidth(workspace));
+		return () => {
+			workspaceRef.current = null;
+			workspace.dispose();
+		};
 	}, []);
 
-	return <div ref={host} className={s.workspace} />;
+	/** Moves the divider to `width` px from the left edge, kept between the minimum box and canvas widths. */
+	const resize = (width: number) => {
+		const workspace = workspaceRef.current;
+		if (!workspace || !host.current) return;
+		const max = Math.max(MIN_PALETTE, host.current.clientWidth - MIN_CANVAS);
+		const clamped = Math.round(Math.min(Math.max(width, MIN_PALETTE), max));
+		sedBlocks.setPaletteWidth(workspace, clamped);
+		setPaletteWidth(clamped);
+	};
+
+	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+		e.currentTarget.setPointerCapture(e.pointerId);
+	};
+	const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+		if (!e.currentTarget.hasPointerCapture(e.pointerId) || !host.current) return;
+		resize(e.clientX - host.current.getBoundingClientRect().left);
+	};
+	const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+		const step = { ArrowLeft: -KEY_STEP, ArrowRight: KEY_STEP }[e.key];
+		if (step === undefined) return;
+		e.preventDefault();
+		resize(paletteWidth + step);
+	};
+
+	return (
+		<div className={s.root}>
+			<div ref={host} className={s.workspace} />
+			{paletteWidth > 0 && (
+				<div
+					className={s.divider}
+					style={{ left: paletteWidth }}
+					role="separator"
+					aria-orientation="vertical"
+					aria-label={resizeLabel}
+					aria-valuenow={paletteWidth}
+					tabIndex={0}
+					onPointerDown={onPointerDown}
+					onPointerMove={onPointerMove}
+					onKeyDown={onKeyDown}
+				/>
+			)}
+		</div>
+	);
 }
