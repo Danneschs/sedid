@@ -98,6 +98,9 @@ export function useDebugger(initialFiles: SedFile[]) {
 		return i < 0 ? last : i;
 	}
 
+	/** Adds or removes the breakpoint on command `index` of the program. */
+	const toggleBreakpoint = (index: number) => setBreakpoints(toggle(breakpoints, index));
+
 	const controls = {
 		/** The typed command, or the last one again when nothing is typed. */
 		onRun: () => {
@@ -128,13 +131,15 @@ export function useDebugger(initialFiles: SedFile[]) {
 		return () => clearTimeout(timer);
 	}, [playing, step, last, speed]);
 
-	// Shortcuts the toolbar shows. Enter in the terminal prevents the default, so Ctrl+Enter there runs only once.
+	// Shortcuts the toolbar and the program show. Enter in the terminal prevents the default, so Ctrl+Enter there runs only once.
 	useEffect(() => {
 		function onKey(e: KeyboardEvent) {
 			if (e.defaultPrevented) return;
 			if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) controls.onRun();
 			else if (run && e.key === "F10") (e.shiftKey ? controls.onStepBack : controls.onStep)();
 			else if (run && e.key === "F5") controls.onToBreakpoint();
+			// F9 toggles the breakpoint on the current command; read and end-of-cycle steps have none
+			else if (run?.current.command !== undefined && e.key === "F9") toggleBreakpoint(run.current.command);
 			else return;
 			e.preventDefault();
 		}
@@ -202,7 +207,7 @@ export function useDebugger(initialFiles: SedFile[]) {
 				return null;
 			},
 		},
-		onToggleBreakpoint: (index: number) => setBreakpoints(toggle(breakpoints, index)),
+		onToggleBreakpoint: toggleBreakpoint,
 		onToggleCycle: (cycle: number) => setExpanded(toggle(expanded, cycle)),
 	};
 }
