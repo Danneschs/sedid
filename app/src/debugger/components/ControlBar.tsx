@@ -31,27 +31,31 @@ const SPEED = { min: 1, max: 20 };
 // shortcut: with more cycles the pieces get thinner than the gaps between them, so the track is one piece; show only some marks if long runs need them
 const MAX_MARKS = 30;
 
-type Piece = { grow: number; fill: number; now: boolean };
+type Piece = { left: string; right: string; fill: number; now: boolean };
 
 /**
- * The slider track cut into one piece per cycle. Piece widths are in steps and put each boundary halfway between
- * the last step of one cycle and the first of the next (the first and last piece lose half a step to the ends,
- * where the thumb stops). fill = how much of the piece lies before the thumb, now = the thumb is in this piece.
+ * The slider track cut into one piece per cycle. A piece runs from the thumb position of the cycle's first step to
+ * that of its last, so on those steps the thumb sits exactly on the piece's end; the gap between pieces is the one
+ * step between cycles, at least 2px. fill = how much of the piece lies before the thumb, now = the thumb is on it.
  */
 function pieces(position: ControlBarProps["position"]): Piece[] {
-	if (!position) return [{ grow: 1, fill: 0, now: false }];
+	if (!position || position.total < 2) return [{ left: "0%", right: "0%", fill: 0, now: false }];
 	const { step, total, cycles } = position;
 	const parts = cycles.length && cycles.length <= MAX_MARKS ? cycles : [total];
+	/** Percent of the track at step index n (0 = first step). */
+	const at = (n: number) => (n / (total - 1)) * 100;
 	const thumb = step - 1;
-	let start = 0;
+	let first = 0;
 	return parts.map((steps, i) => {
-		const grow = Math.max(steps - (i === 0 ? 0.5 : 0) - (i === parts.length - 1 ? 0.5 : 0), 0.5);
+		const last = first + steps - 1;
 		const piece = {
-			grow,
-			fill: Math.min(Math.max((thumb - start) / grow, 0), 1),
-			now: parts.length > 1 && thumb >= start && thumb <= start + grow,
+			// when one step is narrower than 2px, the gap after the previous piece would vanish
+			left: i === 0 ? "0%" : `max(${at(first)}%, calc(${at(first - 1)}% + 2px))`,
+			right: `${100 - at(last)}%`,
+			fill: steps > 1 ? Math.min(Math.max((thumb - first) / (steps - 1), 0), 1) : Number(thumb >= first),
+			now: parts.length > 1 && thumb >= first && thumb <= last,
 		};
-		start += grow;
+		first = last + 1;
 		return piece;
 	});
 }
@@ -143,7 +147,13 @@ export function ControlBar({
 							<span
 								key={i}
 								className={`${s.piece} ${piece.now ? s.now : ""}`}
-								style={{ flexGrow: piece.grow, "--fill": `${piece.fill * 100}%` } as CSSProperties}
+								style={
+									{
+										left: piece.left,
+										right: piece.right,
+										"--fill": `${piece.fill * 100}%`,
+									} as CSSProperties
+								}
 							/>
 						))}
 					</div>

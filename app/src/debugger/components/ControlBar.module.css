@@ -70,14 +70,14 @@
 .pieces {
 	position: absolute;
 	inset: 0 7px;
-	display: flex;
-	align-items: center;
-	gap: 2px;
 }
 
+/* Placed by left/right from the component, in the same scale as the thumb; a one-step cycle stays a dot */
 .piece {
-	flex-basis: 0;
-	min-width: 0;
+	position: absolute;
+	top: 50%;
+	translate: 0 -50%;
+	min-width: 4px;
 	height: 4px;
 	border-radius: 2px;
 	background: linear-gradient(to right, var(--signal) var(--fill), var(--rule-strong) var(--fill));
