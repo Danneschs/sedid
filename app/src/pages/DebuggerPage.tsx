@@ -35,11 +35,11 @@ export default function DebuggerPage() {
 	const command = (terminal.find((e) => e.stepping) ?? terminal.at(-1))?.command ?? "";
 	useEffect(() => saveCommand(command), [command]);
 
-	// the hash survives a reload, which would bring the link back over the saved edits
+	// the router keeps state and hash across a reload, which would bring the example back over the saved edits
 	const navigate = useNavigate();
 	useEffect(() => {
-		if (link) void navigate(routes.debugger, { replace: true });
-	}, [link, navigate]);
+		if (example || link) void navigate(routes.debugger, { replace: true });
+	}, [example, link, navigate]);
 
 	// a share link pasted into this tab changes only the hash, which does not reload the page by itself
 	useEffect(() => {
