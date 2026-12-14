@@ -8,7 +8,7 @@ Styles for [Player.md](Player.md). Tokens: [../../theme.md](../../theme.md).
 | `.stage` | everything above the controls: relative flex column, gap 14; defines `--ease-calm` = `cubic-bezier(0.22, 1, 0.36, 1)` (slow, soft landing) for the veil |
 | `.start` | idle start button: absolute, `inset: -8px`, z-index 1, frosted white glass: `linear-gradient(160deg, white 62 % → white 38 %)`, inset 1px white top highlight, `backdrop-filter: blur(1px) saturate(160%)`, radius 12, grid-centred content, pointer (`progress` when disabled); opacity transition 700ms `--ease-calm` |
 | `.gone` | after start: opacity 0, no pointer events, `visibility: hidden` only after the 700ms fade (then out of tab order and accessibility tree) |
-| `.big` | glass disc around the play icon: 76px circle, white 55 %, `backdrop-filter: blur(10px) saturate(180%)`, soft drop shadow + white rim (inset ring and top highlight); icon `--signal`, filled, nudged 4px right (optical center); scale 1.06 on hover; opacity 0.5 when disabled (not while `.gone`); inside `.gone` scales to 1.15 over 700ms `--ease-calm` |
+| `.big` | glass disc around the play icon: 76px circle, white 55 %, `backdrop-filter: blur(10px) saturate(180%)`, soft drop shadow + white rim (inset ring and top highlight); icon `--signal`, filled, not shifted (the `play` path is drawn right of the box center, so the triangle's centroid sits in the middle); scale 1.06 on hover; opacity 0.5 when disabled (not while `.gone`); inside `.gone` scales to 1.15 over 700ms `--ease-calm` |
 | `.head` | wrapping row, gap 8×10, 13px |
 | `.label` | 11.5px, 600, uppercase, letter-spacing 0.04em, `--graphite` (header and column labels) |
 | `.line` | command line chip: `--term-bg` / `--term-ink`, radius `--r-control`, wraps anywhere |
