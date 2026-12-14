@@ -31,34 +31,59 @@ const SPEED = { min: 1, max: 20 };
 // shortcut: with more cycles the pieces get thinner than the gaps between them, so the track is one piece; show only some marks if long runs need them
 const MAX_MARKS = 30;
 
-type Piece = { left: string; right: string; fill: number; now: boolean };
+/** The step slider's native range runs over 0…SCALE, so the thumb can stop at uneven positions. */
+const SCALE = 1000;
+/** Gap between two cycle pieces in SCALE units (about 2px); all gaps together take at most 30 % of the track. */
+const GAP = 12;
+
+/** Keys that move the step slider by steps: its native scale units are not steps. */
+const KEY_STEPS: Record<string, number> = {
+	ArrowRight: 1,
+	ArrowUp: 1,
+	ArrowLeft: -1,
+	ArrowDown: -1,
+	PageUp: 10,
+	PageDown: -10,
+};
+
+type Piece = { left: number; right: number; fill: number; now: boolean };
 
 /**
- * The slider track cut into one piece per cycle. A piece runs from the thumb position of the cycle's first step to
- * that of its last, so on those steps the thumb sits exactly on the piece's end; the gap between pieces is the one
- * step between cycles, at least 2px. fill = how much of the piece lies before the thumb, now = the thumb is on it.
+ * Where every step lies on the slider (0…SCALE) and the track cut into one piece per cycle. Steps of a cycle are
+ * evenly spaced and its piece runs from the first to the last of them, so there the thumb sits exactly on the
+ * piece's end; between cycles there is only a small gap. left/right = percent from the track's ends, fill = how much
+ * of the piece lies before the thumb, now = the thumb is on it.
  */
-function pieces(position: ControlBarProps["position"]): Piece[] {
-	if (!position || position.total < 2) return [{ left: "0%", right: "0%", fill: 0, now: false }];
+function layout(position: ControlBarProps["position"]): { at: number[]; pieces: Piece[] } {
+	if (!position || position.total < 2) return { at: [0], pieces: [{ left: 0, right: 0, fill: 0, now: false }] };
 	const { step, total, cycles } = position;
 	const parts = cycles.length && cycles.length <= MAX_MARKS ? cycles : [total];
-	/** Percent of the track at step index n (0 = first step). */
-	const at = (n: number) => (n / (total - 1)) * 100;
+	const gaps = parts.length - 1;
+	const inner = total - parts.length; // spaces between two steps of the same cycle
+	// only one-step cycles: the gaps are all there is
+	const gap = inner ? Math.min(GAP, (SCALE * 0.3) / Math.max(gaps, 1)) : SCALE / gaps;
+	const unit = inner ? (SCALE - gaps * gap) / inner : 0;
+	const at: number[] = [];
 	const thumb = step - 1;
-	let first = 0;
-	return parts.map((steps, i) => {
-		const last = first + steps - 1;
-		const piece = {
-			// when one step is narrower than 2px, the gap after the previous piece would vanish
-			left: i === 0 ? "0%" : `max(${at(first)}%, calc(${at(first - 1)}% + 2px))`,
-			right: `${100 - at(last)}%`,
+	let x = 0;
+	const pieces = parts.map((steps) => {
+		const first = at.length;
+		for (let k = 0; k < steps; k++) at.push(x + k * unit);
+		const last = at.length - 1;
+		x = at[last] + gap;
+		return {
+			left: (at[first] / SCALE) * 100,
+			right: 100 - (at[last] / SCALE) * 100,
 			fill: steps > 1 ? Math.min(Math.max((thumb - first) / (steps - 1), 0), 1) : Number(thumb >= first),
-			now: parts.length > 1 && thumb >= first && thumb <= last,
+			now: gaps > 0 && thumb >= first && thumb <= last,
 		};
-		first = last + 1;
-		return piece;
 	});
+	return { at, pieces };
 }
+
+/** Index of the step whose slider position is closest to x. */
+const nearest = (at: number[], x: number) =>
+	at.reduce((best, a, i) => (Math.abs(a - x) < Math.abs(at[best] - x) ? i : best), 0);
 
 /** Number of the cycle the step belongs to, counted from 1. */
 function cycleOf(step: number, cycles: number[]) {
@@ -87,6 +112,7 @@ export function ControlBar({
 }: ControlBarProps) {
 	const atStart = !position || position.step <= 1;
 	const atEnd = !position || position.step >= position.total;
+	const { at, pieces } = layout(position);
 	const marks = !!position && position.cycles.length > 1 && position.cycles.length <= MAX_MARKS;
 	const cycle = position?.cycles.length
 		? cs.hero.cycleOf(cycleOf(position.step, position.cycles), position.cycles.length)
@@ -143,14 +169,14 @@ export function ControlBar({
 				{/* The native range sits on top (keyboard, screen readers); the pieces under it are only drawn */}
 				<div className={s.track}>
 					<div className={s.pieces} aria-hidden="true">
-						{pieces(position).map((piece, i) => (
+						{pieces.map((piece, i) => (
 							<span
 								key={i}
 								className={`${s.piece} ${piece.now ? s.now : ""}`}
 								style={
 									{
-										left: piece.left,
-										right: piece.right,
+										left: `${piece.left}%`,
+										right: `${piece.right}%`,
 										"--fill": `${piece.fill * 100}%`,
 									} as CSSProperties
 								}
@@ -167,11 +193,27 @@ export function ControlBar({
 								: undefined
 						}
 						title={marks ? t.cyclesHint : undefined}
-						min={1}
-						max={position?.total ?? 1}
-						value={position?.step ?? 1}
+						min={0}
+						max={SCALE}
+						step="any"
+						value={position ? at[position.step - 1] : 0}
 						disabled={!position}
-						onChange={(e) => onJump?.(Number(e.target.value))}
+						onChange={(e) => onJump?.(nearest(at, Number(e.target.value)) + 1)}
+						onKeyDown={(e) => {
+							if (!position) return;
+							const move = KEY_STEPS[e.key];
+							const to =
+								e.key === "Home"
+									? 1
+									: e.key === "End"
+										? position.total
+										: move
+											? position.step + move
+											: null;
+							if (to === null) return;
+							e.preventDefault();
+							onJump?.(Math.min(Math.max(to, 1), position.total));
+						}}
 					/>
 				</div>
 				{position && (
