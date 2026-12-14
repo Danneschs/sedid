@@ -65,8 +65,7 @@
 	transition: transform var(--t-fast);
 }
 .big svg {
-	margin-left: 4px; /* the triangle's visual center sits right of its box center */
-	fill: currentColor;
+	fill: currentColor; /* the play path is already drawn right of center, so its weight sits in the middle */
 }
 .start:hover:not(:disabled) .big {
 	transform: scale(1.06);
