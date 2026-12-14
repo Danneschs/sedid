@@ -11,6 +11,9 @@
 	font: 13.5px / 1.6 var(--font-mono);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
+	/* the default light scrollbar would stand out on the dark panel */
+	scrollbar-width: thin;
+	scrollbar-color: var(--term-dim) transparent;
 }
 
 .entry {
