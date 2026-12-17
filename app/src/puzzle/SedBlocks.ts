@@ -57,7 +57,6 @@ export class SedBlocks {
 	readonly plugins = { flyoutsVerticalToolbox: PaletteFlyout };
 	private readonly commands: Command[];
 	private readonly generator = new Blockly.CodeGenerator("sed");
-	private cachedTheme?: Blockly.Theme;
 
 	constructor(specs: Partial<Record<Command, BlockSpec>>) {
 		this.commands = groups.flatMap((g): readonly Command[] => palette[g]).filter((cmd) => specs[cmd]);
@@ -76,12 +75,14 @@ export class SedBlocks {
 		this.generator.INDENT = "";
 	}
 
-	/** Blockly theme from the design tokens; read on first use, when theme.css is loaded. */
+	/**
+	 * Blockly theme from the design tokens as they are now: read for every new workspace, so it follows the color
+	 * scheme (the navbar switch is unreachable while the puzzle modal is open).
+	 */
 	theme() {
-		if (this.cachedTheme) return this.cachedTheme;
 		// Only groups that have blocks: Blockly rejects an empty color, and --g-* exists only for those.
 		const usedGroups = [...new Set(this.commands.map(groupOf))];
-		this.cachedTheme = Blockly.Theme.defineTheme("sedid", {
+		return Blockly.Theme.defineTheme("sedid", {
 			name: "sedid",
 			blockStyles: Object.fromEntries(usedGroups.map((g) => [g, { colourPrimary: token(`--g-${g}`) }])),
 			componentStyles: {
@@ -92,7 +93,6 @@ export class SedBlocks {
 			},
 			fontStyle: { family: token("--font-ui"), weight: "500", size: 11 },
 		});
-		return this.cachedTheme;
 	}
 
 	/** Grid of small crosses on the canvas (not drawn in the block box), colored from the design tokens. */

@@ -4,6 +4,7 @@ import { cs } from "./cs";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
 import { routes, type ModalId } from "./routes";
+import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
 import s from "./Grid.module.css";
@@ -27,6 +28,12 @@ const PuzzleModal = lazy(() =>
 export default function Grid() {
 	const [modal, setModal] = useState<ModalId | null>(null);
 	const close = () => setModal(null);
+	const [scheme, setSchemeState] = useState<ColorScheme>(currentScheme);
+	function toggleScheme() {
+		const next = scheme === "dark" ? "light" : "dark";
+		setScheme(next);
+		setSchemeState(next);
+	}
 
 	return (
 		<div className={s.frame}>
@@ -47,6 +54,12 @@ export default function Grid() {
 					</NavTab>
 				</nav>
 				<div className={s.end}>
+					<IconButton
+						variant="round"
+						icon={scheme === "dark" ? "sun" : "moon"}
+						label={scheme === "dark" ? cs.nav.toLight : cs.nav.toDark}
+						onClick={toggleScheme}
+					/>
 					<IconButton variant="round" icon="link" label={cs.nav.share} onClick={() => setModal("share")} />
 					<IconButton variant="round" icon="info" label={cs.nav.about} onClick={() => setModal("about")} />
 				</div>

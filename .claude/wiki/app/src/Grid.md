@@ -4,11 +4,12 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
 
 ## `export default function Grid()`
 - State `modal: ModalId | null` ([routes.md](routes.md)) — at most one modal open; `close()` → `null`.
+- State `scheme: ColorScheme`, initially [currentScheme](shared/colorScheme.md)`()`; `toggleScheme()` switches dark ↔ light with `setScheme` (page attribute + localStorage) and the state.
 - Renders `.frame`:
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").
     - `<nav aria-label={cs.nav.label}>` (centered in the bar): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`; `pointerenter` and `focus` start `loadPuzzle()`, errors ignored, so the click usually finds the code loaded).
-    - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
+    - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): color scheme switch (dark: `sun` "Světlý režim" = `cs.nav.toLight`; light: `moon` "Tmavý režim" = `cs.nav.toDark`; click → `toggleScheme`), `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
   - `.page` > `<Outlet />` — the page of the current route.
   - Modal sections, `onClose = close`: [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md) with `open={modal === id}`; [PuzzleModal](pages/PuzzleModal.md) mounted only while `modal === 'puzzle'` (with `open`), inside `<Suspense fallback={<PuzzleNotice text=cs.puzzle.loading />}>`.
 

@@ -27,7 +27,7 @@ Repo root files:
 ### Purpose
 
 - App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (routes `/guide/*`: 8 lessons with example players run by real sed-wasm; reference), **Debugger** (route `/debugger`, default; terminal runs sed commands on virtual files, the run is stepped through), **Skládačka** (modal opened from the navbar: blocks build a sed command, which can be copied or tried in the debugger), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: navbar, sections, styles; the **debugger** (`DebuggerPage` + `debugger/useDebugger.ts` + `debugger/components/`) runs terminal commands through `record` and steps through the recording (stepping, playback, breakpoints, keyboard shortcuts); files can be added, renamed and removed, and files sed changes (`-i`, `w`) are written back to the tabs; the tabs are kept in localStorage. Sharing by link (navbar) opens the debugger with the saved tabs and runs the last command. The puzzle (Blockly) builds a sed command, copies it, and opens it in the debugger on the saved tabs. The guide's example player runs sed through `record` (`shared/sed/`). Also present: global design tokens, generic UI components in `shared/components/ui/` (`Button`, `IconButton`, `CopyButton`, `Icon`, `Sheet`/`SheetCard`, `ShortcutList`, `Panel`, `Tag`, `NewlineText`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
+- Current state: navbar, sections, styles (dark by default, light switchable in the navbar); the **debugger** (`DebuggerPage` + `debugger/useDebugger.ts` + `debugger/components/`) runs terminal commands through `record` and steps through the recording (stepping, playback, breakpoints, keyboard shortcuts); files can be added, renamed and removed, and files sed changes (`-i`, `w`) are written back to the tabs; the tabs are kept in localStorage. Sharing by link (navbar) opens the debugger with the saved tabs and runs the last command. The puzzle (Blockly) builds a sed command, copies it, and opens it in the debugger on the saved tabs. The guide's example player runs sed through `record` (`shared/sed/`). Also present: global design tokens, generic UI components in `shared/components/ui/` (`Button`, `IconButton`, `CopyButton`, `Icon`, `Sheet`/`SheetCard`, `ShortcutList`, `Panel`, `Tag`, `NewlineText`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -74,9 +74,9 @@ Repo root files:
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
 | Vite config | `app/vite.config.ts` (React plugin, chunk size warning limit) |
 | Favicon | `app/public/favicon.svg` |
-| Design tokens | `app/src/theme.css` |
+| Design tokens | `app/src/theme.css` (dark in `:root`, light in `:root[data-theme="light"]`) |
 | UI texts, sed command table | `app/src/cs.ts` |
-| Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs) and `sed-id:command` (the command a share link runs), both in [session](app/src/shared/session.md) |
+| Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs) and `sed-id:command` (the command a share link runs), both in [session](app/src/shared/session.md); `sed-id:theme` (`"light"`/`"dark"`, the color scheme) in [colorScheme](app/src/shared/colorScheme.md), also read by `index.html` |
 | Share link | `/debugger#s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |
 
@@ -84,7 +84,7 @@ Repo root files:
 
 ```
 app/
-  index.html                     the only HTML entry, mounts /src/main.tsx
+  index.html                     the only HTML entry, mounts /src/main.tsx; applies a saved light scheme before paint
   vite.config.ts                 Vite config: React plugin, chunk size warning limit
   tests/
     inline.test.ts               parseInline cases (Vitest)
@@ -107,7 +107,7 @@ app/
     Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, icons), page (<Outlet/>), modals
     routes.ts                    URL paths of the routed sections, ModalId
     cs.ts                        all Czech UI texts, sed command names/explanations, arg labels
-    theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
+    theme.css                    global: design tokens (dark default, light override), fonts, reset, focus ring, reduced motion
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem: menu, lessons with played examples, reference topics
       DebuggerPage.tsx / .module.css  Debugger: two-column layout over useDebugger
@@ -115,6 +115,7 @@ app/
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx / .module.css  Sdílet odkazem: share link of the saved tabs + last command, copy button
     shared/                      used by 2+ sections
+      colorScheme.ts             dark/light color scheme: current, switch and save
       session.ts                 START_FILES, saved tabs and command (localStorage); share link build/read
       components/
         StepExplain.tsx / .module.css  what a step did in words: read, end of cycle, command
@@ -177,7 +178,7 @@ app/
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
 - `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md) ([css](app/src/pages/ShareModal.module.md))
-- `app/src/shared/`: [session](app/src/shared/session.md), [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [TryButton](app/src/shared/components/TryButton.md), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
+- `app/src/shared/`: [colorScheme](app/src/shared/colorScheme.md), [session](app/src/shared/session.md), [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [TryButton](app/src/shared/components/TryButton.md), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
 - `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [CopyButton](app/src/shared/components/ui/CopyButton.md), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [frames](app/src/guide/frames.md), [useExample](app/src/guide/useExample.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md)), [RefCommands](app/src/guide/components/RefCommands.md) ([css](app/src/guide/components/RefCommands.module.md)), [LessonBody](app/src/guide/components/LessonBody.md) ([css](app/src/guide/components/LessonBody.module.md)), [Player](app/src/guide/components/Player.md) ([css](app/src/guide/components/Player.module.md))
 - `app/tests/`: [inline.test](app/tests/inline.test.md), [frames.test](app/tests/frames.test.md), [guide.test](app/tests/guide.test.md), [paths.test](app/tests/paths.test.md), [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md), [session.test](app/tests/session.test.md)

@@ -4,32 +4,42 @@
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
-/* SEDid design tokens. Every color has one role, see the comments. */
+/*
+ * SEDid design tokens. Every color has one role, see the comments.
+ * Dark is the default; <html data-theme="light"> (shared/colorScheme.ts) switches the colors to light.
+ */
 :root {
-	/* Neutral surfaces: cool blue-grey "notebook" */
-	--paper: #d9dfe7; /* page background */
-	--surface: #ffffff; /* cards, modals, round buttons */
-	--sunken: #edf0f4; /* sunken: hover backgrounds, keys */
-	--ink: #16191f; /* text */
-	--graphite: #525c68; /* secondary text, icons */
-	--rule: #d3d9e1; /* fine dividers */
-	--rule-strong: #aab4c1; /* disabled buttons */
-	--veil: rgb(22 25 31 / 0.4); /* dimmed, blurred layer under a modal */
+	/* Neutral surfaces: dark blue-grey */
+	--paper: #0f1217; /* page background */
+	--surface: #1a1e25; /* cards, modals, round buttons */
+	--sunken: #242a33; /* sunken: hover backgrounds, keys */
+	--ink: #e4e8ee; /* text */
+	--graphite: #9ba5b3; /* secondary text, icons */
+	--rule: #2d343e; /* fine dividers */
+	--rule-strong: #4b5462; /* disabled buttons */
+	--veil: rgb(0 0 0 / 0.55); /* dimmed, blurred layer under a modal */
 
-	/* The only accent: school ink. Brand, active tab, focus, links. --stop is reserved for breakpoints */
-	--signal: #1d4ea0;
-	--signal-soft: #e3ebf8; /* current line and step */
-	--stop: #c8432c; /* breakpoint */
+	/* The only accent: school ink, lighter on dark. Brand, active tab, focus, links. --stop is reserved for breakpoints */
+	--signal: #7fa6e8;
+	--signal-soft: #1f2d45; /* current line and step */
+	--stop: #ef7a64; /* breakpoint */
 
-	/* Guide: sed's output, the change a step made, the "keep this" box (colors of the approved mockup) */
-	--out-bg: #f1f8f3;
-	--out-ink: #1f5c36;
-	--diff-removed: #fde7a6; /* amber */
-	--diff-added: #c9f0d3; /* green */
-	--remember-bg: #fff8e6; /* pale amber */
+	/* Guide: sed's output, the change a step made, the "keep this" box */
+	--out-bg: #14241a;
+	--out-ink: #9bd9ae;
+	--diff-removed: #5c4614; /* amber */
+	--diff-added: #1f4a2d; /* green */
+	--remember-bg: #2a2416; /* dark amber */
 
-	/* Terminal (dark): sed's command line and output */
-	--term-bg: var(--ink);
+	/* Guide player: frosted glass over a paused example (veil gradient, its top edge, the play disc and its rim) */
+	--glass-from: rgb(26 30 37 / 0.62);
+	--glass-to: rgb(26 30 37 / 0.38);
+	--glass-edge: rgb(255 255 255 / 0.12);
+	--glass-disc: rgb(36 42 51 / 0.6);
+	--glass-rim: rgb(255 255 255 / 0.14);
+
+	/* Terminal (dark in both schemes): sed's command line and output */
+	--term-bg: #0a0c10;
 	--term-ink: #e6e9ee; /* typed text */
 	--term-dim: #8b95a3; /* hints, step info */
 	--term-prompt: #7fa6e8; /* "$" and focus */
@@ -37,7 +47,7 @@
 	--term-error: #ff9b8a; /* sed's error messages */
 	--term-rule: #2a2f38; /* dividers */
 
-	/* Puzzle block colors, one per command group (Group in shared/sed/commands.ts) */
+	/* Puzzle block colors, one per command group (Group in shared/sed/commands.ts); white text on both schemes */
 	--g-edit: #b4531f;
 	--g-print: #1f6f8b;
 	--g-hold: #6b46a8;
@@ -57,18 +67,54 @@
 	--r-chip: 7px;
 	--gap-window: 24px;
 	--h-ctl: 36px;
-	--shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
+	--shadow-zone: 0 1px 2px rgb(0 0 0 / 0.3);
 
 	/* Motion */
 	--t-fast: 120ms;
 	--t-sheet: 160ms;
 
-	color-scheme: light;
+	color-scheme: dark;
 	font: 400 var(--fs-base) / 1.5 var(--font-ui);
 	color: var(--ink);
 	background: var(--paper);
 	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
+}
+
+/* Light colors (the original "notebook" palette); tokens not listed here are the same in both schemes */
+:root[data-theme="light"] {
+	/* Neutral surfaces: cool blue-grey "notebook" */
+	--paper: #d9dfe7;
+	--surface: #ffffff;
+	--sunken: #edf0f4;
+	--ink: #16191f;
+	--graphite: #525c68;
+	--rule: #d3d9e1;
+	--rule-strong: #aab4c1;
+	--veil: rgb(22 25 31 / 0.4);
+
+	--signal: #1d4ea0;
+	--signal-soft: #e3ebf8;
+	--stop: #c8432c;
+
+	/* Colors of the approved mockup */
+	--out-bg: #f1f8f3;
+	--out-ink: #1f5c36;
+	--diff-removed: #fde7a6;
+	--diff-added: #c9f0d3;
+	--remember-bg: #fff8e6;
+
+	--glass-from: rgb(255 255 255 / 0.62);
+	--glass-to: rgb(255 255 255 / 0.38);
+	--glass-edge: rgb(255 255 255 / 0.9);
+	--glass-disc: rgb(255 255 255 / 0.55);
+	--glass-rim: rgb(255 255 255 / 0.7);
+
+	--term-bg: #16191f;
+
+	--shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
+
+	color-scheme: light;
 }
 
 *,
