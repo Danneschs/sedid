@@ -2,7 +2,7 @@ import { groups, palette } from "./commands";
 import type { Trace } from "./trace";
 import type { Cycle, DebugCommand, Recording, SedFile, SourceLine, StepEvent, StepState, StepTag } from "./types";
 
-const known = new Set<string>([...groups.flatMap((g) => palette[g]), "}", "F"]);
+const known = new Set<string>([...groups.flatMap((g) => palette[g]), "}"]);
 
 /** Number of lines of a file's text (a missing final newline still ends the last line). */
 const lineCount = (text: string) => (text === "" ? 0 : text.replace(/\n$/, "").split("\n").length);

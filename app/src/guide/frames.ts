@@ -1,3 +1,4 @@
+import type { Command } from "../shared/sed/commands";
 import type { Recording, StepState } from "../shared/sed/types";
 
 /** Product of the two lengths above which diffText stops comparing and returns one removed+added pair. */
@@ -72,9 +73,9 @@ export function diffText(a: string, b: string): Segment[] {
 }
 
 /** Commands that print the pattern space. */
-const PATTERN_COMMANDS = ["p", "P", "n", "N", "q"];
+const PATTERN_COMMANDS: Command[] = ["p", "P", "n", "N", "q"];
 /** Commands that replace the pattern space instead of editing it: a character diff would show edits sed never made. */
-const REPLACING_COMMANDS = ["n", "g", "x"];
+const REPLACING_COMMANDS: Command[] = ["n", "g", "x"];
 
 /** Frame 0 plus one frame per step, pattern diffed against the previous frame except on replacing steps; showHold = some step changed the hold space. */
 export function frames(recording: Recording): PlayerData {
@@ -86,11 +87,10 @@ export function frames(recording: Recording): PlayerData {
 		const added = output.slice(prev.output.length);
 		const e = step.event;
 		const fromPattern =
-			e.kind === "endCycle" ||
-			(e.kind === "command" && e.command !== null && PATTERN_COMMANDS.includes(e.command));
+			e.kind === "endCycle" || (e.kind === "command" && PATTERN_COMMANDS.some((c) => c === e.command));
 		const replaced =
 			e.kind === "read" ||
-			(e.kind === "command" && !e.skipped && e.command !== null && REPLACING_COMMANDS.includes(e.command));
+			(e.kind === "command" && !e.skipped && REPLACING_COMMANDS.some((c) => c === e.command));
 		prev = {
 			step,
 			output,

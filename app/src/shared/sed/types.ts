@@ -11,8 +11,8 @@ export type SedFile = { name: string; text: string };
 /** Where an input line lies in the files (line from 1). */
 export type SourceLine = { file: string; line: number };
 
-/** Commands the debugger shows: the shared table plus "}" and "F", which the puzzle does not have. */
-export type DebugCommand = Command | "}" | "F";
+/** Commands the debugger shows: the shared table plus "}", which belongs to the { block and is no command of its own. */
+export type DebugCommand = Command | "}";
 
 /**
  * What happened in a step. code = the command as sed printed it, e.g. "1!G"; command null = a letter the debugger has

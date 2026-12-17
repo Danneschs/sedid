@@ -7,7 +7,7 @@ Data types shared by the sed engine and its consumers (the debugger now, the gui
 | `StepTag` | `keyof cs.steps.tags` (`pattern \| hold \| output \| skipped`) | marker of a step in the step list |
 | `SedFile` | `{ name, text }` | virtual file in the files panel |
 | `SourceLine` | `{ file, line }` | where an input line lies in the files, line from 1 |
-| `DebugCommand` | `Command \| "}" \| "F"` | commands the debugger shows: the shared table plus `}` and `F`, which the puzzle does not have |
+| `DebugCommand` | `Command \| "}"` | commands the debugger shows: the shared table plus `}`, which belongs to the `{` block and is no command of its own |
 | `StepEvent` | `{ kind: "read", line }` \| `{ kind: "command", command, code, skipped, noNextLine? }` \| `{ kind: "endCycle" }` | what a step did; `command` is a `DebugCommand` (`Command` from [commands.md](commands.md)) or `null` for a letter the debugger has no text for, `code` the command as sed printed it (e.g. `1!G`), `skipped` = its address did not match; `noNextLine?: "printed" \| "silent"` = an executed `n`/`N` found no next line, so the cycle ended there, with sed printing the pattern space (`printed`) or not (`silent`: `-n`, or `N` with `--posix`); absent otherwise |
 | `Step` | `{ n, event, tags: StepTag[] }` | row of the step list, `n` counts from 1 over the whole run |
 | `Cycle` | `{ n, steps: Step[] }` | steps of one sed cycle |

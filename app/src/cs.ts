@@ -14,7 +14,6 @@ function plural(n: number, one: string, few: string, many: string) {
 // Commands only the debugger shows (the puzzle has no pieces for them), same shape as `commands`
 const debugCommands: Record<Exclude<DebugCommand, Command>, [name: string, explain: string]> = {
 	"}": ["Konec bloku", "uzavře blok příkazů."],
-	F: ["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."],
 };
 
 // Short name and "what the command does" (lowercase, written after a colon following the command code)
@@ -706,6 +705,7 @@ export const cs = {
 				P: "P",
 				l: "l [šířka]",
 				"=": "=",
+				F: "F",
 				h: "h",
 				H: "H",
 				g: "g",
@@ -729,6 +729,7 @@ export const cs = {
 				e: "e [příkaz]",
 				"{": "{ příkazy }",
 				"#": "# komentář",
+				v: "v [verze]",
 			} satisfies Record<Command, string>,
 			examples: refExamples,
 			source: "Podle manuálu GNU sed 4.9, zkráceno a psáno vlastními slovy.",

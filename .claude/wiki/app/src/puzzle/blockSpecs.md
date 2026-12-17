@@ -1,6 +1,6 @@
 # src/puzzle/blockSpecs.ts
 
-The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) (`commands`, `argLabels`). Types: [blockSpec.md](blockSpec.md).
+The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Types: [blockSpec.md](blockSpec.md).
 
 ## Private helpers
 | Helper | Behavior |
