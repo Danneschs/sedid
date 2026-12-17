@@ -1,11 +1,20 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
+import type { FileNameError } from "./debugger/types";
 import type { Command, Group } from "./shared/sed/commands";
+import type { ShellError } from "./shared/sed/shell";
+import type { DebugCommand } from "./shared/sed/types";
 
 /** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
 function plural(n: number, one: string, few: string, many: string) {
 	if (n === 1) return one;
 	return n >= 2 && n <= 4 ? few : many;
 }
+
+// Commands only the debugger shows (the puzzle has no pieces for them), same shape as `commands`
+const debugCommands: Record<Exclude<DebugCommand, Command>, [name: string, explain: string]> = {
+	"}": ["Konec bloku", "uzavře blok příkazů."],
+	F: ["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."],
+};
 
 // Short name and "what the command does" (lowercase, written after a colon following the command code)
 const commands: Record<Command, [name: string, explain: string]> = {
@@ -68,7 +77,7 @@ const argLabels = {
 	v: { version: "Verze" },
 } satisfies Partial<Record<Command, Record<string, string>>>;
 
-/** All UI texts. Several types in debugger/types.ts are derived from its keys. */
+/** All UI texts. StepTag (shared/sed/types.ts) derives from its keys. */
 export const cs = {
 	brand: { mark: "SED", rest: "id" },
 
@@ -83,9 +92,77 @@ export const cs = {
 
 	placeholder: "Připravujeme.",
 
+	/** The share modal (navbar link icon). */
+	share: {
+		text: "Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.",
+		link: "Odkaz ke sdílení",
+		copy: "Kopírovat",
+		copied: "Zkopírováno",
+		copyFailed: "Prohlížeč kopírování nedovolil. Označ odkaz a zkopíruj ho ručně (Ctrl+C).",
+		/** Instead of the link when the tabs do not fit; mb = the limit. */
+		tooLarge: (mb: number) =>
+			`Soubory jsou na odkaz příliš velké: odkaz unese nejvýš ${mb} MB textu. Zmenši je, nebo je pošli jinak.`,
+		/** The debugger's idle panel after opening a link over the limit. */
+		opened: {
+			tooLargeTitle: "Odkaz je příliš velký",
+			tooLarge: (mb: number) =>
+				`Data v odkazu mají po rozbalení víc než ${mb} MB, proto se neotevřela. Máš tu své uložené soubory.`,
+		},
+	},
+
+	idle: {
+		title: "Zatím nic neběželo",
+		text: "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space.",
+	},
+
+	terminal: {
+		title: "Terminál",
+		keys: "Enter spustí · Shift+Enter nový řádek · Tab doplní",
+		/** The clear button; typing clear or cls does the same. */
+		clear: "Vymazat",
+		example: "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt",
+		prompt: "Příkaz sed",
+		stepping: (step: number, total: number) => `krok ${step} z ${total}`,
+		// Why a line was not run (the terminal is not a shell)
+		refusals: {
+			empty: "Prázdný příkaz. Napiš příkaz sed.",
+			unclosedQuote: "Chybí uzavírací apostrof nebo uvozovky.",
+			notSed: "Tady se spouští jen sed: příkaz musí začínat slovem sed.",
+			operator:
+				"Terminál není shell: roury, přesměrování, ;, &, závorky ani víc příkazů za sebou nepodporuje. Spusť jeden příkaz sed.",
+			variable: "Proměnné shellu ($…) terminál nerozvíjí. Dej skript do apostrofů, třeba sed 's/$/!/'.",
+			expansion: "Rozvinutí shellu ($'…', ~, {a,b}) terminál neprovádí. Dej skript do apostrofů.",
+			trailingBackslash: "Příkaz končí zpětným lomítkem, chybí pokračování.",
+		} satisfies Record<ShellError, string>,
+		// Muted line under a run; n = steps recorded
+		notices: {
+			limit: (n: number) =>
+				`Sed zastaven po ${n.toLocaleString("cs")} ${plural(n, "kroku", "krocích", "krocích")} (limit kroků, asi nekonečná smyčka). Kroky do té doby si můžeš projít.`,
+			tooLarge: (n: number) =>
+				`Sed zastaven po ${n.toLocaleString("cs")} ${plural(n, "kroku", "krocích", "krocích")}: vypsal příliš mnoho dat. Kroky do té doby si můžeš projít.`,
+			noInput: "Sed nenačetl žádný řádek vstupu, není co krokovat. Bez jména souboru dostane prázdný vstup.",
+		},
+	},
+
+	files: {
+		label: "Soubory",
+		add: "Soubor",
+		lines: (n: number) => `${n} ${plural(n, "řádek", "řádky", "řádků")}`,
+		empty: "prázdný",
+		rename: "Nové jméno souboru",
+		// Why a new name was refused (shown under the tab)
+		errors: {
+			empty: "Jméno nesmí být prázdné.",
+			slash: "Jméno nesmí obsahovat / ani být . nebo ..",
+			taken: "Soubor s tímto jménem už existuje.",
+		} satisfies Record<FileNameError, string>,
+	},
+
 	toolbar: {
 		run: "Spustit",
 		runKey: "Ctrl+Enter",
+		// On the run button while sed runs
+		running: "Sed běží…",
 		stepping: "Krokování",
 		restart: "Od začátku",
 		stepBack: "Krok zpět",
@@ -99,14 +176,8 @@ export const cs = {
 		play: "Přehrát",
 		pause: "Pozastavit",
 		speed: "Rychlost přehrávání",
-	},
-
-	speeds: { slow: "Pomalu", medium: "Středně", fast: "Rychle" },
-
-	options: {
-		title: "Přepínače",
-		none: "Žádné zapnuté",
-		encoding: "Jak číst znaky",
+		speedValue: (n: number) => `${n} ${plural(n, "krok", "kroky", "kroků")} za sekundu`,
+		cyclesHint: "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu.",
 	},
 
 	// [pill label, explanation]
@@ -120,34 +191,7 @@ export const cs = {
 		sandbox: ["Bezpečný režim", "Zakázat příkazy e, r a w"],
 	},
 
-	encodings: { utf8: "Znaky UTF-8", bytes: "Bajty" },
-
 	zones: { script: "Skript", input: "Vstup", debugger: "Debugger", steps: "Kroky" },
-
-	layout: {
-		dragZone: "Přetažením hlavičky přesuneš zónu jinam",
-		resizeColumns: "Změnit šířku sloupců",
-		resizeZones: "Změnit výšku zón",
-	},
-
-	scriptModeLabel: "Způsob zápisu",
-	scriptModes: { text: "Text", recipes: "Recepty", library: "Knihovna" },
-	inputModeLabel: "Zdroj vstupu",
-	inputModes: { text: "Text", files: "Soubory" },
-	outputModeLabel: "Rozsah výstupu",
-	outputModes: { toStep: "Do kroku", all: "Celý" },
-
-	script: {
-		placeholder: "Napiš skript, třeba s/kočka/pes/",
-		errorAt: (line: number, message: string) => `Chyba ve skriptu na řádku ${line}: ${message}`,
-		gotoLine: "Přejít na řádek",
-		insertRecipe: "Vložit recept",
-		noRecipes: "Recepty tu zatím nejsou.",
-		loadScript: "Načíst skript",
-		saveScript: "Uložit skript",
-		removeScript: "Smazat skript",
-		emptyLibrary: "Zatím nemáš uložený žádný skript.",
-	},
 
 	input: {
 		placeholder: "Napiš text, který má sed zpracovat.",
@@ -158,12 +202,18 @@ export const cs = {
 	},
 
 	hero: {
-		idle: "Napiš skript, zadej vstup a stiskni Spustit.",
 		stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
+		cycleOf: (cycle: number, total: number) => `cyklus ${cycle} z ${total}`,
 		line: (n: number) => `Řádek ${n}`,
 		progress: "Postup krokováním",
 		read: (line: number) => `Načten řádek ${line} do pattern space.`,
 		skipped: "adresa nesedí, příkaz se přeskočí.",
+		// n or N on the last line: no line to read, the cycle ends here (printed = sed printed the pattern space)
+		noNextLine: {
+			printed:
+				"další řádek už není, sed proto vypíše pattern space a ukončí cyklus. Zbytek skriptu se neprovede.",
+			silent: "další řádek už není, sed proto ukončí cyklus bez výpisu. Zbytek skriptu se neprovede.",
+		},
 		endCycle: "Konec cyklu.",
 		changed: (pattern: boolean, hold: boolean) =>
 			pattern && hold
@@ -177,6 +227,7 @@ export const cs = {
 
 	program: {
 		title: "Program",
+		subtitle: "jak ho rozebral sed",
 		empty: "Program se ukáže po spuštění.",
 		breakpoint: (line: number) => `Breakpoint na řádku ${line}`,
 		breakpointKey: "F9",
@@ -217,11 +268,8 @@ export const cs = {
 		text: {
 			stale: "Vstup se od spuštění změnil. Kroky ukazují starý běh.",
 			noStorage: "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží.",
-			recipeInserted: "Recept vložen.",
-			scriptSaved: "Skript uložen.",
 			linkCopied: "Odkaz zkopírován.",
 			runFailed: "Sed skončil s chybou:",
-			demo: "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C.",
 			outputSaved: "Výstup uložen jako soubor vystup.txt.",
 		},
 	},
@@ -270,5 +318,6 @@ export const cs = {
 	},
 
 	commands,
+	debugCommands,
 	argLabels,
 };

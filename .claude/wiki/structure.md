@@ -8,8 +8,8 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 
 | Work folder | What | Wiki |
 |---|---|---|
-| `app/` | SEDid web app (React + Vite + TS): navbar with sections, design tokens, shared modal and button components; puzzle with Blockly blocks for all 34 sed commands generating a sed command; no debugger logic | [app section](#app--sedid-web-app) below, pages under `app/` |
-| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
+| `app/` | SEDid web app (React + Vite + TS): navbar with sections, the debugger (runs sed-wasm, steps through the run), placeholder puzzle and share; design tokens, shared components | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/shared/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
 Repo root files:
@@ -26,8 +26,8 @@ Repo root files:
 
 ### Purpose
 
-- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar: Blockly canvas with a stackable block per sed command (`{` holds inner blocks), shows the generated `sed '…'` command), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: **navbar, sections, styles and a first puzzle**. The puzzle has a block for every sed command (no addresses yet) and generates the command; no debugger, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default; terminal runs sed commands on virtual files, the run is stepped through), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- Current state: navbar, sections, styles; the **debugger** (`DebuggerPage` + `debugger/useDebugger.ts` + `debugger/components/`) runs terminal commands through `record` (`shared/sed/`) and steps through the recording (stepping, playback, breakpoints, keyboard shortcuts); files can be added, renamed and removed, and files sed changes (`-i`, `w`) are written back to the tabs; the tabs are kept in localStorage. Sharing by link (navbar) opens the debugger with the saved tabs and runs the last command. No puzzle. Also present: global design tokens, generic UI components in `shared/components/ui/` (`Button`, `IconButton`, `Icon`, `Sheet`/`SheetCard`, `ShortcutList`, `Panel`, `Tag`, `NewlineText`), all Czech texts, the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which only `runSed` imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -39,29 +39,30 @@ Repo root files:
 | Language | TypeScript ~7.0 (`tsc -b`), `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions` |
 | Build/dev | Vite ^8.3 + `@vitejs/plugin-react` |
 | Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
-| Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/debugger/sed/sed.mjs` |
+| Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/shared/sed/sed.mjs` |
 | Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
 | Puzzle blocks | `blockly` 13.5 (imports `blockly/core` + `blockly/msg/cs`; no library blocks, own `CodeGenerator`) |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
-| Tests | none |
-| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/debugger/sed/`, built by `sed-wasm/build.sh`) |
+| Tests | Vitest (`npm test`), tests in `app/tests/` (included in `tsconfig.app.json`) |
+| sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/shared/sed/`, built by `sed-wasm/build.sh`) |
 
 ### Key concepts
 
 - **Folder rule**: code used by 2+ sections lives in `src/shared/`; code of one section lives in that section's folder (e.g. `debugger/`). Every component has its own `*.module.css` next to it; only `src/theme.css` is global.
 - **Sections and routing** ([app/src/App.md](app/src/App.md)): one section = one file in `src/pages/` (routed pages and modals alike). `App` holds only routes, all inside the layout route `Grid` ([app/src/Grid.md](app/src/Grid.md): navbar + current page + modals; the same on every page). At most one modal is open (`ModalId`, [app/src/routes.md](app/src/routes.md)). Unknown paths redirect to `/debugger`.
-- **Components**: visual only — props for appearance plus optional `onX` callbacks, no app state. Shared ones in `shared/components/`.
+- **Components**: visual only — props for appearance plus optional `onX` callbacks, no app state. Generic building blocks in `shared/components/ui/` (from the start, even with one user); sed-specific shared ones in `shared/components/`.
 - **Texts**: components take data, not sentences; texts and the sed command table come from `cs.ts`.
 
 ### Run flow (commands run in `app/`)
 
 - `npm run dev` → Vite dev server: [app/index.md](app/index.md) → [app/src/main.md](app/src/main.md) → [app/src/App.md](app/src/App.md). `/` redirects to `/debugger`.
 - `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)). Type-checks all of `src/`.
+- `npm test` → `vitest run` (tests in `app/tests/`).
 - `npm run lint` → `oxlint`.
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
 - `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
 - Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
-- Runtime: `main` → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
+- Runtime: `main` (decodes a share link in the hash first) → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
 
 ### Config and data
 
@@ -69,13 +70,14 @@ Repo root files:
 |---|---|
 | npm scripts, deps | `app/package.json` (name `sedid`, private) |
 | TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
-| Lint config | `app/.oxlintrc.json` (ignores generated `src/debugger/sed/sed.mjs`) |
+| Lint config | `app/.oxlintrc.json` (ignores generated `src/shared/sed/sed.mjs`) |
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
 | Vite config | `app/vite.config.ts` |
 | Favicon | `app/public/favicon.svg` |
 | Design tokens | `app/src/theme.css` |
 | UI texts, sed command table | `app/src/cs.ts` |
-| Browser storage | none |
+| Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs) and `sed-id:command` (the command a share link runs), both in [session](app/src/shared/session.md) |
+| Share link | `/debugger#s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |
 
 ### Source tree
@@ -84,6 +86,17 @@ Repo root files:
 app/
   index.html                     the only HTML entry, mounts /src/main.tsx
   vite.config.ts                 Vite config: React plugin only
+  tests/
+    runSed.test.ts               runSed cases against real sed-wasm (Vitest)
+    recordArgs.ts                test helper: runSed + parseTrace + buildRecording on named files
+    record.test.ts               record cases against real sed-wasm (Vitest)
+    recording.test.ts            buildRecording cases against real sed-wasm (Vitest)
+    shell.test.ts                splitCommand accepted/refused tables (Vitest)
+    trace.test.ts                parseTrace on synthetic streams (Vitest)
+    view.test.ts                 toRun, terminalEntry, steppingEntry against real sed-wasm (Vitest)
+    files.test.ts                nameError, newFileName, mergeFiles cases (Vitest)
+    session.test.ts              localStorage and share link cases (Vitest)
+    complete.test.ts             Tab completion cases (Vitest)
   src/
     main.tsx                     bootstrap: theme.css + <BrowserRouter><App/> in StrictMode
     App.tsx                      all routes inside Grid
@@ -93,16 +106,23 @@ app/
     theme.css                    global: design tokens, fonts, reset, focus ring, reduced motion
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
-      DebuggerPage.tsx           Debugger (empty)
+      DebuggerPage.tsx / .module.css  Debugger: two-column layout over useDebugger
       PuzzleModal.tsx / .module.css  Skládačka: Blockly canvas + generated sed command
       AboutModal.tsx             O programu: about text + keyboard shortcuts
-      ShareModal.tsx             Sdílet odkazem (placeholder)
+      ShareModal.tsx / .module.css  Sdílet odkazem: share link of the saved tabs + last command, copy button
     shared/                      used by 2+ sections
+      session.ts                 saved tabs and command (localStorage); share link build/read
       components/
-        Controls.tsx / .module.css   IconButton
-        Icon.tsx                 inline SVG icons: close, link, info
-        List.tsx / .module.css   ShortcutList
-        Sheet.tsx / .module.css  modal <dialog> and SheetCard
+        StepExplain.tsx / .module.css  what a step did in words: read, end of cycle, command
+        ui/                      generic building blocks, no sed or section knowledge
+          Button.tsx / .module.css  pill button with text, optional icons and shortcut hint
+          IconButton.tsx / .module.css  icon-only button
+          Icon.tsx               inline SVG icons
+          ShortcutList.tsx / .module.css  key → action list
+          Sheet.tsx / .module.css  modal <dialog> and SheetCard
+          Panel.tsx / .module.css  card with an optional header, body scrolls by itself
+          Tag.tsx / .module.css    small grey or blue label
+          NewlineText.tsx / .module.css  text with newlines drawn as ↵
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
     puzzle/                      Skládačka section only
@@ -110,20 +130,38 @@ app/
       blockSpecs.ts              the one table of puzzle commands (all 34)
       SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand
       BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script)
-    debugger/
-      sed/
+        types.ts                 SedFile, SourceLine, DebugCommand, StepEvent, StepTag, Step, Cycle, Snapshot, StepState, Recording
         sed.d.mts                types of the generated loader
+        runSed.ts                runSed: runs sed-wasm with trace, files in and out
+        record.ts                record: command line to sed result and recording
+        recording.ts             buildRecording: trace to sed state after every step, cycles, output
+        shell.ts                 splitCommand: terminal line to sed arguments, or a refusal code
+        trace.ts                 parseTrace: trace stream to program, step events with output, limit flag
         sed.mjs, sed.wasm        GNU sed built by sed-wasm/build.sh (generated)
+    debugger/
+      types.ts                   FileNameError, TerminalEntry, CycleRows, Run, DebuggerView
+      useDebugger.ts             useDebugger: state and logic (runs commands, files, stepping, playback, shortcuts)
+      view.ts                    toRun, terminalEntry, steppingEntry: what the components show from a run
+      files.ts                   nameError, newFileName, mergeFiles: tab helpers
+      complete.ts                complete: Tab completion of the prompt (sed, file names)
+      components/                visual parts of the debugger window
+        ControlBar.tsx / .module.css  bar under the navbar: run, stepping, playback, step slider
+        Terminal.tsx / .module.css    dark terminal: command history with sed's output, prompt
+        FileTabs.tsx / .module.css    virtual files in tabs (add, rename, remove, empty state), editor with line numbers and highlighted line
+        StepCard.tsx / .module.css    current step: where, explanation, pattern and hold space
+        Program.tsx / .module.css     sed's parsed commands, current one, breakpoint toggles
+        Steps.tsx / .module.css       steps grouped by cycle, collapsible, current one
 ```
 
 ### Page index
 
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
-- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md) ([css](app/src/pages/PuzzleModal.module.md)), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
-- `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
-- `app/src/puzzle/`: [blockSpec](app/src/puzzle/blockSpec.md), [blockSpecs](app/src/puzzle/blockSpecs.md), [SedBlocks](app/src/puzzle/SedBlocks.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
-- `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
+- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md) ([css](app/src/pages/DebuggerPage.module.md)), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md) ([css](app/src/pages/ShareModal.module.md))
+- `app/src/shared/`: [session](app/src/shared/session.md), [StepExplain](app/src/shared/components/StepExplain.md) ([css](app/src/shared/components/StepExplain.module.md)), [sed/commands](app/src/shared/sed/commands.md), [sed/types](app/src/shared/sed/types.md), [sed/sed.d](app/src/shared/sed/sed.d.md), [sed/runSed](app/src/shared/sed/runSed.md), [sed/record](app/src/shared/sed/record.md), [sed/recording](app/src/shared/sed/recording.md), [sed/shell](app/src/shared/sed/shell.md), [sed/trace](app/src/shared/sed/trace.md)
+- `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md))
+- `app/tests/`: [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md), [session.test](app/tests/session.test.md)
+- `app/src/debugger/`: [types](app/src/debugger/types.md), [useDebugger](app/src/debugger/useDebugger.md), [view](app/src/debugger/view.md), [files](app/src/debugger/files.md), [complete](app/src/debugger/complete.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 
 ---
 
@@ -131,26 +169,28 @@ app/
 
 ### Purpose
 
-Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/debugger/sed/` and committed, so the app build does not need Emscripten.
+Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace, compiled by Emscripten. The result (`sed.mjs`, `sed.wasm`) is copied to `app/src/shared/sed/` and committed, so the app build does not need Emscripten.
 
 | File | What |
 |---|---|
-| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/debugger/sed/` |
-| `trace.patch` | changes `sed/execute.c` only |
+| `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/shared/sed/` |
+| `trace.patch` | changes `sed/execute.c` (the trace) and `sed/compile.c` (keeps label names when `SED_TRACE` is set, as `--debug` does); both files carry a GPL modification notice |
 
-Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.
+Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. The patch is applied only to a freshly downloaded tree: after changing `trace.patch`, delete `sed-4.9/` and run `build.sh` again. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.
 
 ### Trace protocol (trace.patch)
 
-Enabled by env var `SED_TRACE=<step limit>` (unset = original sed behavior; `--debug` unchanged). Records go to stdout, each as byte `\x1e` + one JSON line, interleaved in order with sed's normal output (same `FILE*`). Strings are pattern/hold bytes with `"`/`\\` escaped and bytes < 0x20 as `\u00XX`; bytes ≥ 0x80 are copied raw (UTF-8).
+Enabled by env var `SED_TRACE=<step limit>` (unset = original sed behavior; `--debug` unchanged). Records go to stdout, each as byte `\x1e` + one JSON line, interleaved in order with sed's normal output (same `FILE*`). Strings (pattern/hold space, file name) are raw bytes with `"`/`\\` escaped and bytes < 0x20 as `\u00XX`; bytes ≥ 0x80 are copied raw (UTF-8).
 
 | Record | When | Fields |
 |---|---|---|
-| `{"e":"code","i":N}` | before the run, once per command (index N into the compiled program) | followed by the command printed by sed's `debug_print_command` (one or more lines) |
+| `{"e":"code","i":N,"c":"X"}` | before the run, once per command (index N into the compiled program) | `c`: the command letter (`G`, `s`, `:`, `{`, `}`, …); followed by the command printed by sed's `debug_print_command` (one or more lines). Labels are printed by name: `:end`, `b end` (`b` with no label prints `b`) |
 | `{"e":"run"}` | after the code records | — |
-| `{"e":"read",…}` | after a line is read into the pattern space (start of cycle) | `line`, `p`, `h` |
-| `{"e":"cmd","i":N,"skip":B,…}` | after command N finished (written when the next command starts, before autoprint, or when the cycle ends) | `skip`: address did not match (for `{`: the block was skipped, as sed implements `{` as a negated jump); `line`, `p`, `h` = state after |
-| `{"e":"end",…}` | after the cycle ended (after autoprint) | `line`, `p`, `h` |
+| `{"e":"read",…}` | after a line is read into the pattern space (start of cycle) | `f`, `line`, `p`, `h` |
+| `{"e":"cmd","i":N,"skip":B,…}` | after command N finished (written when the next command starts, before autoprint, or when the cycle ends) | `skip`: address did not match (for `{`: the block was skipped, as sed implements `{` as a negated jump); `f`, `line`, `p`, `h` = state after |
+| `{"e":"end",…}` | after the cycle ended (after autoprint) | `f`, `line`, `p`, `h` |
 | `{"e":"limit"}` | when the next command would exceed the limit | sed then exits with status 4 (`EXIT_PANIC`) |
+
+State fields, in this order: `f` = sed's current input file name (`"-"` for stdin; the name the `F` command prints: when a `$` address is tested on the last line of a file, sed opens the next file to look for more input, so the later records of that cycle carry the next file's name; not with `-s`/`-i`), `line` = line number, `p` = pattern space, `h` = hold space. Example: `{"e":"read","f":"vstup.txt","line":1,"p":"A","h":""}`.
 
 Output written between two records was produced by the step of the later record; appended `a`/`r` text is written when the next line is read (before its `read` record) or at the end.

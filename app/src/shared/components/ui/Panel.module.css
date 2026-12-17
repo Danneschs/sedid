@@ -1,0 +1,63 @@
+.panel {
+	--pad: 0 16px 14px;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow: var(--shadow-zone);
+}
+
+.headless {
+	--pad: 14px 16px;
+}
+
+.dark {
+	/* Shared controls inside (ghost buttons) take the terminal's colours */
+	--graphite: var(--term-dim);
+	--ink: var(--term-ink);
+	--sunken: var(--term-rule);
+	--rule-strong: var(--term-rule);
+	background: var(--term-bg);
+	color: var(--term-ink);
+}
+
+.head {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 42px;
+	padding: 0 16px;
+}
+.head h2 {
+	font-size: 14px;
+	font-weight: 600;
+}
+.dark .head {
+	border-bottom: 1px solid var(--term-rule);
+}
+
+.meta {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-left: auto;
+	color: var(--graphite);
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+.dark .meta {
+	color: var(--term-dim);
+}
+
+/* A flex item with min-height: 0, so long content scrolls inside instead of stretching the page */
+.body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	padding: var(--pad);
+	overflow: auto;
+}

@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 run=$(command -v podman || command -v docker)
-out=../app/src/debugger/sed
+out=../app/src/shared/sed
 
 if [ ! -d sed-4.9 ]; then
 	curl -sSL https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz | tar xJ

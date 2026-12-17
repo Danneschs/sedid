@@ -1,0 +1,59 @@
+// What the debugger UI shows. The UI only reads these; useDebugger fills them from a sed run.
+// Texts are not here: the UI composes them from cs.ts.
+import type { ShellError } from "../shared/sed/shell";
+import type { SedFile, Snapshot, Step } from "../shared/sed/types";
+
+/** Why a file name was refused: blank, not a plain name in /work (slash, "." or ".."), or used by another tab. Texts in cs.files.nameErrors. */
+export type FileNameError = "empty" | "slash" | "taken";
+
+/** A muted line under a run: the step limit or the output cap cut it, or it read no input line. Texts in cs.terminal.notices. */
+export type TerminalNotice = "limit" | "tooLarge" | "noInput";
+
+/** One command typed into the terminal and what sed answered. */
+export type TerminalEntry = {
+	/** The command line as typed, e.g. "sed -n '$p' vstup.txt". */
+	command: string;
+	/** sed's stdout; for the run being stepped, only the output up to the current step. */
+	output: string;
+	/** sed's stderr, as sed printed it. */
+	error?: string;
+	/** The line was not run: why (text in cs.terminal.refusals). */
+	refusal?: ShellError;
+	/** sed-wasm did not load or sed crashed; the error's own message, shown after cs.notices.text.runFailed. */
+	failed?: string;
+	/** steps = how many steps the run recorded. */
+	notice?: { kind: TerminalNotice; steps: number };
+	/** Set on the entry whose run is being stepped through. */
+	stepping?: { step: number; total: number };
+};
+
+/** A cycle as the step list shows it: collapsed = no steps; expanded = at most a window of its steps. */
+export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: number; hiddenAfter: number };
+
+/** A sed run being stepped through. */
+export type Run = {
+	/** Commands as sed parsed and printed them, by index. */
+	program: string[];
+	/** Indexes into program with a breakpoint. */
+	breakpoints: number[];
+	/** Cycles shown expanded: the current one plus those expanded by hand. */
+	expanded: number[];
+	/** Step list rows: collapsed cycles have no steps, expanded ones a window of them. */
+	cycles: CycleRows[];
+	current: Snapshot;
+};
+
+/** Everything the debugger page shows. */
+export type DebuggerView = {
+	terminal: TerminalEntry[];
+	prompt: string;
+	files: SedFile[];
+	activeFile: string;
+	/** Playback speed in steps per second. */
+	speed: number;
+	playing: boolean;
+	/** sed is running: the run button is disabled. */
+	busy: boolean;
+	/** null = nothing has run yet. */
+	run: Run | null;
+};

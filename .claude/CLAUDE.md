@@ -11,6 +11,7 @@ SEDid: interactive debugger and command generator for the `sed` language. The pr
 - Code used by two or more sections goes to the shared folder; code of one section stays in that section's folder. Move it to the shared folder when a second section starts using it.
 - One section = one page file (default export), including sections shown as a modal. The app routes only list pages; the wrapper (navbar, page area, modals) is one component.
 - Components are visual only: props for appearance plus optional `onX` callbacks, no app state.
+- Generic UI building blocks (buttons, icons, panels, tags, modals: nothing sed- or section-specific) live in `app/src/shared/components/ui/` from the start, even with one user. Reuse them before writing a new `<button>` or card; when a section needs a variant, add a prop to the shared component instead of overriding its styles from outside. A component file is named after the component it exports.
 - Every component has its own CSS module next to it; only the theme stylesheet is global.
 - Do not read .env files.
 

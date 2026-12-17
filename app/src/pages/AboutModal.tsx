@@ -1,6 +1,6 @@
 import { cs } from "../cs";
-import { ShortcutList } from "../shared/components/List";
-import { Sheet, SheetCard } from "../shared/components/Sheet";
+import { ShortcutList } from "../shared/components/ui/ShortcutList";
+import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 
 const t = cs.toolbar;
 const shortcuts: [string, string][] = [

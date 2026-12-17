@@ -1,12 +1,16 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices; most of them are not shown by any code.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
+- `type DebugCommand` from [shared/sed/types.md](shared/sed/types.md) (type-only).
+- `type ShellError` from [shared/sed/shell.md](shared/sed/shell.md) (type-only; `terminal.refusals` must have a text for every code).
+- `type FileNameError` from [debugger/types.md](debugger/types.md) (type-only; `files.errors` must have a text for every code).
 
 ## Private helpers
 - `plural(n, one, few, many)`: Czech plural — `1` → one, `2..4` → few, else (0, 5+) → many.
+- `debugCommands: Record<"}" | "F", [name, explain]>`: commands only the debugger shows: `}` Konec bloku / "uzavře blok příkazů.", `F` Jméno souboru / "vypíše jméno aktuálního vstupního souboru." Exported in `cs`.
 - `commands: Record<Command, [name, explain]>`: short Czech name and lowercase explanation (written after `code: `). Full table:
 
 | Cmd | Name | Explain |
@@ -56,30 +60,41 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `brand` | `{ mark: 'SED', rest: 'id' }` — brand "SEDid", `mark` in the accent box ([Grid.md](Grid.md)) |
 | `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu |
 | `placeholder` | `'Připravujeme.'` — text of sections that do not exist yet |
-| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání |
-| `speeds` | `slow` Pomalu, `medium` Středně, `fast` Rychle → type `Speed` |
-| `options` | `title` Přepínače, `none` Žádné zapnuté, `encoding` Jak číst znaky |
-| `optionLabels` | `[pill label, explanation]` per flag → type `OptionKey`: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
-| `encodings` | `utf8` Znaky UTF-8, `bytes` Bajty |
+| `share` | share modal: `text` 'Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.', `link` 'Odkaz ke sdílení' (field label), `copy` 'Kopírovat', `copied` 'Zkopírováno', `copyFailed` 'Prohlížeč kopírování nedovolil. Označ odkaz a zkopíruj ho ručně (Ctrl+C).', `tooLarge(mb)` → 'Soubory jsou na odkaz příliš velké: odkaz unese nejvýš {mb} MB textu. Zmenši je, nebo je pošli jinak.' (instead of the link), `opened.tooLargeTitle` 'Odkaz je příliš velký' and `opened.tooLarge(mb)` → 'Data v odkazu mají po rozbalení víc než {mb} MB, proto se neotevřela. Máš tu své uložené soubory.' (debugger idle panel) |
+| `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek · Tab doplní", `clear` "Vymazat" (the clear button), `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M", `refusals` (`satisfies Record<ShellError, string>`, table below), `notices`: `limit(n)` / `tooLarge(n)` (n = steps recorded, `toLocaleString("cs")`, "po 1 kroku" / "po N krocích") and `noInput` (texts below) |
+| `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný, `rename` "Nové jméno souboru" (label of the rename field), `errors` (`satisfies Record<FileNameError, string>`: `empty` "Jméno nesmí být prázdné.", `slash` "Jméno nesmí obsahovat / ani být . nebo ..", `taken` "Soubor s tímto jménem už existuje.") |
+| `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
+| `toolbar` | `run` Spustit / `runKey` Ctrl+Enter, `running` "Sed běží…" (the run button while a run is in progress), `stepping` Krokování, `restart` Od začátku, `stepBack` Krok zpět / `stepBackKey` Shift+F10, `step` Krok / `stepKey` F10, `skipCycle` Přeskoč cyklus, `toBreakpoint` Běž na breakpoint / `toBreakpointKey` F5, `playback` Přehrávání, `play` Přehrát, `pause` Pozastavit, `speed` Rychlost přehrávání, `speedValue(n)` "{n} krok/kroky/kroků za sekundu" (slider value text), `cyclesHint` "Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu." |
+| `optionLabels` | `[pill label, explanation]` per flag: `n` (-n), `E` (-E), `s` (-s), `z` (-z), `posix` (--posix), `i` (-i), `sandbox` (Bezpečný režim — "Zakázat příkazy e, r a w") |
 | `zones` | `script` Skript, `input` Vstup, `debugger` Debugger, `steps` Kroky |
-| `layout` | `dragZone`, `resizeColumns`, `resizeZones` (drag/resize hints) |
-| `scriptModeLabel` / `scriptModes` | `text` Text, `recipes` Recepty, `library` Knihovna |
-| `inputModeLabel` / `inputModes` | `text` Text, `files` Soubory |
-| `outputModeLabel` / `outputModes` | `toStep` Do kroku, `all` Celý |
-| `script` | `placeholder`, `errorAt(line, message)`, `gotoLine`, `insertRecipe`, `noRecipes`, `loadScript`, `saveScript`, `removeScript`, `emptyLibrary` |
 | `input` | `placeholder`, `addFile`, `removeFile`, `noFiles`, `size(bytes)` → `"1 204 B"` (`toLocaleString('cs')`) |
-| `hero` | `idle`, `stepOf(step,total)` "Krok X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
-| `program` | `title` Program, `empty`, `breakpoint(line)`, `breakpointKey` F9 |
+| `hero` | `stepOf(step,total)` "Krok X z Y", `cycleOf(cycle,total)` "cyklus X z Y", `line(n)` "Řádek n", `progress`, `read(line)` "Načten řádek N do pattern space.", `skipped` "adresa nesedí, příkaz se přeskočí.", `noNextLine` {`printed` "další řádek už není, sed proto vypíše pattern space a ukončí cyklus. Zbytek skriptu se neprovede.", `silent` "další řádek už není, sed proto ukončí cyklus bez výpisu. Zbytek skriptu se neprovede."} (replaces the explanation of an `n`/`N` step with `noNextLine`), `endCycle` "Konec cyklu.", `changed(pattern, hold)` → leading-space suffix ("Pattern space i hold space se změnily." / "Pattern space se změnil." / "Hold space se změnil." / "") |
+| `program` | `title` Program, `subtitle` "jak ho rozebral sed", `empty`, `breakpoint(line)`, `breakpointKey` F9 |
 | `state` | `pattern` Pattern space, `hold` Hold space, `changed` změněno, `empty` prázdný |
 | `output` | `title` Výstup, `save`, `download`, `nothingYet`, `nothingToStep`, `nothingAtAll` |
 | `steps` | `empty`, `cycle(n)`, `count(n)` (pluralized krok/kroky/kroků), `hiddenBefore(n)`, `hiddenAfter(n)` (pluralized), `read(line)`, `endCycle`, `tags` {`pattern`, `hold`, `output` výstup, `skipped` přeskočen} |
-| `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `recipeInserted`, `scriptSaved`, `linkCopied`, `runFailed`, `demo`, `outputSaved` |
+| `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `linkCopied`, `runFailed`, `outputSaved` |
 | `about` | `title`, `close`, `text` (3 paragraphs: purpose; "real GNU sed 4.9 compiled to WebAssembly, nothing leaves the browser"; course name), `shortcuts`, `toggleBreakpoint`, `closeWindow`, `deletePiece`, `deleteKey` Delete |
 | `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `resizePalette` ("Změnit šířku krabičky dílků"), `settings`, `noSelection`, `dropHere`, `result`, `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
 | `commands` | the command table above |
+| `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |
 
-Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `demo` "Sed ještě není napojený. Spustit ukazuje ukázkový běh skriptu 1!G;h;$!d na vstupu A, B, C." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
+`terminal.refusals` (exact):
+
+| Code | Text |
+|---|---|
+| `empty` | Prázdný příkaz. Napiš příkaz sed. |
+| `unclosedQuote` | Chybí uzavírací apostrof nebo uvozovky. |
+| `notSed` | Tady se spouští jen sed: příkaz musí začínat slovem sed. |
+| `operator` | Terminál není shell: roury, přesměrování, ;, &, závorky ani víc příkazů za sebou nepodporuje. Spusť jeden příkaz sed. |
+| `variable` | Proměnné shellu ($…) terminál nerozvíjí. Dej skript do apostrofů, třeba sed 's/$/!/'. |
+| `expansion` | Rozvinutí shellu ($'…', ~, {a,b}) terminál neprovádí. Dej skript do apostrofů. |
+| `trailingBackslash` | Příkaz končí zpětným lomítkem, chybí pokračování. |
+
+`terminal.notices` (exact): `limit(n)` "Sed zastaven po N krocích (limit kroků, asi nekonečná smyčka). Kroky do té doby si můžeš projít." · `tooLarge(n)` "Sed zastaven po N krocích: vypsal příliš mnoho dat. Kroky do té doby si můžeš projít." · `noInput` "Sed nenačetl žádný řádek vstupu, není co krokovat. Bez jména souboru dostane prázdný vstup."
+
+Notice texts (exact): `stale` "Vstup se od spuštění změnil. Kroky ukazují starý běh." · `noStorage` "Prohlížeč nedovolil úložiště. Aplikace funguje, ale nic se neuloží." · `outputSaved` "Výstup uložen jako soubor vystup.txt." · `runFailed` "Sed skončil s chybou:" (detail appended).
 
 ## Used by
-[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, About text and shortcuts; the puzzle uses `puzzle.title`, `close`, `resizePalette`, `result`); access helpers in [shared/sed/commands.md](shared/sed/commands.md) (the puzzle uses `commands` through them in [puzzle/SedBlocks.md](puzzle/SedBlocks.md); `argLabels` is read directly by [puzzle/blockSpecs.md](puzzle/blockSpecs.md)). Most texts (debugger, the rest of puzzle, notices) are not shown by any code.
+[Grid.md](Grid.md) and the pages in `pages/` (navbar texts, modal titles, `placeholder`, `idle`, About text and shortcuts); the debugger components in `debugger/components/` (`toolbar`, `terminal`, `files`, `input`, `hero`, `program`, `state`, `output.nothingToStep`, `notices.text.runFailed`, `steps`, `zones.steps`); [shared/sed/types.md](shared/sed/types.md) derives `StepTag` from `steps.tags`; access helpers in [shared/sed/commands.md](shared/sed/commands.md).

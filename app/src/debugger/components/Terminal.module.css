@@ -1,0 +1,76 @@
+/* The screen scrolls, not the panel body, so the prompt can be kept in view */
+.terminal {
+	--pad: 0;
+}
+
+.screen {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 12px 16px;
+	font: 13.5px / 1.6 var(--font-mono);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	/* the default light scrollbar would stand out on the dark panel */
+	scrollbar-width: thin;
+	scrollbar-color: var(--term-dim) transparent;
+}
+
+.entry {
+	margin-bottom: 1.6em;
+}
+
+.sign {
+	color: var(--term-prompt);
+}
+
+.out {
+	color: var(--term-out);
+}
+
+.error {
+	color: var(--term-error);
+}
+
+.dim {
+	color: var(--term-dim);
+}
+p.dim {
+	margin-bottom: 1.6em;
+}
+
+.promptLine {
+	display: flex;
+}
+
+/* Textarea and a hidden copy of its text in one grid cell: the copy wraps the same way and sets the height */
+.field {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+}
+.field::after {
+	content: attr(data-value) " ";
+	visibility: hidden;
+}
+.field::after,
+.input {
+	grid-area: 1 / 1;
+}
+
+.input {
+	overflow: hidden;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--term-ink);
+	caret-color: var(--term-ink);
+	font: inherit;
+	resize: none;
+}
+/* --signal (the global focus color) is not visible on the dark background */
+.input:focus-visible {
+	outline: 2px solid var(--term-prompt);
+	outline-offset: 2px;
+}

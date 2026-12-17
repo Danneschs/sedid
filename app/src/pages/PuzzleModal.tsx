@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cs } from "../cs";
-import { Sheet, SheetCard } from "../shared/components/Sheet";
+import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
 import { shellCommand } from "../puzzle/SedBlocks";
 import s from "./PuzzleModal.module.css";
