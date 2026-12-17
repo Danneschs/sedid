@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { cs } from "../cs";
-import { Button } from "../shared/components/ui/Button";
+import { CopyButton } from "../shared/components/ui/CopyButton";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { LINK_LIMIT_MB, loadCommand, loadFiles, shareLink } from "../shared/session";
 import s from "./ShareModal.module.css";
@@ -10,8 +10,8 @@ import s from "./ShareModal.module.css";
  * command (both from localStorage, which DebuggerPage keeps current), and a button that copies it.
  */
 export default function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-	/** null = not copied yet, false = the browser refused the clipboard. */
-	const [copied, setCopied] = useState<boolean | null>(null);
+	/** The browser refused the last copy. */
+	const [copyFailed, setCopyFailed] = useState(false);
 	/** "" until the link is compressed (async); null = the tabs do not fit in a link. */
 	const [link, setLink] = useState<string | null>("");
 
@@ -21,20 +21,9 @@ export default function ShareModal({ open, onClose }: { open: boolean; onClose: 
 	}, [open]);
 
 	function close() {
-		setCopied(null);
+		setCopyFailed(false);
 		setLink("");
 		onClose();
-	}
-
-	async function copy() {
-		if (!link) return;
-		try {
-			await navigator.clipboard.writeText(link);
-			setCopied(true);
-		} catch {
-			// no clipboard outside a secure context, or permission denied
-			setCopied(false);
-		}
 	}
 
 	return (
@@ -53,11 +42,16 @@ export default function ShareModal({ open, onClose }: { open: boolean; onClose: 
 								value={link}
 								onFocus={(e) => e.currentTarget.select()}
 							/>
-							<Button variant="primary" disabled={!link} onClick={copy}>
-								{copied ? cs.share.copied : cs.share.copy}
-							</Button>
+							<CopyButton
+								variant="primary"
+								text={link}
+								copiedLabel={cs.share.copied}
+								disabled={!link}
+								onCopy={(ok) => setCopyFailed(!ok)}>
+								{cs.share.copy}
+							</CopyButton>
 						</div>
-						{copied === false && <p className={s.failed}>{cs.share.copyFailed}</p>}
+						{copyFailed && <p className={s.failed}>{cs.share.copyFailed}</p>}
 					</>
 				)}
 			</SheetCard>

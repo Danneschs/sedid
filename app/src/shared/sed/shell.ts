@@ -76,3 +76,7 @@ export function splitCommand(line: string): { args: string[] } | { error: ShellE
 	if (words[0] !== "sed") return { error: "notSed" };
 	return { args: words.slice(1) };
 }
+
+/** A word as a shell (and splitCommand) reads it back: unchanged when it has no special characters, else in '…'. */
+export const quoteWord = (word: string) =>
+	/^[\w./+,=:@%-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;

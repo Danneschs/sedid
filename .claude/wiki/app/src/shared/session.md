@@ -4,6 +4,7 @@ The debugger's work outside the page: kept in localStorage between visits and pa
 
 | Export | Behavior |
 |---|---|
+| `START_FILES: SedFile[]` | tabs of the first visit: one file `vstup.txt` with `kočka leží na okně` / `pes spí na gauči` / `kočka a pes` (final newline), so the terminal's hint `sed 's/kočka/pes/' vstup.txt` works. Used by [DebuggerPage](../pages/DebuggerPage.md) and [PuzzleModal](../pages/PuzzleModal.md) |
 | `loadFiles(): SedFile[] \| null` | tabs saved under `sed-id:files`; `null` when nothing is saved, the JSON does not parse, it is not a valid tab list, or storage is refused. An empty array is returned as is. |
 | `saveFiles(files): void` | writes `JSON.stringify(files)` to `sed-id:files` |
 | `loadCommand(): string` | value of `sed-id:command`; `""` when missing or storage is refused |

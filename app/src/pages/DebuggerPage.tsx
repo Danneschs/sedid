@@ -10,11 +10,16 @@ import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
 import { useDebugger } from "../debugger/useDebugger";
 import { routes, type DebuggerState } from "../routes";
-import { LINK_LIMIT_MB, isShareLink, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
+import {
+	LINK_LIMIT_MB,
+	START_FILES,
+	isShareLink,
+	loadFiles,
+	saveCommand,
+	saveFiles,
+	sharedLink,
+} from "../shared/session";
 import s from "./DebuggerPage.module.css";
-
-/** Files the debugger starts with; the terminal's hint runs `sed 's/kočka/pes/' vstup.txt` on them. */
-const START_FILES = [{ name: "vstup.txt", text: "kočka leží na okně\npes spí na gauči\nkočka a pes\n" }];
 
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
@@ -23,6 +28,17 @@ const START_FILES = [{ name: "vstup.txt", text: "kočka leží na okně\npes sp�
  * the tabs saved in localStorage open (START_FILES on the first visit). The tabs and the last command are saved.
  */
 export default function DebuggerPage() {
+	// The puzzle is a modal over any page, so its example can come while the debugger is open: the example is read
+	// only on mount, so a new location carrying one starts the debugger afresh. The location without state that
+	// Debugger then navigates to keeps the key.
+	const { key, state } = useLocation();
+	const [exampleKey, setExampleKey] = useState(key);
+	if (state && key !== exampleKey) setExampleKey(key);
+	return <Debugger key={exampleKey} />;
+}
+
+/** The debugger itself; DebuggerPage remounts it for every example sent to it. */
+function Debugger() {
 	// an example from the guide or a share link replaces the saved files and runs at once
 	const location = useLocation();
 	const [link] = useState(() => sharedLink(location.hash));

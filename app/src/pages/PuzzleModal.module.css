@@ -10,7 +10,14 @@
 	flex-direction: column;
 	gap: 6px;
 }
+/* Title on the left, copy and try buttons on the right */
+.head {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
 .result h3 {
+	margin-right: auto;
 	font-size: 13px;
 	font-weight: 500;
 	color: var(--graphite);
@@ -23,4 +30,9 @@
 	background: var(--sunken);
 	font-size: 15px;
 	white-space: pre;
+}
+
+.failed {
+	font-size: 13px;
+	color: var(--stop);
 }

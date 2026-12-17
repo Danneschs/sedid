@@ -53,6 +53,13 @@ const paths = {
 			<path d="M5 12h14" />
 		</>
 	),
+	copy: (
+		<>
+			<rect x="9" y="9" width="11" height="11" rx="2" />
+			<path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+		</>
+	),
+	check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
 };
 
 /** Name of an available icon. */

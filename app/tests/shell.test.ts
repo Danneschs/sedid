@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitCommand, type ShellError } from "../src/shared/sed/shell";
+import { quoteWord, splitCommand, type ShellError } from "../src/shared/sed/shell";
 
 const accepted: [string, string[]][] = [
 	["sed 's/a/b/' vstup.txt", ["s/a/b/", "vstup.txt"]],
@@ -54,5 +54,17 @@ describe("splitCommand", () => {
 	});
 	it.each(refused)("refuses %j as %s", (line, error) => {
 		expect(splitCommand(line)).toEqual({ error });
+	});
+});
+
+describe("quoteWord", () => {
+	it.each(["vstup.txt", "a b.txt", "it's", "$x", "~x", "{a,b}", "", "a;b", "*.txt"])(
+		"%j reads back as itself",
+		(word) => {
+			expect(splitCommand(`sed ${quoteWord(word)}`)).toEqual({ args: [word] });
+		},
+	);
+	it("leaves a plain name unquoted", () => {
+		expect(quoteWord("vstup-2.txt")).toBe("vstup-2.txt");
 	});
 });

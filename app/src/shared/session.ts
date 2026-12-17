@@ -43,6 +43,11 @@ function write(key: string, value: string) {
 	}
 }
 
+/** Tabs of the first visit, before any are saved; the terminal's hint runs `sed 's/kočka/pes/' vstup.txt` on them. */
+export const START_FILES: SedFile[] = [
+	{ name: "vstup.txt", text: "kočka leží na okně\npes spí na gauči\nkočka a pes\n" },
+];
+
 /** The tabs saved by saveFiles; null when none are saved or the data is not a valid tab list. */
 export function loadFiles(): SedFile[] | null {
 	try {

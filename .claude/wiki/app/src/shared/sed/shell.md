@@ -1,11 +1,12 @@
 # src/shared/sed/shell.ts
 
-Lexer for the debugger terminal: splits a typed `sed ...` line into sed's arguments like a POSIX shell, or refuses it. Pure, no I/O, no UI text (refusal texts live in `cs.terminal.refusals`). Tested by [shell.test](../../../tests/shell.test.md).
+Lexer for the debugger terminal (plus its inverse for one word): splits a typed `sed ...` line into sed's arguments like a POSIX shell, or refuses it. Pure, no I/O, no UI text (refusal texts live in `cs.terminal.refusals`). Tested by [shell.test](../../../tests/shell.test.md).
 
 ## Exports
 
 - `type ShellError` = `"empty" | "unclosedQuote" | "notSed" | "operator" | "variable" | "expansion" | "trailingBackslash"`.
 - `splitCommand(line): { args: string[] } | { error: ShellError }`: `args` are the words after `sed`.
+- `quoteWord(word): string`: the inverse for one word: unchanged when it matches `^[\w./+,=:@%-]+$`, else in single quotes with each inner `'` written as `'\''` (`""` → `''`). Used by [PuzzleModal](../../pages/PuzzleModal.md) for the file name it appends.
 
 ## Rules
 
