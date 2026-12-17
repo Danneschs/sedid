@@ -37,6 +37,15 @@
 	--term-error: #ff9b8a; /* sed's error messages */
 	--term-rule: #2a2f38; /* dividers */
 
+	/* Puzzle block colors, one per command group (Group in shared/sed/commands.ts) */
+	--g-edit: #b4531f;
+	--g-print: #1f6f8b;
+	--g-hold: #6b46a8;
+	--g-flow: #2f7a3e;
+	--g-jump: #b0303f;
+	--g-file: #7a5a2e;
+	--g-struct: #4f5b68;
+
 	/* Typography */
 	--font-ui: "Lexend", system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
