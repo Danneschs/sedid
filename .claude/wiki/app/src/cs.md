@@ -1,6 +1,6 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. Most puzzle texts (except `title`, `close`, `resizePalette`, `result`, `copy`, `copied`, `copyFailed`), notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. Most puzzle texts (except `title`, `close`, `loading`, `loadFailed`, `resizePalette`, `result`, `copy`, `copied`, `copyFailed`), notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
@@ -77,7 +77,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `steps` | `empty`, `cycle(n)`, `count(n)` (pluralized krok/kroky/kroků), `hiddenBefore(n)`, `hiddenAfter(n)` (pluralized), `read(line)`, `endCycle`, `tags` {`pattern`, `hold`, `output` výstup, `skipped` přeskočen} |
 | `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `linkCopied`, `runFailed`, `outputSaved` |
 | `about` | `title`, `close`, `text` (3 paragraphs: purpose; "real GNU sed 4.9 compiled to WebAssembly, nothing leaves the browser"; course name), `shortcuts`, `toggleBreakpoint`, `closeWindow`, `deletePiece`, `deleteKey` Delete |
-| `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `resizePalette` ("Změnit šířku krabičky dílků"), `settings`, `noSelection`, `dropHere`, `result` ("Výsledný skript"), `copy` ("Kopírovat příkaz"), `copied` ("Zkopírováno"), `copyFailed` ("Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C)."), `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
+| `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `loading` ("Načítám skládačku…"), `loadFailed` ("Skládačku se nepodařilo načíst. Zkontroluj připojení k internetu a obnov stránku."), `palette`, `resizePalette` ("Změnit šířku krabičky dílků"), `settings`, `noSelection`, `dropHere`, `result` ("Výsledný skript"), `copy` ("Kopírovat příkaz"), `copied` ("Zkopírováno"), `copyFailed` ("Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C)."), `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
 | `commands` | the command table above |
 | `debugCommands` | the debugger-only command above |
 | `argLabels` | the arg-label table above |

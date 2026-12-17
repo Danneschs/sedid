@@ -334,6 +334,9 @@ export const cs = {
 		title: "Skládačka",
 		close: "Zavřít skládačku",
 		closeKey: "Esc",
+		/** While the puzzle's code (Blockly) downloads on first open. */
+		loading: "Načítám skládačku…",
+		loadFailed: "Skládačku se nepodařilo načíst. Zkontroluj připojení k internetu a obnov stránku.",
 		palette: "Krabička dílků",
 		resizePalette: "Změnit šířku krabičky dílků",
 		settings: "Nastavení dílku",

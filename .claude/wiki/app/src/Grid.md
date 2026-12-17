@@ -7,11 +7,18 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
 - Renders `.frame`:
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").
-    - `<nav aria-label={cs.nav.label}>` (centered in the bar): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`).
+    - `<nav aria-label={cs.nav.label}>` (centered in the bar): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`; `pointerenter` and `focus` start `loadPuzzle()`, errors ignored, so the click usually finds the code loaded).
     - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
   - `.page` > `<Outlet />` — the page of the current route.
-  - Modal sections, each `open={modal === id}`, `onClose = close`: [PuzzleModal](pages/PuzzleModal.md), [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md).
+  - Modal sections, `onClose = close`: [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md) with `open={modal === id}`; [PuzzleModal](pages/PuzzleModal.md) mounted only while `modal === 'puzzle'` (with `open`), inside `<Suspense fallback={<PuzzleNotice text=cs.puzzle.loading />}>`.
+
+## Lazy puzzle
+The puzzle's code (Blockly, ~730 kB minified) is a separate chunk, so the rest of the app loads without it ([../vite.config.md](../vite.config.md)).
+- `loadPuzzle()` (module constant) = `import("./pages/PuzzleModal")`; the module cache makes repeated calls free.
+- `PuzzleModal = lazy(() => loadPuzzle().catch(...))`: when the download fails (offline), the lazy component becomes a `PuzzleNotice` with `cs.puzzle.loadFailed` ("Skládačku se nepodařilo načíst. Zkontroluj připojení k internetu a obnov stránku."). `lazy` keeps that result, so only a reload tries again.
+- While loading, `PuzzleNotice` with `cs.puzzle.loading` ("Načítám skládačku…"); when the code arrives, its dialog is replaced by the real one (the open animation plays again).
 
 ## Private
+- `PuzzleNotice({ text, onClose })` — open large [Sheet](shared/components/ui/Sheet.md) + `SheetCard` titled `cs.puzzle.title`, close label `cs.puzzle.close`, one `<p>` of `text`.
 - `RouteTab({ to, children })` — `NavTab` as a router link: `href = useHref(to)`, `onClick = useLinkClickHandler(to)` (client-side navigation, no reload), `active = useMatch({ path: to, end: false }) !== null` (active on nested paths too, e.g. `/guide/lekce/1`).
 - `NavTab({ active?, children, ... })` — with `href`: `<a>`, `aria-current="page"` when active; without: `<button type="button">`. Active tab is underlined.
