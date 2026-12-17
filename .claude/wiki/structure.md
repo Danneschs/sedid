@@ -8,7 +8,7 @@ Entry point of the LLM-oriented wiki for the whole repo. One page per code file,
 
 | Work folder | What | Wiki |
 |---|---|---|
-| `app/` | SEDid web app (React + Vite + TS): navbar with sections (placeholders), design tokens, shared modal and button components; no section logic | [app section](#app--sedid-web-app) below, pages under `app/` |
+| `app/` | SEDid web app (React + Vite + TS): navbar with sections, design tokens, shared modal and button components; puzzle with Blockly blocks for all 34 sed commands generating a sed command; no debugger logic | [app section](#app--sedid-web-app) below, pages under `app/` |
 | `sed-wasm/` | Build of GNU sed 4.9 → WebAssembly with the SEDid trace patch; output goes to `app/src/debugger/sed/` | [sed-wasm section](#sed-wasm--gnu-sed-in-webassembly) below (no pages: not app code) |
 | `pres1/` | Beamer slides `main.tex` (+ built `main.pdf`): "SEDid — Interaktivní debugger a generátor příkazů jazyka SED", Czech | no pages (not app code) |
 
@@ -26,8 +26,8 @@ Repo root files:
 
 ### Purpose
 
-- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar, placeholder), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
-- Current state: **navbar, sections and styles only**. No section logic: no debugger, no puzzle, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
+- App with sections chosen in a top navbar ([app/src/Grid.md](app/src/Grid.md)): **Průvodce SEDem** (route `/guide`, placeholder card), **Debugger** (route `/debugger`, default, empty page), **Skládačka** (modal opened from the navbar: Blockly canvas with a stackable block per sed command (`{` holds inner blocks), shows the generated `sed '…'` command), plus icons **Sdílet odkazem** (modal, placeholder) and **O programu** (About modal: about text + keyboard shortcuts).
+- Current state: **navbar, sections, styles and a first puzzle**. The puzzle has a block for every sed command (no addresses yet) and generates the command; no debugger, sed is not run. What exists besides the navbar and sections: global design tokens (only those in use), shared components used by the navbar and modals (`IconButton`, `Sheet`/`SheetCard`, `ShortcutList`, `Icon`), all Czech texts (mostly for the debugger and puzzle, not shown), the sed command table, and compiled GNU sed (`sed.mjs` + `sed.wasm`) with hand-written types, which nothing imports.
 - All UI text is Czech (`<html lang="cs">`), centralized in [app/src/cs.md](app/src/cs.md).
 
 ### Stack
@@ -41,6 +41,7 @@ Repo root files:
 | Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
 | Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/debugger/sed/sed.mjs` |
 | Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
+| Puzzle blocks | `blockly` 13.5 (imports `blockly/core` + `blockly/msg/cs`; no library blocks, own `CodeGenerator`) |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
 | Tests | none |
 | sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/debugger/sed/`, built by `sed-wasm/build.sh`) |
@@ -93,7 +94,7 @@ app/
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
       DebuggerPage.tsx           Debugger (empty)
-      PuzzleModal.tsx            Skládačka (placeholder modal)
+      PuzzleModal.tsx / .module.css  Skládačka: Blockly canvas + generated sed command
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx             Sdílet odkazem (placeholder)
     shared/                      used by 2+ sections
@@ -104,6 +105,11 @@ app/
         Sheet.tsx / .module.css  modal <dialog> and SheetCard
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
+    puzzle/                      Skládačka section only
+      blockSpec.ts               types of a block spec (params, code), defineBlock helper
+      blockSpecs.ts              the one table of puzzle commands (all 34)
+      SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand
+      BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script)
     debugger/
       sed/
         sed.d.mts                types of the generated loader
@@ -114,8 +120,9 @@ app/
 
 - `app/`: [index](app/index.md), [vite.config](app/vite.config.md)
 - `app/src/`: [main](app/src/main.md), [App](app/src/App.md), [Grid](app/src/Grid.md) ([css](app/src/Grid.module.md)), [routes](app/src/routes.md), [cs](app/src/cs.md), [theme](app/src/theme.md)
-- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
+- `app/src/pages/`: [GuidePage](app/src/pages/GuidePage.md) ([css](app/src/pages/GuidePage.module.md)), [DebuggerPage](app/src/pages/DebuggerPage.md), [PuzzleModal](app/src/pages/PuzzleModal.md) ([css](app/src/pages/PuzzleModal.module.md)), [AboutModal](app/src/pages/AboutModal.md), [ShareModal](app/src/pages/ShareModal.md)
 - `app/src/shared/`: [Controls](app/src/shared/components/Controls.md) ([css](app/src/shared/components/Controls.module.md)), [Icon](app/src/shared/components/Icon.md), [List](app/src/shared/components/List.md) ([css](app/src/shared/components/List.module.md)), [Sheet](app/src/shared/components/Sheet.md) ([css](app/src/shared/components/Sheet.module.md)), [sed/commands](app/src/shared/sed/commands.md)
+- `app/src/puzzle/`: [blockSpec](app/src/puzzle/blockSpec.md), [blockSpecs](app/src/puzzle/blockSpecs.md), [SedBlocks](app/src/puzzle/SedBlocks.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
 - `app/src/debugger/sed/`: [sed.d](app/src/debugger/sed/sed.d.md)
 
 ---

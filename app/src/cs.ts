@@ -18,6 +18,7 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	P: ["Vypsat první řádek", "vypíše pattern space do prvního konce řádku."],
 	l: ["Vypsat viditelně", "vypíše pattern space s viditelnými netisknutelnými znaky."],
 	"=": ["Číslo řádku", "vypíše číslo aktuálního řádku vstupu."],
+	F: ["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."],
 	h: ["Uložit do hold", "zkopíruje pattern space do hold space."],
 	H: ["Přidat do hold", "připojí za hold space nový řádek a obsah pattern space."],
 	g: ["Načíst z hold", "nahradí pattern space obsahem hold space."],
@@ -41,29 +42,31 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	e: ["Spustit příkaz", "spustí příkaz v simulovaném shellu a vloží jeho výstup."],
 	"{": ["Blok příkazů", "provede příkazy uvnitř jen na vybraných řádcích."],
 	"#": ["Komentář", "poznámka pro lidi, sed ji přeskočí."],
+	v: ["Kontrola verze", "nic nedělá; skončí chybou, pokud sed nepodporuje rozšíření GNU."],
 };
 
-// Parameter labels in piece settings, in the order of the command syntax. Commands without parameters are missing.
-const argLabels: Partial<Record<Command, string[]>> = {
-	s: ["Hledaný vzor", "Náhrada", "Příznaky"],
-	y: ["Znaky", "Nahradit znaky"],
-	a: ["Text"],
-	i: ["Text"],
-	c: ["Text"],
-	l: ["Délka řádku"],
-	q: ["Návratový kód"],
-	Q: ["Návratový kód"],
-	b: ["Návěští"],
-	t: ["Návěští"],
-	T: ["Návěští"],
-	":": ["Název"],
-	r: ["Soubor"],
-	R: ["Soubor"],
-	w: ["Soubor"],
-	W: ["Soubor"],
-	e: ["Příkaz"],
-	"#": ["Text"],
-};
+// Parameter labels by param key (the keys of the puzzle block specs). Commands without parameters are missing.
+const argLabels = {
+	s: { pattern: "Hledaný vzor", replacement: "Náhrada", flags: "Příznaky" },
+	y: { source: "Znaky", target: "Nahradit znaky" },
+	a: { text: "Text" },
+	i: { text: "Text" },
+	c: { text: "Text" },
+	l: { width: "Délka řádku" },
+	q: { exitCode: "Návratový kód" },
+	Q: { exitCode: "Návratový kód" },
+	b: { label: "Návěští" },
+	t: { label: "Návěští" },
+	T: { label: "Návěští" },
+	":": { name: "Název" },
+	r: { file: "Soubor" },
+	R: { file: "Soubor" },
+	w: { file: "Soubor" },
+	W: { file: "Soubor" },
+	e: { command: "Příkaz" },
+	"#": { text: "Text" },
+	v: { version: "Verze" },
+} satisfies Partial<Record<Command, Record<string, string>>>;
 
 /** All UI texts. Several types in debugger/types.ts are derived from its keys. */
 export const cs = {
@@ -243,8 +246,8 @@ export const cs = {
 		close: "Zavřít skládačku",
 		closeKey: "Esc",
 		palette: "Krabička dílků",
+		resizePalette: "Změnit šířku krabičky dílků",
 		settings: "Nastavení dílku",
-		emptyCanvas: "Sem přetáhni první dílek z krabičky vlevo.",
 		noSelection: "Vyber dílek na ploše a tady ho nastavíš.",
 		dropHere: "Sem zapadne dílek",
 		result: "Výsledný skript",
