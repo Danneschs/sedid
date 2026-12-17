@@ -1,5 +1,6 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
 import type { FileNameError } from "./debugger/types";
+import type { Lesson, RefExample, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
 import type { DebugCommand } from "./shared/sed/types";
@@ -77,6 +78,45 @@ const argLabels = {
 	v: { version: "Verze" },
 } satisfies Partial<Record<Command, Record<string, string>>>;
 
+// Reference example per command (r, R, w, W and e have none); the type annotation makes a key that is not a command fail the build
+const refExamples: Partial<Record<Command, RefExample>> = {
+	s: { command: "sed 's/pes/kos/' vstup.txt", input: "kočka a pes\n", output: "kočka a kos\n" },
+	y: { command: "sed 'y/abc/xyz/' vstup.txt", input: "abcabc\n", output: "xyzxyz\n" },
+	a: {
+		command: "sed '2a konec' vstup.txt",
+		input: "jedna\ndva\ntři\n",
+		output: "jedna\ndva\nkonec\ntři\n",
+	},
+	i: {
+		command: "sed '2i nový' vstup.txt",
+		input: "jedna\ndva\ntři\n",
+		output: "jedna\nnový\ndva\ntři\n",
+	},
+	c: { command: "sed '2c nový' vstup.txt", input: "jedna\ndva\ntři\n", output: "jedna\nnový\ntři\n" },
+	p: { command: "sed -n '2p' vstup.txt", input: "jedna\ndva\ntři\n", output: "dva\n" },
+	P: { command: "sed -n 'N;P' vstup.txt", input: "jedna\ndva\n", output: "jedna\n" },
+	l: { command: "sed -n 'l' vstup.txt", input: "a\tb\n", output: "a\\tb$\n" },
+	"=": { command: "sed -n '$=' vstup.txt", input: "jedna\ndva\ntři\n", output: "3\n" },
+	h: { command: "sed '1h;3g' vstup.txt", input: "a\nb\nc\n", output: "a\nb\na\n" },
+	H: { command: "sed -n 'H;${x;s/\\n/,/g;p}' vstup.txt", input: "a\nb\nc\n", output: ",a,b,c\n" },
+	g: { command: "sed '1h;3g' vstup.txt", input: "a\nb\nc\n", output: "a\nb\na\n" },
+	G: { command: "sed G vstup.txt", input: "a\nb\n", output: "a\n\nb\n\n" },
+	x: { command: "sed x vstup.txt", input: "a\nb\nc\n", output: "\na\nb\n" },
+	n: { command: "sed 'n;d' vstup.txt", input: "1\n2\n3\n4\n", output: "1\n3\n" },
+	N: { command: "sed 'N;s/\\n/ /' vstup.txt", input: "a\nb\n", output: "a b\n" },
+	d: { command: "sed '2d' vstup.txt", input: "jedna\ndva\ntři\n", output: "jedna\ntři\n" },
+	D: { command: "sed '$!N;/^\\(.*\\)\\n\\1$/!P;D' vstup.txt", input: "a\na\nb\n", output: "a\nb\n" },
+	q: { command: "sed '2q' vstup.txt", input: "jedna\ndva\ntři\n", output: "jedna\ndva\n" },
+	Q: { command: "sed '2Q' vstup.txt", input: "jedna\ndva\ntři\n", output: "jedna\n" },
+	z: { command: "sed '2z' vstup.txt", input: "a\nb\nc\n", output: "a\n\nc\n" },
+	b: { command: "sed '/b/b;s/$/!/' vstup.txt", input: "a\nb\nc\n", output: "a!\nb\nc!\n" },
+	t: { command: "sed ':a;s/aa/a/;ta' vstup.txt", input: "aaaa\n", output: "a\n" },
+	T: { command: "sed 's/x/y/;T;s/$/ ok/' vstup.txt", input: "x\nz\n", output: "y ok\nz\n" },
+	":": { command: "sed ':a;N;$!ba;s/\\n/ /g' vstup.txt", input: "a\nb\nc\n", output: "a b c\n" },
+	"{": { command: "sed -n '2,3{s/^/> /;p}' vstup.txt", input: "a\nb\nc\n", output: "> b\n> c\n" },
+	"#": { command: "sed -e '# zamění a za b' -e 's/a/b/' vstup.txt", input: "a\n", output: "b\n" },
+};
+
 /** All UI texts. StepTag (shared/sed/types.ts) derives from its keys. */
 export const cs = {
 	brand: { mark: "SED", rest: "id" },
@@ -91,6 +131,8 @@ export const cs = {
 	},
 
 	placeholder: "Připravujeme.",
+	/** The TryButton (guide examples, puzzle). */
+	tryInDebugger: "Vyzkoušet v debuggeru",
 
 	/** The share modal (navbar link icon). */
 	share: {
@@ -320,4 +362,374 @@ export const cs = {
 	commands,
 	debugCommands,
 	argLabels,
+
+	guide: {
+		menu: { lessons: "Lekce", reference: "Příručka", toggle: "Obsah" },
+		lessonOf: (n: number, total: number) => `Lekce ${n} z ${total}`,
+		next: (title: string) => `Další: ${title}`,
+		player: {
+			command: "Příkaz",
+			program: "Skript",
+			input: "Vstup",
+			output: "Výstup",
+			start: "sed zatím nic nenačetl.",
+			endPrinted: "Konec cyklu: sed vypíše pattern space na výstup.",
+			endSilent: "Konec cyklu: nic se nevypíše.",
+			first: "Na začátek",
+			prev: "Krok zpět",
+			play: "Přehrát",
+			pause: "Pozastavit",
+			next: "Krok",
+			failed: "Ukázku se nepodařilo spustit.",
+		},
+		remember: "Co si zapamatovat",
+		topics: {
+			prepinace: "Spuštění a přepínače",
+			adresy: "Adresy",
+			prikazy: "Příkazy",
+			s: "Příkaz s a příznaky",
+			regex: "Regulární výrazy",
+		} satisfies Record<RefTopic, string>,
+		lessons: [
+			{
+				title: "Jak sed čte vstup",
+				blocks: [
+					"sed nečte soubor celý najednou. Bere ho po řádcích a s každým řádkem projde celý skript. Jednomu takovému průchodu se říká **cyklus**. Řádek, se kterým se právě pracuje, leží v **pattern space**, pracovní paměti sedu.",
+					"Příkaz se píše jako `sed 'skript' soubor`. Skript je v apostrofech, aby ho shell předal sedu beze změny. V příkladu má skript jediný příkaz: `s/kočka/pes/` najde v pattern space text „kočka“ a nahradí ho textem „pes“. Pusť si ho a sleduj, co se děje s každým řádkem. Text, který příkaz z pattern space odebere, se přeškrtne a nový text je zelený.",
+					{
+						example: {
+							command: "sed 's/kočka/pes/' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Každý cyklus proběhne stejně: sed načte řádek do pattern space, provede na něm příkazy skriptu a na konci cyklu pattern space vypíše. Pak načte další řádek. Soubor `vstup.txt` se přitom nemění, výsledek jde jen na výstup.",
+					{
+						remember:
+							"Na konci každého cyklu sed vypíše pattern space sám od sebe. Proto se na výstupu objeví i řádky, které skript nezměnil.",
+					},
+				],
+			},
+			{
+				title: "Výpis a `-n`",
+				blocks: [
+					"Výpis na konci cyklu není jediná cesta na výstup. Příkaz `p` vypíše pattern space hned, uprostřed cyklu. Každý řádek se tak objeví dvakrát: jednou díky `p` a podruhé na konci cyklu.",
+					{
+						example: {
+							command: "sed p vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Přepínač `-n` vypne výpis na konci cyklu. Na výstup pak jde jen to, co vypíšou příkazy. Před `p` ve druhé ukázce stojí `/pes/`. To je **adresa**: příkaz se provede jen na řádcích, kde se najde „pes“. Adresám se věnuje další lekce.",
+					{
+						example: {
+							command: "sed -n '/pes/p' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Vypisovat umějí i další příkazy. `=` vypíše číslo aktuálního řádku na samostatný řádek. `l` vypíše pattern space tak, aby byly vidět i neviditelné znaky: tabulátor jako `\\t` a konec řádku jako `$`. Písmena s diakritikou ukáže jako osmičkové kódy bajtů, `č` třeba jako `\\304\\215`.",
+					{
+						remember:
+							"`p` vypíše pattern space hned. `-n` vypne výpis na konci cyklu. Spojení `-n` a `p` (`sed -n '/vzor/p'`) proto vypíše jen řádky se vzorem, podobně jako `grep`.",
+					},
+				],
+			},
+			{
+				title: "Adresy",
+				blocks: [
+					"Bez adresy se příkaz provede na každém řádku. **Adresa** před příkazem ho omezí jen na některé řádky. Nejjednodušší adresa je číslo řádku: `2d` smaže druhý řádek. Příkaz `d` smaže pattern space a hned začne další cyklus, takže se smazaný řádek nevypíše. Víc o něm v lekci 5.",
+					{
+						example: {
+							command: "sed 2d vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Další adresy: `$` je poslední řádek a `/vzor/` jsou řádky, na kterých se vzor najde. Dvě adresy oddělené čárkou tvoří **rozsah**. `2,3` platí od druhého do třetího řádku, `/kočka/,/pes/` od řádku se slovem „kočka“ po nejbližší další řádek se slovem „pes“.",
+					"Vykřičník za adresou výběr obrátí: `/kočka/!d` smaže všechny řádky, na kterých „kočka“ **není**. Na řádku s kočkou tedy adresa `/kočka/!` nesedí a sed `d` přeskočí, v přehrávači je jeho čip ztlumený. Výstup je stejný jako v první ukázce, řádky ale vybírá jiná adresa.",
+					{
+						example: {
+							command: "sed '/kočka/!d' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					{
+						remember:
+							"Adresa vybírá řádky: číslo, `$`, `/vzor/` nebo rozsah `a,b`. `!` výběr obrátí. Příkaz bez adresy platí pro všechny řádky.",
+					},
+				],
+			},
+			{
+				title: "Nahrazování `s`",
+				blocks: [
+					"Příkaz `s/vzor/náhrada/` hledá v pattern space **regulární výraz** a první nalezený text nahradí. Za poslední lomítko se píšou **příznaky**. Příznak `g` nahradí všechny výskyty na řádku, bez něj by se změnilo jen první „a“.",
+					{
+						example: {
+							command: "sed 's/a/A/g' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"V náhradě znamená `&` celý nalezený text: `s/pes/[&]/` udělá z „pes“ „[pes]“. Části vzoru v závorkách si sed zapamatuje a v náhradě je vrátí `\\1` až `\\9`, číslované podle pořadí závorek.",
+					"Přepínač `-E` zapne rozšířené regulární výrazy. V nich jsou závorky a `+` zvláštní znaky i bez zpětného lomítka, ve výchozí syntaxi by se psalo `\\(`, `\\)` a `\\+`. Výraz `[^ ]+` je jeden nebo víc znaků, které nejsou mezera, tedy jedno slovo. Ukázka prohodí první dvě slova každého řádku. Přehrávač zvýrazní jen znaky, které se změnily, ne celou shodu vzoru, a tak zeleně svítí jen slovo na novém místě.",
+					{
+						example: {
+							command: "sed -E 's/([^ ]+) ([^ ]+)/\\2 \\1/' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					{
+						remember:
+							"`s/vzor/náhrada/` nahradí první shodu, s příznakem `g` všechny. V náhradě je `&` celý nalezený text a `\\1` text z první závorky.",
+					},
+				],
+			},
+			{
+				title: "Mazání a úpravy textu",
+				blocks: [
+					"Příkaz `d` už znáš z lekce o adresách. Smaže pattern space a začne další cyklus: zbytek skriptu se pro ten řádek neprovede a na konci cyklu se nic nevypíše.",
+					"Příkazy `i`, `a` a `c` vypisují vlastní text, který je za nimi. `i` ho vypíše hned, tedy před aktuálním řádkem. `a` ho vypíše až na konci cyklu, za řádkem. `c` smaže pattern space a místo řádku vypíše text. Ten text v pattern space nikdy není. Text příkazů `i` a `c` proto v přehrávači přiletí na výstup z čipu příkazu.",
+					{
+						example: {
+							command: "sed '1i Zvířata:' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"GNU sed dovolí napsat text hned za příkaz, jako tady `1i Zvířata:`. Podle normy POSIX patří za `i` zpětné lomítko a text až na další řádek. Odtud je zpětné lomítko v čipu `1 i\\Zvířata:`.",
+					"Příkaz `y/ao/AO/` přepíše znaky: každé `a` na `A` a každé `o` na `O`. Obě sady musí mít stejný počet znaků. Na rozdíl od `s` nezná `y` regulární výrazy ani příznaky a mění vždy všechny výskyty.",
+					{
+						example: {
+							command: "sed 'y/ao/AO/' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					{
+						remember:
+							"`d` smaže řádek a ukončí cyklus. `i` vypíše text před řádkem, `a` za ním, `c` místo něj. `y` přepisuje jednotlivé znaky.",
+					},
+				],
+			},
+			{
+				title: "Víc řádků najednou",
+				blocks: [
+					"Zatím byl v pattern space vždy jeden řádek. Příkaz `N` k němu připojí znak nového řádku a další řádek vstupu, takže sed pracuje se dvěma řádky najednou. V přehrávači je nový řádek uvnitř pattern space označen ↵, ve vzoru ho najde `\\n`.",
+					{
+						example: {
+							command: "sed 'N;s/\\n/ + /' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Ve druhém cyklu zbyl jen třetí řádek a `N` už nemá co připojit. GNU sed v takové chvíli pattern space vypíše a skončí, zbytek skriptu se neprovede.",
+					"Malé `n` funguje jinak: vypíše pattern space (bez `-n`) a nahradí ho dalším řádkem. Ukázka `n;d` tak první řádek vypíše, druhý smaže a třetí zase vypíše. Pak už `n` nemá co načíst a sed skončí. Zůstanou liché řádky.",
+					{
+						example: {
+							command: "sed 'n;d' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"S více řádky pracují i `P` a `D`. `P` vypíše pattern space jen po první konec řádku. `D` ho po první konec řádku smaže a začne nový cyklus se zbytkem, aniž by načetl další řádek. Když v pattern space konec řádku není, chová se `D` jako `d`.",
+					{
+						remember:
+							"`N` do pattern space další řádek přidá, `n` pattern space vypíše a vymění za další řádek. Konec řádku uvnitř pattern space je `\\n`. `P` a `D` pracují jen s prvním řádkem pattern space.",
+					},
+				],
+			},
+			{
+				title: "Hold space",
+				blocks: [
+					"Pattern space se s každým cyklem přepíše dalším řádkem. Co si sed potřebuje pamatovat déle, uloží do druhé paměti, **hold space**. Na začátku je prázdný a sám se nemění ani nevypisuje, mění ho jen příkazy.",
+					"`h` zkopíruje pattern space do hold space, `H` ho připojí na konec hold space za znak nového řádku. Opačným směrem fungují `g`, které nahradí pattern space obsahem hold space, a `G`, které hold space připojí za pattern space. `x` obě paměti prohodí. Pozor: po prvním `H` začíná hold space prázdným řádkem.",
+					"Ukázka vypíše soubor pozpátku. `1!G` připojí na všech řádcích kromě prvního dosud nasbírané řádky (na prvním je hold space ještě prázdný a `G` by přidal jen prázdný řádek). `h` výsledek uloží do hold space a `$!d` smaže pattern space na všech řádcích kromě posledního. Na posledním řádku tak pattern space obsahuje všechny řádky obráceně a vypíše se na konci cyklu.",
+					{
+						example: {
+							command: "sed '1!G;h;$!d' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					{
+						remember:
+							"Hold space je odkládací paměť, která přežije konec cyklu. Malá písmena (`h`, `g`) obsah přepíšou, velká (`H`, `G`) připojí za znak nového řádku. `x` obě paměti prohodí.",
+					},
+				],
+			},
+			{
+				title: "Skoky a smyčky",
+				blocks: [
+					"Sed provádí skript shora dolů. Skoky to mění: `:a` označí místo ve skriptu (**návěští** se jménem `a`) a `b a` na něj skočí. Samotné `b` bez jména skočí na konec skriptu, kde cyklus skončí jako obvykle, i s výpisem.",
+					"Skokem zpátky vznikne smyčka. První ukázka spojí všechny řádky do jednoho: `N` připojí další řádek a `$!ba` skočí zpět na `:a`, dokud nejde o poslední řádek. Celý vstup tak projde jediným cyklem a nakonec `s/\\n/, /g` nahradí konce řádků čárkami.",
+					{
+						example: {
+							command: "sed ':a;N;$!ba;s/\\n/, /g' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Skok na konec se hodí k přeskočení zbytku skriptu. Druhá ukázka přidá „ !“ na konec řádků bez slova „pes“. Na řádcích se psem skočí `/pes/b` na konec, a `s/$/ !/` se tak neprovede.",
+					{
+						example: {
+							command: "sed '/pes/b;s/$/ !/' vstup.txt",
+							input: "kočka leží na okně\npes spí na gauči\nkočka a pes\n",
+						},
+					},
+					"Podmíněné skoky závisí na příkazu `s`. `t a` skočí, jen když od načtení řádku (nebo od posledního skoku `t`) proběhla nějaká náhrada. `T a` skočí naopak, když žádná neproběhla. Třeba `:a;s/([^()]*)//;ta` (bez `-E` jsou závorky obyčejné znaky) maže závorky i s obsahem, dokud nějaké zbývají, a z `f(g(x))` tak zbude `f`. Příznak `g` by na vnořené závorky nestačil.",
+					{
+						remember:
+							"`:a` označí místo, `b a` na něj skočí vždy, `t a` jen po náhradě a `T a` jen bez ní. Skok bez jména vede na konec skriptu. Skokem zpět vznikne smyčka.",
+					},
+				],
+			},
+		] satisfies Lesson[],
+		reference: {
+			intro: {
+				prepinace:
+					"Sed se spouští jako `sed [přepínače] skript [soubory]`. Bez souborů čte standardní vstup. Skript je buď první argument, nebo ho dodají přepínače `-e` a `-f`.",
+				adresy: "Adresa říká, na které řádky se příkaz provede. Bez adresy platí pro všechny. Za adresou (nebo dvojicí adres) může být `!`, a příkaz se pak provede na ostatních řádcích.",
+				prikazy:
+					"Příkazy jsou rozdělené do skupin stejně jako dílky ve Skládačce. U každého je zápis, krátké vysvětlení a (až na práci se soubory) příklad: vlevo příkaz, který čte `vstup.txt`, vpravo to, co vypíše. Konec řádku je ve vstupu i ve výstupu značen jako ⏎.",
+				s: "Tvar je `s/regex/náhrada/příznaky`. Lomítko může být libovolný jiný znak, třeba `s|/usr|/opt|`. Chceš-li ten znak použít uvnitř, napiš před něj zpětné lomítko.",
+				regex: "Sed zná dvě syntaxe. Základní (BRE) je výchozí, rozšířená (ERE) se zapíná přepínačem `-E`. V BRE jsou znaky `+ ? { } ( ) |` obyčejné a zvláštní se stanou až se zpětným lomítkem, v ERE je to naopak. V tabulce je vlevo BRE, uprostřed ERE.",
+			} satisfies Record<RefTopic, string>,
+			options: [
+				[
+					"-n",
+					"Nevypisuje se automaticky pracovní řádek (pattern space). Vypíše se jen to, co řekne `p` a podobné příkazy.",
+				],
+				[
+					"-e skript",
+					"Přidá skript z příkazové řádky. Víc `-e` se spojí za sebe, jako by byly na samostatných řádcích.",
+				],
+				["-f soubor", "Načte skript ze souboru."],
+				["-E, -r", "Používá rozšířené regulární výrazy (ERE). Oba přepínače znamenají totéž."],
+				[
+					"-s",
+					"Soubory se berou každý zvlášť: čísla řádků začínají znovu a `$` je poslední řádek každého souboru.",
+				],
+				[
+					"-i[přípona]",
+					"Upraví soubory přímo na místě. Když přidáš příponu (`-i.bak`), zůstane záloha původního souboru. Zapíná také `-s`.",
+				],
+				["-z", "Řádky jsou odděleny znakem NUL místo nového řádku."],
+			] satisfies RefRow[],
+			addresses: [
+				["N", "Řádek číslo N."],
+				["$", "Poslední řádek."],
+				["/re/", "Řádky, na kterých vzor `re` něco najde."],
+				["\\%re%", "Totéž s jiným oddělovačem, hodí se pro vzory s lomítky: `\\%/usr%`."],
+				[
+					"první~krok",
+					"Každý krok-tý řádek od prvního: `2~3` jsou řádky 2, 5, 8, ... a `0~4` jsou 4, 8, 12, ...",
+				],
+				[
+					"a1,a2",
+					"Rozsah od řádku `a1` po řádek `a2`. Když `a2` leží před `a1` (třeba `5,2`), vybere se jen řádek `a1`. Je-li `a2` vzor, hledá se až od řádku po `a1`.",
+				],
+				["a1,+N", "Řádek `a1` a N řádků za ním."],
+				["a1,~N", "Od řádku `a1` po nejbližší řádek, jehož číslo je násobek N: `5,~4` jsou řádky 5 až 8."],
+				["0,/re/", "Jako `1,/re/`, ale vzor se hledá už na řádku 1, takže rozsah může skončit hned tam."],
+				["!", "Za adresou obrátí výběr: `3!p` je každý řádek kromě třetího."],
+				["/re/I", "Příznak `I` ignoruje velikost písmen."],
+				[
+					"/re/M",
+					"Příznak `M` je víceřádkový režim: `^` a `$` sedí na začátku a konci každého řádku uvnitř víceřádkového textu.",
+				],
+			] satisfies RefRow[],
+			sFlags: [
+				["g", "Nahradí všechny výskyty, ne jen první."],
+				["N", "Nahradí jen N-tý výskyt. S `g` dohromady (`2g`) nahradí N-tý a všechny další."],
+				["p", "Když došlo k nahrazení, vypíše řádek. Typicky s `-n`."],
+				["w soubor", "Když došlo k nahrazení, zapíše řádek do souboru. Název sahá až do konce řádku."],
+				["i, I", "Nerozlišuje velká a malá písmena."],
+				["m, M", "Víceřádkový režim: `^` a `$` sedí i uvnitř víceřádkového textu."],
+				["e", "Výsledek se spustí jako příkaz shellu a jeho výstup nahradí řádek."],
+			] satisfies RefRow[],
+			sReplacement: [
+				["&", "Vloží celý nalezený text."],
+				["\\1 až \\9", "Vloží text zachycený odpovídající skupinou `(…)` ze vzoru."],
+				["\\n", "Nový řádek."],
+				["\\L", "Další vložený text bude malými písmeny, až do `\\E` nebo konce náhrady."],
+				["\\U", "Totéž velkými písmeny."],
+				["\\l", "Jen příští znak bude malý."],
+				["\\u", "Jen příští znak bude velký: `s/\\w\\+/\\u&/g` dá každému slovu velké písmeno."],
+				["\\E", "Ukončí účinek `\\L` nebo `\\U`."],
+			] satisfies RefRow[],
+			regex: [
+				[".", ".", "Libovolný jeden znak."],
+				["*", "*", "Předchozí věc libovolněkrát, i nulakrát. Na začátku BRE výrazu je `*` obyčejná hvězdička."],
+				["^", "^", "Začátek řádku."],
+				["$", "$", "Konec řádku."],
+				[
+					"[abc]",
+					"[abc]",
+					"Jeden ze znaků v závorce. Rozsah se píše `[a-z]`, `]` jako první znak v závorce je obyčejné `]`.",
+				],
+				["[^abc]", "[^abc]", "Jakýkoli znak mimo ty v závorce."],
+				["\\+", "+", "Předchozí věc jednou nebo vícekrát."],
+				["\\?", "?", "Předchozí věc nula nebo jednou."],
+				["\\{n,m\\}", "{n,m}", "Předchozí věc od n do m krát. Samotné `\\{n\\}` je přesně n krát."],
+				[
+					"\\(…\\)",
+					"(…)",
+					"Skupina. Zachycený text je v náhradě jako `\\1` až `\\9` a ve vzoru jako zpětný odkaz `\\1`.",
+				],
+				["\\|", "|", "Alternativa: sedí buď výraz vlevo, nebo vpravo."],
+				["\\.", "\\.", "Zpětné lomítko před zvláštním znakem z něj udělá obyčejný znak."],
+				["\\w, \\W", "\\w, \\W", "Znak slova (písmeno, číslice, podtržítko), resp. cokoli jiného."],
+				["\\s, \\S", "\\s, \\S", "Bílý znak (mezera, tabulátor, …), resp. cokoli jiného."],
+				["\\b, \\B", "\\b, \\B", "Hranice slova, resp. místo, které hranicí není."],
+				["\\<, \\>", "\\<, \\>", "Začátek slova, resp. konec slova."],
+				["\\n, \\t", "\\n, \\t", "Nový řádek, resp. tabulátor."],
+			] satisfies [string, string, string][],
+			classes: [
+				["[[:alpha:]]", "Písmeno."],
+				["[[:digit:]]", "Číslice."],
+				["[[:alnum:]]", "Písmeno nebo číslice."],
+				["[[:upper:]]", "Velké písmeno."],
+				["[[:lower:]]", "Malé písmeno."],
+				["[[:space:]]", "Mezera, tabulátor, nový řádek a podobné bílé znaky."],
+				["[[:blank:]]", "Jen mezera a tabulátor."],
+				["[[:punct:]]", "Interpunkce a symboly."],
+			] satisfies RefRow[],
+			headings: {
+				optionHead: ["Přepínač", "Co dělá"],
+				syntaxHead: ["Zápis", "Význam"],
+				regexHead: ["BRE", "ERE", "Význam"],
+				flags: "Příznaky",
+				replacement: "V náhradě",
+				classes: "Třídy znaků (píšou se uvnitř hranatých závorek, např. `[[:digit:]]`)",
+			},
+			syntax: {
+				s: "s/vzor/náhrada/příznaky",
+				y: "y/zdroj/cíl/",
+				a: "a text",
+				i: "i text",
+				c: "c text",
+				p: "p",
+				P: "P",
+				l: "l [šířka]",
+				"=": "=",
+				h: "h",
+				H: "H",
+				g: "g",
+				G: "G",
+				x: "x",
+				n: "n",
+				N: "N",
+				d: "d",
+				D: "D",
+				q: "q [kód]",
+				Q: "Q [kód]",
+				z: "z",
+				b: "b [návěští]",
+				t: "t [návěští]",
+				T: "T [návěští]",
+				":": ":návěští",
+				r: "r soubor",
+				R: "R soubor",
+				w: "w soubor",
+				W: "W soubor",
+				e: "e [příkaz]",
+				"{": "{ příkazy }",
+				"#": "# komentář",
+			} satisfies Record<Command, string>,
+			examples: refExamples,
+			source: "Podle manuálu GNU sed 4.9, zkráceno a psáno vlastními slovy.",
+			sourceLink: "Manuál GNU sed",
+		},
+	},
 };

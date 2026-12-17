@@ -9,7 +9,7 @@ export default function App() {
 	return (
 		<Routes>
 			<Route element={<Grid />}>
-				<Route path={routes.guide} element={<GuidePage />} />
+				<Route path={`${routes.guide}/*`} element={<GuidePage />} />
 				<Route path={routes.debugger} element={<DebuggerPage />} />
 				<Route path="*" element={<Navigate to={routes.debugger} replace />} />
 			</Route>

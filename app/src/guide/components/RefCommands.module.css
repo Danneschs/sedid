@@ -1,0 +1,95 @@
+.groups {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* White card like the lesson player */
+.group {
+	padding: 14px 20px 4px;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
+}
+/* Overrides the page's .col h3 (17px) with a small caps label. */
+.groups .group h3 {
+	margin: 0 0 2px;
+	padding-top: 0;
+	color: var(--graphite);
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* Full card width, so the rule and the :target highlight reach the card edges */
+.row {
+	display: grid;
+	grid-template-columns: 190px minmax(0, 1fr);
+	gap: 6px 16px;
+	margin: 0 -20px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--rule);
+	font-size: 14px;
+	/* Keeps the row clear of the top edge when scrolled to by #anchor. */
+	scroll-margin-top: 16px;
+}
+.row:first-of-type {
+	border-top: 0;
+}
+.row:target {
+	background: var(--signal-soft);
+}
+
+.syntax {
+	color: var(--signal);
+	font: 500 13.5px var(--font-mono);
+	overflow-wrap: anywhere;
+}
+
+/* Command in a terminal chip, then input → output, colored like the player's columns */
+.example {
+	grid-column: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font: 12.5px var(--font-mono);
+	tab-size: 4;
+}
+.example code,
+.example span {
+	padding: 2px 8px;
+	border-radius: 6px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.example code {
+	background: var(--term-bg);
+	color: var(--term-ink);
+	font: inherit;
+}
+.example span {
+	background: var(--sunken);
+}
+.example .out {
+	background: var(--out-bg);
+	color: var(--out-ink);
+}
+.example i {
+	color: var(--graphite);
+	font-size: 15px;
+	font-style: normal;
+}
+
+/* Narrow window: syntax above explanation */
+@media (max-width: 800px) {
+	.row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.example {
+		grid-column: 1;
+	}
+}

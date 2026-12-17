@@ -1,0 +1,298 @@
+.player {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 18px 20px 14px;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
+}
+
+/* Everything above the controls; the start button covers it while idle.
+   --ease-calm: slow start, long soft landing, so the veil lifts calmly instead of snapping away */
+.stage {
+	--ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+/* Frosted white glass: a light blur, colors kept lively (saturate), a top highlight like a glass edge */
+.start {
+	position: absolute;
+	z-index: 1;
+	inset: -8px;
+	display: grid;
+	place-items: center;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(160deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.38));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+	backdrop-filter: blur(1px) saturate(160%);
+	cursor: pointer;
+	/* visibility flips only after the fade, so a hidden veil leaves the tab order and screen readers */
+	transition:
+		opacity 700ms var(--ease-calm),
+		visibility 0s;
+}
+.start:disabled {
+	cursor: progress;
+}
+.gone {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity 700ms var(--ease-calm),
+		visibility 0s 700ms;
+}
+/* The play icon in a glass disc: stronger frost than the veil, a soft shadow and a bright rim */
+.big {
+	display: grid;
+	place-items: center;
+	width: 76px;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.55);
+	backdrop-filter: blur(10px) saturate(180%);
+	box-shadow:
+		0 10px 30px rgb(22 25 31 / 0.14),
+		inset 0 0 0 1px rgb(255 255 255 / 0.7),
+		inset 0 1px 1px rgb(255 255 255 / 0.95);
+	color: var(--signal);
+	transition: transform var(--t-fast);
+}
+.big svg {
+	fill: currentColor; /* the play path is already drawn right of center, so its weight sits in the middle */
+}
+.start:hover:not(:disabled) .big {
+	transform: scale(1.06);
+}
+.start:disabled:not(.gone) .big {
+	opacity: 0.5;
+}
+.gone .big {
+	transform: scale(1.15);
+	transition: transform 700ms var(--ease-calm);
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	font-size: 13px;
+}
+
+.label {
+	color: var(--graphite);
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.line {
+	padding: 4px 10px;
+	border-radius: var(--r-control);
+	background: var(--term-bg);
+	color: var(--term-ink);
+	font-size: 13px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.cycle {
+	margin-left: auto;
+	color: var(--graphite);
+}
+
+.program {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.program li {
+	padding: 2px 8px;
+	border-radius: var(--r-chip);
+	background: var(--sunken);
+	font-family: var(--font-mono);
+	white-space: pre;
+	transition:
+		background-color var(--t-fast),
+		color var(--t-fast);
+}
+.program .on {
+	background: var(--signal-soft);
+	color: var(--signal);
+}
+/* The current command, but its address did not match */
+.program .skipped {
+	background: var(--signal-soft);
+	color: var(--signal);
+	opacity: 0.45;
+}
+
+.cols {
+	display: grid;
+	grid-template-columns: 1fr 22px 1.15fr 22px 1fr;
+	align-items: start;
+	gap: 8px;
+}
+
+.col {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.arrow {
+	padding-top: 26px;
+	color: var(--rule-strong);
+	text-align: center;
+	font-size: 18px;
+}
+
+.lines {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-height: 92px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--font-mono);
+	font-size: 13px;
+}
+.lines li {
+	min-height: calc(1.5em + 6px); /* an empty line keeps its row */
+	padding: 3px 8px;
+	border-radius: 6px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	transition:
+		background-color var(--t-fast),
+		color var(--t-fast);
+}
+.now {
+	background: var(--signal-soft);
+	color: var(--signal);
+	font-weight: 500;
+}
+.done {
+	color: var(--rule-strong);
+}
+.out li {
+	background: var(--out-bg);
+	color: var(--out-ink);
+}
+
+.space {
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1.5px solid var(--rule-strong);
+	border-radius: 10px;
+	font-family: var(--font-mono);
+	font-size: 14px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	transition:
+		border-color var(--t-fast),
+		box-shadow var(--t-fast);
+}
+.changed {
+	border-color: var(--signal);
+	box-shadow: 0 0 0 3px var(--signal-soft);
+}
+.empty {
+	color: var(--graphite);
+	font-family: var(--font-ui);
+	font-size: 13px;
+	font-style: italic;
+}
+/* Amber = text the step removed, green = text it added */
+.removed {
+	border-radius: 3px;
+	background: var(--diff-removed);
+	text-decoration: line-through;
+}
+.added {
+	border-radius: 3px;
+	background: var(--diff-added);
+	text-decoration: none;
+}
+
+.caption {
+	min-height: 44px;
+	font-size: 14.5px;
+	line-height: 1.45;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding-top: 10px;
+	border-top: 1px solid var(--rule);
+}
+
+.dots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 8px;
+}
+.dots i {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--rule);
+}
+.dots .on {
+	background: var(--signal);
+}
+
+.failed {
+	color: var(--graphite);
+	font-size: 14px;
+}
+
+/* Layout only; the look is the soft Button's */
+.try {
+	margin-left: auto;
+}
+
+/* The flying copy lives in <body>, outside the player */
+.flight {
+	position: fixed;
+	z-index: 50;
+	margin: 0;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: var(--signal-soft);
+	color: var(--signal);
+	font: 500 13px var(--font-mono);
+	white-space: pre;
+	pointer-events: none;
+	box-shadow: 0 4px 14px rgb(29 78 160 / 0.25);
+}
+
+@media (max-width: 900px) {
+	.cols {
+		grid-template-columns: 1fr;
+	}
+	.arrow {
+		padding: 0;
+		transform: rotate(90deg);
+	}
+	.lines {
+		min-height: 0;
+	}
+}

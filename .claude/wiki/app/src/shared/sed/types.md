@@ -1,6 +1,6 @@
 # src/shared/sed/types.ts
 
-Data types shared by the sed engine and its consumers (the debugger). Texts are not part of the data: the UI composes them from [../../cs.md](../../cs.md). Used by [../../debugger/types.md](../../debugger/types.md), [../../debugger/useDebugger.md](../../debugger/useDebugger.md), the debugger components.
+Data types shared by the sed engine and its consumers (the debugger now, the guide later). Texts are not part of the data: the UI composes them from [../../cs.md](../../cs.md). Used by [../../debugger/types.md](../../debugger/types.md), [../../debugger/useDebugger.md](../../debugger/useDebugger.md), the debugger components and the guide.
 
 | Type | Shape | Meaning |
 |---|---|---|

@@ -5,7 +5,7 @@ Styles for [Grid.md](Grid.md). Tokens: [theme.md](theme.md).
 | Class | Rules |
 |---|---|
 | `.frame` | column, `height: 100%`, `overflow: hidden` — the window never scrolls |
-| `.page` | flex 1, `min-height: 0`, column — gives a page a definite height, so it can be `height: 100%` and scroll by itself |
+| `.page` | flex 1, `min-height: 0`, column — gives a page a definite height, so it can be `height: 100%` and scroll by itself (e.g. the guide page) |
 | `.bar` | grid `1fr auto 1fr` (equal sides, so the tabs are centered in the window), gap 8×24, min-height 64, padding `0 --gap-window`, `--surface` bg, bottom border `--rule` |
 | `.brand` | inline-flex gap 2, 22px/600, nowrap |
 | `.brandMark` | padding 0 8, `--r-chip`, `--signal` bg, `--surface` text, 500, `rotate(-3deg)` |

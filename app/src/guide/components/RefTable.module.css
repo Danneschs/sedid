@@ -1,0 +1,52 @@
+/* White card like the lesson player */
+.table {
+	padding: 4px 20px;
+	border-radius: var(--r-panel);
+	background: var(--surface);
+	box-shadow:
+		var(--shadow-zone),
+		0 0 0 1px var(--rule);
+}
+
+/* Code columns of fixed width, the explanation takes the rest. Full card width, like the command rows. */
+.row {
+	display: grid;
+	grid-template-columns: repeat(var(--code-cols), minmax(0, 150px)) 1fr;
+	gap: 4px 16px;
+	margin: 0 -20px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--rule);
+	font-size: 14px;
+}
+.row:first-child {
+	border-top: 0;
+}
+
+/* Column labels styled like the player's labels */
+.head {
+	padding-top: 12px;
+	color: var(--graphite);
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.syntax {
+	font-family: var(--font-mono);
+	color: var(--signal);
+	overflow-wrap: anywhere;
+}
+
+/* Narrow window: syntax above explanation. */
+@media (max-width: 800px) {
+	.row {
+		grid-template-columns: repeat(var(--code-cols), minmax(0, 1fr));
+	}
+	.row > :last-child {
+		grid-column: 1 / -1;
+	}
+	.head {
+		display: none;
+	}
+}

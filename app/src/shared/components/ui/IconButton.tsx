@@ -10,8 +10,11 @@ type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	label: string;
 	/** Keyboard shortcut, shown in title. */
 	shortcut?: string;
-	/** ghost = transparent (e.g. close in a modal), round = white circle with a shadow (navbar). */
-	variant?: "ghost" | "round";
+	/**
+	 * ghost = transparent (e.g. close in a modal), round = white circle with a shadow (navbar),
+	 * filled = grey circle, primary = accent circle (the main control of a group).
+	 */
+	variant?: "ghost" | "round" | "filled" | "primary";
 	/** md = control height, sm = small × inside a row (tab, chip). */
 	size?: "md" | "sm";
 };

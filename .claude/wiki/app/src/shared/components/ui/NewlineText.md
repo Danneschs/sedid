@@ -4,4 +4,4 @@ Text for a pre-wrapped element (`white-space: pre` or `pre-wrap`) with newlines 
 
 - `NewlineText({ text: string })` → fragment: the text split on `\n`; before every line break a `<span class="nl" aria-hidden="true">↵</span>` followed by a real `"\n"`. No wrapper element.
 
-Used by the debugger's [StepCard](../../../debugger/components/StepCard.md) (pattern and hold space).
+Used by the debugger's [StepCard](../../../debugger/components/StepCard.md) and the guide's [Player](../../../guide/components/Player.md) (pattern and hold space, also inside diff segments).

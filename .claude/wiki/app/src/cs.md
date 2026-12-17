@@ -1,6 +1,6 @@
 # src/cs.ts
 
-All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
+All Czech UI texts in one object, plus the sed command table (names, explanations, argument labels). Texts cover the debugger, puzzle, guide, modals and notices. The puzzle texts, notices (except `text.runFailed`, shown by the Terminal), `optionLabels`, `output` (except `nothingToStep`) and most of `zones` are not shown by any code yet.
 
 ## Imports
 - `type Command`, `type Group` from [shared/sed/commands.md](shared/sed/commands.md) (type-only; `commands.ts` imports `cs` as a value).
@@ -52,6 +52,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 
 - `argLabels` (`satisfies Partial<Record<Command, Record<string, string>>>`, so keys stay typed): parameter labels by param key = the keys of the puzzle block specs ([puzzle/blockSpecs.md](puzzle/blockSpecs.md)); commands without params are absent.
   - `s`: `pattern` Hledaný vzor, `replacement` Náhrada, `flags` Příznaky · `y`: `source` Znaky, `target` Nahradit znaky · `a`/`i`/`c`/`#`: `text` Text · `l`: `width` Délka řádku · `q`/`Q`: `exitCode` Návratový kód · `b`/`t`/`T`: `label` Návěští · `:`: `name` Název · `r`/`R`/`w`/`W`: `file` Soubor · `e`: `command` Příkaz · `v`: `version` Verze. Not every key is the block spec's param key: `l`/`q`/`Q` blocks use param key `n` with these labels.
+- `refExamples: Partial<Record<Command, RefExample>>`: the command reference examples, exported as `cs.guide.reference.examples` (see below).
 
 ## Export `cs`
 
@@ -61,6 +62,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu |
 | `placeholder` | `'Připravujeme.'` — text of sections that do not exist yet |
 | `share` | share modal: `text` 'Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.', `link` 'Odkaz ke sdílení' (field label), `copy` 'Kopírovat', `copied` 'Zkopírováno', `copyFailed` 'Prohlížeč kopírování nedovolil. Označ odkaz a zkopíruj ho ručně (Ctrl+C).', `tooLarge(mb)` → 'Soubory jsou na odkaz příliš velké: odkaz unese nejvýš {mb} MB textu. Zmenši je, nebo je pošli jinak.' (instead of the link), `opened.tooLargeTitle` 'Odkaz je příliš velký' and `opened.tooLarge(mb)` → 'Data v odkazu mají po rozbalení víc než {mb} MB, proto se neotevřela. Máš tu své uložené soubory.' (debugger idle panel) |
+| `tryInDebugger` | `'Vyzkoušet v debuggeru'` — label of the shared [TryButton](shared/components/TryButton.md) |
 | `terminal` | `title` Terminál, `keys` "Enter spustí · Shift+Enter nový řádek · Tab doplní", `clear` "Vymazat" (the clear button), `example` "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt", `prompt` "Příkaz sed" (aria-label of the prompt), `stepping(step, total)` → "krok N z M", `refusals` (`satisfies Record<ShellError, string>`, table below), `notices`: `limit(n)` / `tooLarge(n)` (n = steps recorded, `toLocaleString("cs")`, "po 1 kroku" / "po N krocích") and `noInput` (texts below) |
 | `files` | `label` Soubory, `add` Soubor, `lines(n)` → "1 řádek" / "3 řádky" / "5 řádků", `empty` prázdný, `rename` "Nové jméno souboru" (label of the rename field), `errors` (`satisfies Record<FileNameError, string>`: `empty` "Jméno nesmí být prázdné.", `slash` "Jméno nesmí obsahovat / ani být . nebo ..", `taken` "Soubor s tímto jménem už existuje.") |
 | `idle` | debugger before the first run: `title` "Zatím nic neběželo", `text` "Napiš příkaz do terminálu a stiskni Enter. Tady pak uvidíš kroky, pattern a hold space." |
@@ -79,6 +81,20 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `commands` | the command table above |
 | `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |
+| `guide` (last key) | `menu` {`lessons` Lekce, `reference` Příručka, `toggle` Obsah}, `lessonOf(n,total)` "Lekce n z total", `next(title)` "Další: title", `player` (texts of the [Player](guide/components/Player.md): `command` Příkaz, `program` Skript, `input` Vstup, `output` Výstup, `start` "sed zatím nic nenačetl.", `endPrinted` "Konec cyklu: sed vypíše pattern space na výstup.", `endSilent` "Konec cyklu: nic se nevypíše.", button labels `first` Na začátek, `prev` Krok zpět, `play` Přehrát, `pause` Pozastavit, `next` Krok, `failed` "Ukázku se nepodařilo spustit."), `remember` Co si zapamatovat, `topics` (`satisfies Record<RefTopic,string>`: Spuštění a přepínače, Adresy, Příkazy, Příkaz s a příznaky, Regulární výrazy), `lessons` (`satisfies Lesson[]`, 8 lessons, see the table below; titles may contain `code` marks; each lesson has 2–5 paragraphs, 1–2 examples and one remember box; every example's `input` is `kočka leží na okně` / `pes spí na gauči` / `kočka a pes` (with final newline); checked by [guide.test](../tests/guide.test.md)), `reference` {`intro` per topic, `options`, `addresses`, `sFlags`, `sReplacement`: `RefRow[]`, `regex`: [bre, ere, explain][], `classes`, `headings`, `syntax`: Record<Command,string> (command lines, e.g. `s/vzor/náhrada/příznaky`), `examples`: Partial<Record<Command,RefExample>> (the module constant `refExamples`, declared with that type so a key that is not a command fails the build; all but r, R, w, W, e; output generated by GNU sed 4.9; the `l` one is ASCII only), `source`, `sourceLink`}; texts use `code` marks |
+
+`guide.lessons` (paragraph and box texts not copied here; Czech, `code`/`**bold**` marks):
+
+| # | Title | Teaches (paragraphs) | Examples (steps) |
+|---|---|---|---|
+| 1 | Jak sed čte vstup | cycle, pattern space, autoprint, `sed 'skript' soubor`, diff colours of the player | `sed 's/kočka/pes/' vstup.txt` (9) |
+| 2 | Výpis a `-n` | `p`, `-n`, address preview, `=`, `l` (octal codes for non-ASCII) | `sed p vstup.txt` (9); `sed -n '/pes/p' vstup.txt` (9) |
+| 3 | Adresy | number, `$`, `/vzor/`, ranges `2,3` and `/kočka/,/pes/`, `!`, `d` preview | `sed 2d vstup.txt` (9); `sed '/kočka/!d' vstup.txt` (9) |
+| 4 | Nahrazování `s` | regex, replacement, `g`, `&`, `\1`–`\9`, `-E`, the player highlights changed characters only | `sed 's/a/A/g' vstup.txt` (9); `sed -E 's/([^ ]+) ([^ ]+)/\2 \1/' vstup.txt` (9) |
+| 5 | Mazání a úpravy textu | `d`, `i`, `a`, `c` (text flies from the chip), one-line GNU form vs. POSIX `i\`, `y` | `sed '1i Zvířata:' vstup.txt` (9); `sed 'y/ao/AO/' vstup.txt` (9) |
+| 6 | Víc řádků najednou | `N` (↵ in the player, `\n` in regex; at the last line GNU sed prints and quits), `n`, `P`, `D` | `sed 'N;s/\n/ + /' vstup.txt` (7); `sed 'n;d' vstup.txt` (7) |
+| 7 | Hold space | `h`, `H`, `g`, `G`, `x`, leading empty line after the first `H`, reversing a file | `sed '1!G;h;$!d' vstup.txt` (15) |
+| 8 | Skoky a smyčky | `:`, `b` with and without label, loops, `t`, `T` (in text: `:a;s/([^()]*)//;ta`) | `sed ':a;N;$!ba;s/\n/, /g' vstup.txt` (9); `sed '/pes/b;s/$/ !/' vstup.txt` (10) |
 
 `terminal.refusals` (exact):
 

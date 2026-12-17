@@ -6,12 +6,13 @@
 
 **Architektura:**
 - Sed (`sed-wasm`) proběhne jednou s trace. Čisté funkce udělají z trace seznam stavů po krocích:
-  - `shell.ts`: příkazová řádka → slova;
-  - `sed/runSed.ts`: spuštění;
-  - `trace.ts`: stream → události;
-  - `recording.ts`: události → kroky;
-  - `stepping.ts`: kam skočit;
-  - `files.ts`: záložky.
+  - `shared/sed/shell.ts`: příkazová řádka → slova;
+  - `shared/sed/runSed.ts`: spuštění;
+  - `shared/sed/trace.ts`: stream → události;
+  - `shared/sed/recording.ts`: události → kroky;
+  - `debugger/stepping.ts`: kam skočit;
+  - `debugger/files.ts`: záložky.
+- Jádro (`shared/sed/`) používá i průvodce, proto leží ve sdílené složce. Typy `DebugCommand`, `StepState`, `Recording` a `StepEvent` jsou v `app/src/shared/sed/types.ts`.
 - Hook `useDebugger` drží stav stránky a akce. Komponenty zůstávají vizuální.
 
 **Stack:** React 19, TypeScript ~7, Vite 8, CSS Modules, oxlint, Prettier. Nově Vitest (dev závislost, prostředí Node). sed-wasm se přestaví přes podman + `emscripten/emsdk`.
@@ -73,16 +74,13 @@
 ### Task 1: Vitest a spuštění sedu (`runSed`)
 
 **Files:**
-- Modify: `app/package.json`: devDependency `vitest`, skript `"test": "vitest run"`.
-- Modify: `app/tsconfig.app.json`: `include` + `"tests"` (testy projdou typovou kontrolou v `build`).
-- Modify: `app/src/debugger/sed/sed.d.mts`: k `FS` přidat `mkdir(path)`, `chdir(path)`, `readdir(path): string[]`, `readFile(path, { encoding: "utf8" }): string`, `stat(path): { mode: number }`, `isFile(mode): boolean`.
-- Create: `app/src/debugger/sed/runSed.ts`
+- Modify: `app/src/shared/sed/sed.d.mts`: k `FS` přidat `mkdir(path)`, `chdir(path)`, `readdir(path): string[]`, `readFile(path, { encoding: "utf8" }): string`, `stat(path): { mode: number }`, `isFile(mode): boolean`.
+- Create: `app/src/shared/sed/runSed.ts`
 - Test: `app/tests/runSed.test.ts`
 - Wiki:
-  - nové stránky `app/src/debugger/sed/runSed.md` a `app/tests/runSed.test.md`;
-  - úprava `app/src/debugger/sed/sed.d.md`;
-  - `structure.md`: Stack → Tests `vitest`, Run flow → `npm test`, strom a index;
-  - `README.md`: npm příkazy.
+  - nové stránky `app/src/shared/sed/runSed.md` a `app/tests/runSed.test.md`;
+  - úprava `app/src/shared/sed/sed.d.md`;
+  - `structure.md`: strom a index.
 
 **Interfaces:**
 - Produces:
@@ -99,9 +97,7 @@
   export function runSed(args: string[], files: SedFile[], options?: { limit?: number; cap?: number }): Promise<SedResult>;
   ```
 
-- [ ] **Step 1: Nainstalovat Vitest.** Spustit `npm i -D vitest`, přidat skript `test` a `tests` do `tsconfig.app.json`.
-
-  Když npm odmítne kvůli peer rozsahu Vite 8, vzít nejnovější Vitest, jehož peer rozsah Vite 8 obsahuje. Nepoužívat `--force`.
+- [ ] **Step 1: Ověřit Vitest.** Vitest je nainstalovaný z úkolu 1 průvodce (skript `test`, `tests` v `tsconfig.app.json`), krok se jen ověří: `npm test` běží.
 
 - [ ] **Step 2: Napsat failing test `app/tests/runSed.test.ts`.** Importy z `vitest`, žádné globály. Případy:
 
@@ -129,7 +125,7 @@
 
 - [ ] **Step 3: Ověřit, že test selže.**
   Run: `npm test -- tests/runSed.test.ts`
-  Expected: FAIL, nenalezený modul `../src/debugger/sed/runSed`.
+  Expected: FAIL, nenalezený modul `../src/shared/sed/runSed`.
 
 - [ ] **Step 4: Implementovat `runSed`.** Podle spec R5:
   - pro každý běh nová instance `createSed({ thisProgram: "sed", preRun: [...] })`;
@@ -159,7 +155,7 @@
 
 **Files:**
 - Modify: `sed-wasm/trace.patch` (`sed/execute.c`, nově i `sed/compile.c`)
-- Modify (generované): `app/src/debugger/sed/sed.mjs`, `app/src/debugger/sed/sed.wasm`
+- Modify (generované): `app/src/shared/sed/sed.mjs`, `app/src/shared/sed/sed.wasm`
 - Test: `app/tests/runSed.test.ts` (nové případy)
 - Wiki: `structure.md`, sekce sed-wasm. Tabulka protokolu: `c` v `code`, `f` v `read`/`cmd`/`end`, jména návěští. Do build details: patch se aplikuje jen na čerstvě stažený strom.
 
@@ -230,9 +226,9 @@
 ### Task 3: Lexer příkazové řádky (`shell.ts`)
 
 **Files:**
-- Create: `app/src/debugger/shell.ts`
+- Create: `app/src/shared/sed/shell.ts`
 - Test: `app/tests/shell.test.ts`
-- Wiki: `app/src/debugger/shell.md`, `app/tests/shell.test.md`, `structure.md`
+- Wiki: `app/src/shared/sed/shell.md`, `app/tests/shell.test.md`, `structure.md`
 
 **Interfaces:**
 - Produces:
@@ -306,9 +302,9 @@
 ### Task 4: Rozdělení trace (`trace.ts`)
 
 **Files:**
-- Create: `app/src/debugger/trace.ts`
+- Create: `app/src/shared/sed/trace.ts`
 - Test: `app/tests/trace.test.ts`
-- Wiki: `app/src/debugger/trace.md`, `app/tests/trace.test.md`, `structure.md`
+- Wiki: `app/src/shared/sed/trace.md`, `app/tests/trace.test.md`, `structure.md`
 
 **Interfaces:**
 - Consumes: formát trace z úkolu 2.
@@ -362,21 +358,21 @@
 ### Task 5: Nahrávka kroků (`recording.ts`) a příkazy `}`/`F`
 
 **Files:**
-- Create: `app/src/debugger/recording.ts`, `app/tests/record.ts` (pomocník testů)
+- Create: `app/src/shared/sed/recording.ts`, `app/tests/recordArgs.ts` (pomocník testů; jméno `record` patří sdílené funkci z úkolu 11 průvodce)
 - Modify:
-  - `app/src/debugger/types.ts`: `DebugCommand`, `StepEvent`, `StepState`, `Recording`;
+  - `app/src/shared/sed/types.ts`: `DebugCommand`, `StepEvent`, `StepState`, `Recording`;
   - `app/src/debugger/components/StepCard.tsx`: `DebugCommand | null`;
   - `app/src/cs.ts`: `debugCommands`.
 - Test: `app/tests/recording.test.ts`
 - Wiki:
-  - nové stránky `recording.md`, `tests/record.md`, `tests/recording.test.md`;
-  - úprava `types.md`, `StepCard.md`, `cs.md`, `structure.md`.
+  - nové stránky `app/src/shared/sed/recording.md`, `app/tests/recordArgs.md`, `app/tests/recording.test.md`;
+  - úprava `app/src/shared/sed/types.md`, `StepCard.md`, `cs.md`, `structure.md`.
 
 **Interfaces:**
 - Consumes: `runSed` (úkol 1), `parseTrace`, `Trace` (úkol 4).
 - Produces:
   ```ts
-  // types.ts
+  // shared/sed/types.ts
   /** Commands the debugger shows: the shared table plus "}" and "F", which the puzzle does not have. */
   export type DebugCommand = Command | "}" | "F";
   // StepEvent "command" variant: { kind: "command"; command: DebugCommand | null; code: string; skipped: boolean }
@@ -384,15 +380,15 @@
   /** sed state after one step of a recorded run; output = length of Recording.output printed up to and including this step. */
   export type StepState = Omit<Snapshot, "total"> & { output: number };
   export type Recording = { program: string[]; steps: StepState[]; cycles: Cycle[]; output: string; limit: boolean };
-  // recording.ts
+  // shared/sed/recording.ts
   /** before = the tabs as sed read them; after = files after the run (a file the run changed gets source null). */
   export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]): Recording;
-  // tests/record.ts
-  export async function record(args: string[], files: Record<string, string>, limit?: number): Promise<Recording>;
+  // tests/recordArgs.ts
+  export async function recordArgs(args: string[], files: Record<string, string>, limit?: number): Promise<Recording>;
   ```
 - `cs.debugCommands`: `"}"` → `["Konec bloku", "uzavře blok příkazů."]`, `F` → `["Jméno souboru", "vypíše jméno aktuálního vstupního souboru."]`.
 
-- [ ] **Step 1: Napsat failing test `app/tests/recording.test.ts`.** Používá skutečný sed přes `record()`.
+- [ ] **Step 1: Napsat failing test `app/tests/recording.test.ts`.** Používá skutečný sed přes `recordArgs()`.
   - **`sample run`:** `["1!G;h;$!d","vstup.txt"]` na `"A\nB\nC\n"` dá:
     - `steps.length === 15`, `cycles.map(c => c.steps.length)` `[5, 5, 5]`;
     - `steps[6]` obsahuje:
@@ -457,13 +453,13 @@
 - Create: `app/src/debugger/stepping.ts`
 - Modify: `app/src/debugger/types.ts` (`CycleRows`)
 - Test: `app/tests/stepping.test.ts`
-- Wiki: `stepping.md`, `tests/stepping.test.md`, `types.md`, `structure.md`
+- Wiki: `app/src/debugger/stepping.md`, `app/tests/stepping.test.md`, `app/src/debugger/types.md`, `structure.md`
 
 **Interfaces:**
-- Consumes: `Recording`, `Cycle`, `Step` (úkol 5), `record()` (úkol 5).
+- Consumes: `Recording`, `Cycle`, `Step` (úkol 5), `recordArgs()` (úkol 5).
 - Produces:
   ```ts
-  // types.ts
+  // debugger/types.ts
   /** A cycle as the step list shows it: collapsed = no steps; expanded = at most a window of its steps. */
   export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: number; hiddenAfter: number };
   // stepping.ts (positions are step numbers from 1)
@@ -479,7 +475,7 @@
   ```
 
 - [ ] **Step 1: Napsat failing test `app/tests/stepping.test.ts`.**
-  - **Ukázkový běh** (`record(["1!G;h;$!d","vstup.txt"], { "vstup.txt": "A\nB\nC\n" })`):
+  - **Ukázkový běh** (`recordArgs(["1!G;h;$!d","vstup.txt"], { "vstup.txt": "A\nB\nC\n" })`):
 
     | Volání | Výsledek |
     |---|---|
@@ -535,11 +531,11 @@
 - Delete: `app/src/debugger/sample.ts` a jeho stránka ve wiki.
 - Wiki:
   - nová stránka `useDebugger.md`;
-  - úprava `DebuggerPage.md`, `Terminal.md`, `Steps.md`, `types.md`, `cs.md`;
+  - úprava `DebuggerPage.md`, `Terminal.md`, `Steps.md`, `app/src/debugger/types.md`, `cs.md`;
   - `structure.md`: strom, index a „Current state“ (sed je napojený).
 
 **Interfaces:**
-- Consumes: `splitCommand` (úkol 3), `runSed` (úkol 1), `parseTrace` (úkol 4), `buildRecording` (úkol 5), `firstStop`, `stepRows` (úkol 6).
+- Consumes: `record(command, files)` ze `shared/sed/record.ts` (úkol 11 průvodce; složí `splitCommand` (úkol 3), `runSed` (úkol 1), `parseTrace` (úkol 4) a `buildRecording` (úkol 5)), `DebuggerState` z `routes.ts` (úkol 13 průvodce), `firstStop`, `stepRows` (úkol 6).
 - Produces:
   ```ts
   export function useDebugger(): {
@@ -553,6 +549,7 @@
   };
   ```
   Úkoly 8 a 9 hook rozšíří o další akce.
+- Stav hooku se drží v proměnné modulu `useDebugger.ts`: hook z ní při připojení začne a při každé změně ji přepíše, přehrávání se při odpojení zastaví. Terminál, záložky a pozice kroku tak přežijí odchod na `/guide` a zpět.
 - Terminal: `onHistory?: (direction: -1 | 1) => void`.
   - ↑ se zavolá, když před kurzorem není `\n`; ↓, když za kurzorem není `\n`. Obojí s `preventDefault`.
   - Odmítnutí se vypíše barvou chyby, upozornění tlumeně.
@@ -561,16 +558,18 @@
   Run: `npm run build`
   Expected: FAIL, `useDebugger` a `onHistory` neexistují.
 
-- [ ] **Step 2: Implementovat hook a terminál.** Postup v `submit` (spec R11):
-  - **odmítnutí** → záznam s `refusal`, běh beze změny;
-  - **`parseTrace` vrátí `null`** → záznam `output: stream`, `error: stderr`, běh `null`;
+- [ ] **Step 2: Implementovat hook a terminál.** Postup v `submit` (spec R11) začíná `record(command, files)` ze `shared/sed/record.ts` (úkol 11 průvodce) místo vlastního spojení `splitCommand` → `runSed` → `parseTrace` → `buildRecording`. `record` vrací `Recorded = { refusal: ShellError } | { sed: SedResult; recording: Recording | null }`:
+  - **`refusal`** → záznam s `refusal`, běh beze změny;
+  - **`recording` je `null`** (trace bez záznamu `run`) → záznam `output: sed.stream`, `error: sed.stderr`, běh `null`;
   - **0 kroků** → upozornění `noInput`, běh `null`;
   - **jinak:**
-    - `buildRecording(trace, files, result.tooLarge ? files : result.files)`;
+    - `recording` už obsahuje i zápis souborů (`sed.tooLarge ? files : sed.files`);
     - nový běh s `firstStop`;
     - breakpointy zůstanou, když se `program` shoduje;
     - rozbalený je aktuální cyklus;
     - limit a `tooLarge` přidají upozornění s počtem kroků.
+
+  Po připojení hook převezme `location.state` typu `DebuggerState` (`routes.ts`, úkol 13 průvodce): dosavadní prompt jde do historie (když není prázdný), prompt = `command`, záložky = `files`, a rovnou spustí. Pak stav v historii prohlížeče vymaže (`navigate(".", { replace: true, state: null })`), aby se při obnovení stránky nespustil znovu.
 
   Výstup krokovaného záznamu se ořízne na `steps[pozice−1].output`. `ControlBar` dostane `position = { step, total, cycles: run.cycles.map((c) => c.size) }`. Historie neobsahuje stejný příkaz dvakrát za sebou. Smazat `sample.ts`.
 
@@ -592,6 +591,7 @@
   - **`sed 's/a/b'`:** hláška sedu, vpravo „Zatím nic neběželo“.
   - **↑ v promptu** vrátí předchozí příkaz.
   - **Dvakrát Enter rychle za sebou** přidá jen jeden záznam.
+  - **Odejít do `/guide` a zpět:** prompt, terminál, záložky i pozice kroku zůstaly.
 
 - [ ] **Step 5: Commit.** `git commit -m "app: run sed from the debugger terminal"`
 
@@ -670,9 +670,9 @@
   - `app/src/debugger/components/Notice.tsx` + `Notice.module.css`.
 - Modify:
   - `app/src/debugger/components/FileTabs.tsx` + `.module.css`: smazat (×), přejmenovat (dvojklik nebo Enter na záložce otevře pole, Enter potvrdí, Esc zruší), prázdný stav `cs.input.noFiles` bez pádu při `[]`;
-  - `app/src/debugger/useDebugger.ts`: `addFile`, `removeFile`, `renameFile`, zápis výsledku běhu, `stale`, `rerun`;
-  - `app/src/pages/DebuggerPage.tsx`: `Notice` nad `StepCard`;
-  - `app/src/cs.ts`: `files.rename`, `files.errors { empty, slash, taken }`; použít `cs.notices.text.stale` a `cs.notices.rerun`.
+  - `app/src/debugger/useDebugger.ts`: `addFile`, `removeFile`, `renameFile`, zápis výsledku běhu, `stale`, `rerun`, soubory posledního načtení (`loaded`), potvrzení nahrazení při převzetí z průvodce;
+  - `app/src/pages/DebuggerPage.tsx`: `Notice` nad `StepCard`, dialog (`Sheet` ze `shared/components`) s potvrzením nahrazení;
+  - `app/src/cs.ts`: `files.rename`, `files.errors { empty, slash, taken }`; použít `cs.notices.text.stale` a `cs.notices.rerun`, od úkolu 13 průvodce i `cs.guide.replace` (`question`, `replace`, `keep`).
 - Wiki: nové stránky ke všem novým souborům, úprava `FileTabs`, `useDebugger`, `DebuggerPage`, `cs`, `structure.md`.
 
 **Interfaces:**
@@ -727,7 +727,10 @@
   - po běhu `mergeFiles(tabs, result.files)`, kromě běhu s `tooLarge`;
   - nahrávka si uloží soubory po zápisu;
   - `stale = !sameFiles(files, filesAfter)`;
-  - `rerun` spustí příkaz krokovaného běhu.
+  - `rerun` spustí příkaz krokovaného běhu;
+  - hook si pamatuje soubory posledního načtení (výchozí nebo z průvodce);
+  - když při převzetí `location.state` (úkol 7) platí `!sameFiles(files, loaded)`, nejdřív se zeptá dialogem (`Sheet`) s textem `cs.guide.replace.question` „Nahradit rozdělanou práci příkladem z průvodce?“ a tlačítky `replace` „Nahradit“ a `keep` „Ponechat“;
+  - Ponechat nechá debugger beze změny.
 
   Run: `npm run format && npm run lint && npm run build && npm test`
   Expected: vše bez chyb.
@@ -743,5 +746,9 @@
     - přejmenování na existující jméno ukáže chybu;
     - přejmenování `vstup.txt` → `data.txt` a pak `sed p vstup.txt` dá chybu sedu „can't read“;
     - smazání všech souborů ukáže prázdný stav bez pádu.
+  - **Příklad z průvodce:**
+    - s nezměněnými soubory se příklad načte bez dotazu;
+    - po úpravě záložek se zeptá dialog a Nahradit načte příklad;
+    - Ponechat nechá debugger beze změny.
 
 - [ ] **Step 7: Commit.** `git commit -m "app: debugger files and stale run notice"`
