@@ -1,12 +1,24 @@
-import { useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { lazy, Suspense, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
 import { cs } from "./cs";
 import AboutModal from "./pages/AboutModal";
-import PuzzleModal from "./pages/PuzzleModal";
 import ShareModal from "./pages/ShareModal";
 import { routes, type ModalId } from "./routes";
 import { IconButton } from "./shared/components/ui/IconButton";
+import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
 import s from "./Grid.module.css";
+
+/** Loads the puzzle's code (Blockly, most of the app's size) once; called on hover so the click usually finds it ready. */
+const loadPuzzle = () => import("./pages/PuzzleModal");
+
+/** The puzzle, loaded on first use; a failed download (offline) shows a notice instead of breaking the app. */
+const PuzzleModal = lazy(() =>
+	loadPuzzle().catch(() => ({
+		default: ({ onClose }: { open: boolean; onClose: () => void }) => (
+			<PuzzleNotice text={cs.puzzle.loadFailed} onClose={onClose} />
+		),
+	})),
+);
 
 /**
  * Wrapper of the whole app, the same on every page: navbar on top, the page of the current route below
@@ -26,7 +38,11 @@ export default function Grid() {
 				<nav aria-label={cs.nav.label} className={s.tabs}>
 					<RouteTab to={routes.guide}>{cs.nav.guide}</RouteTab>
 					<RouteTab to={routes.debugger}>{cs.nav.debugger}</RouteTab>
-					<NavTab active={modal === "puzzle"} onClick={() => setModal("puzzle")}>
+					<NavTab
+						active={modal === "puzzle"}
+						onPointerEnter={() => void loadPuzzle().catch(() => {})}
+						onFocus={() => void loadPuzzle().catch(() => {})}
+						onClick={() => setModal("puzzle")}>
 						{cs.nav.puzzle}
 					</NavTab>
 				</nav>
@@ -40,7 +56,12 @@ export default function Grid() {
 				<Outlet />
 			</div>
 
-			<PuzzleModal open={modal === "puzzle"} onClose={close} />
+			{/* Mounted only while open (Sheet shows nothing when closed anyway), so the code loads on first use */}
+			{modal === "puzzle" && (
+				<Suspense fallback={<PuzzleNotice text={cs.puzzle.loading} onClose={close} />}>
+					<PuzzleModal open onClose={close} />
+				</Suspense>
+			)}
 			<AboutModal open={modal === "about"} onClose={close} />
 			<ShareModal open={modal === "share"} onClose={close} />
 		</div>
@@ -81,5 +102,16 @@ function NavTab({ active, children, ...rest }: NavTabProps) {
 		<button type="button" {...rest} className={className}>
 			{children}
 		</button>
+	);
+}
+
+/** The puzzle's window with one line of text, while its code loads or when it failed to. */
+function PuzzleNotice({ text, onClose }: { text: string; onClose: () => void }) {
+	return (
+		<Sheet open label={cs.puzzle.title} size="large" onClose={onClose}>
+			<SheetCard title={cs.puzzle.title} closeLabel={cs.puzzle.close} onClose={onClose}>
+				<p>{text}</p>
+			</SheetCard>
+		</Sheet>
 	);
 }

@@ -1,6 +1,6 @@
 # src/pages/PuzzleModal.tsx
 
-Skládačka section: a modal over the current page. Opened by the navbar "Skládačka" tab; not a route (open state in `Grid`, [../Grid.md](../Grid.md)). Blocks on a Blockly canvas build a sed command. Styles: [PuzzleModal.module.md](PuzzleModal.module.md).
+Skládačka section: a modal over the current page. Opened by the navbar "Skládačka" tab; not a route (open state in `Grid`, [../Grid.md](../Grid.md)). Loaded lazily by `Grid` as a separate chunk (with Blockly). Blocks on a Blockly canvas build a sed command. Styles: [PuzzleModal.module.md](PuzzleModal.module.md).
 
 - `export default function PuzzleModal({ open, onClose }: { open: boolean; onClose: () => void })`: large `Sheet` + `SheetCard` ([../shared/components/ui/Sheet.md](../shared/components/ui/Sheet.md)), label and title `cs.puzzle.title` ("Skládačka"), close label `cs.puzzle.close` ("Zavřít skládačku"). Close button, Esc or backdrop call the internal `close` (resets `copyFailed`, then `onClose`).
 - State `script: string` (initially `""`), set by `BlocklyWorkspace.onChange` ([../puzzle/BlocklyWorkspace.md](../puzzle/BlocklyWorkspace.md)). It and the blocks live only while the modal is open: `Sheet` unmounts its children on close, so reopening starts empty. `command` = `shellCommand(script)` ([../puzzle/SedBlocks.md](../puzzle/SedBlocks.md)).

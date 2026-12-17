@@ -62,7 +62,7 @@ Repo root files:
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
 - `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
 - Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
-- Runtime: `main` (decodes a share link in the hash first) → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal`/`AboutModal`/`ShareModal`): `/guide/*` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
+- Runtime: `main` (decodes a share link in the hash first) → `BrowserRouter` → `App` → `Grid` (navbar + `Outlet` + `PuzzleModal` (lazy: separate chunk with Blockly, loaded on first open)/`AboutModal`/`ShareModal`): `/guide/*` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
 
 ### Config and data
 
@@ -72,7 +72,7 @@ Repo root files:
 | TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
 | Lint config | `app/.oxlintrc.json` (ignores generated `src/shared/sed/sed.mjs`) |
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
-| Vite config | `app/vite.config.ts` |
+| Vite config | `app/vite.config.ts` (React plugin, chunk size warning limit) |
 | Favicon | `app/public/favicon.svg` |
 | Design tokens | `app/src/theme.css` |
 | UI texts, sed command table | `app/src/cs.ts` |
@@ -85,7 +85,7 @@ Repo root files:
 ```
 app/
   index.html                     the only HTML entry, mounts /src/main.tsx
-  vite.config.ts                 Vite config: React plugin only
+  vite.config.ts                 Vite config: React plugin, chunk size warning limit
   tests/
     inline.test.ts               parseInline cases (Vitest)
     frames.test.ts               diffText and frames cases (Vitest)
