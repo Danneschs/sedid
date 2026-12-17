@@ -24,6 +24,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | P | Vypsat první řádek | vypíše pattern space do prvního konce řádku. |
 | l | Vypsat viditelně | vypíše pattern space s viditelnými netisknutelnými znaky. |
 | = | Číslo řádku | vypíše číslo aktuálního řádku vstupu. |
+| F | Jméno souboru | vypíše jméno aktuálního vstupního souboru. |
 | h | Uložit do hold | zkopíruje pattern space do hold space. |
 | H | Přidat do hold | připojí za hold space nový řádek a obsah pattern space. |
 | g | Načíst z hold | nahradí pattern space obsahem hold space. |
@@ -47,9 +48,10 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | e | Spustit příkaz | spustí příkaz v simulovaném shellu a vloží jeho výstup. |
 | { | Blok příkazů | provede příkazy uvnitř jen na vybraných řádcích. |
 | # | Komentář | poznámka pro lidi, sed ji přeskočí. |
+| v | Kontrola verze | nic nedělá; skončí chybou, pokud sed nepodporuje rozšíření GNU. |
 
-- `argLabels: Partial<Record<Command, string[]>>`: parameter field labels in command-syntax order; commands without params are absent.
-  - `s`: Hledaný vzor, Náhrada, Příznaky · `y`: Znaky, Nahradit znaky · `a`/`i`/`c`/`#`: Text · `l`: Délka řádku · `q`/`Q`: Návratový kód · `b`/`t`/`T`: Návěští · `:`: Název · `r`/`R`/`w`/`W`: Soubor · `e`: Příkaz.
+- `argLabels` (`satisfies Partial<Record<Command, Record<string, string>>>`, so keys stay typed): parameter labels by param key = the keys of the puzzle block specs ([puzzle/blockSpecs.md](puzzle/blockSpecs.md)); commands without params are absent.
+  - `s`: `pattern` Hledaný vzor, `replacement` Náhrada, `flags` Příznaky · `y`: `source` Znaky, `target` Nahradit znaky · `a`/`i`/`c`/`#`: `text` Text · `l`: `width` Délka řádku · `q`/`Q`: `exitCode` Návratový kód · `b`/`t`/`T`: `label` Návěští · `:`: `name` Název · `r`/`R`/`w`/`W`: `file` Soubor · `e`: `command` Příkaz · `v`: `version` Verze. Not every key is the block spec's param key: `l`/`q`/`Q` blocks use param key `n` with these labels.
 
 ## Export `cs`
 
@@ -73,7 +75,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 | `steps` | `empty`, `cycle(n)`, `count(n)` (pluralized krok/kroky/kroků), `hiddenBefore(n)`, `hiddenAfter(n)` (pluralized), `read(line)`, `endCycle`, `tags` {`pattern`, `hold`, `output` výstup, `skipped` přeskočen} |
 | `notices` | `close`, `rerun` Spustit znovu, `text`, notice codes: `stale`, `noStorage`, `linkCopied`, `runFailed`, `outputSaved` |
 | `about` | `title`, `close`, `text` (3 paragraphs: purpose; "real GNU sed 4.9 compiled to WebAssembly, nothing leaves the browser"; course name), `shortcuts`, `toggleBreakpoint`, `closeWindow`, `deletePiece`, `deleteKey` Delete |
-| `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `settings`, `emptyCanvas`, `noSelection`, `dropHere`, `result`, `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
+| `puzzle` | `title` Skládačka, `close`, `closeKey` Esc, `palette`, `resizePalette` ("Změnit šířku krabičky dílků"), `settings`, `noSelection`, `dropHere`, `result`, `address`, `addressField`, `addressKinds` {`all` Všechny, `line` Řádek, `range` Rozsah, `pattern` Vzor, `last` Poslední}, `up`, `down`, `duplicate`, `remove`, `groups` (`satisfies Record<Group,string>`: edit Úpravy, print Výpis, hold Hold space, flow Tok, jump Skoky, file Soubory, struct Struktura) |
 | `commands` | the command table above |
 | `debugCommands` | the two debugger-only commands above |
 | `argLabels` | the arg-label table above |

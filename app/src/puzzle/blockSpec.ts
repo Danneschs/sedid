@@ -1,0 +1,25 @@
+/** One text field on a puzzle block. */
+export type ParamSpec = {
+	/** Label written on the block before the field (from cs.argLabels). */
+	label: string;
+	/** Text the field starts with; "" when omitted. */
+	initial?: string;
+	/** Cleans typed text; the returned text is what the field keeps. */
+	validate?: (text: string) => string;
+};
+
+/** Puzzle block of one sed command; name, tooltip and color come from the command itself (shared/sed/commands). */
+export type BlockSpec<P extends string = string> = {
+	/** Fields by key, in command-syntax order (the order they appear on the block). */
+	params: Record<P, ParamSpec>;
+	/** The command reads its text up to the end of the line, so the next command must start on a new line, not after ';'. */
+	endsLine?: boolean;
+	/** The block holds other blocks (the { } block); their code is passed to `code` as `body`. */
+	body?: boolean;
+	// Method syntax on purpose: it lets a spec with concrete keys fit BlockSpec<string>.
+	/** sed code of the block from its field values; `body` is the code of the inner blocks ("" without `body`). */
+	code(values: Record<P, string>, body: string): string;
+};
+
+/** Identity helper: infers the param keys, so `code` gets typed values (v.pattern, not v["PATTERN"]). */
+export const defineBlock = <P extends string>(spec: BlockSpec<P>) => spec;

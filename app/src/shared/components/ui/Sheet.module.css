@@ -58,3 +58,12 @@
 	gap: 14px;
 	padding: 0 24px 24px;
 }
+
+/* In a large sheet the card fills the window and the body takes the rest below the header. */
+.large .card {
+	height: 100%;
+}
+.large .cardBody {
+	flex: 1;
+	min-height: 0;
+}

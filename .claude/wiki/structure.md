@@ -41,6 +41,7 @@ Repo root files:
 | Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
 | Format | Prettier (exact version in devDependencies), `app/.prettierrc.json`: tabs (width 4), `printWidth` 120, `bracketSameLine`; otherwise defaults (double quotes, semicolons, trailing commas). `app/.prettierignore`: `dist`, `node_modules`, `package-lock.json`, `*.md`, `src/shared/sed/sed.mjs` |
 | Styles | CSS Modules (`*.module.css`, class names scoped per component) next to each component + global tokens/reset in `src/theme.css` |
+| Puzzle blocks | `blockly` 13.5 (imports `blockly/core` + `blockly/msg/cs`; no library blocks, own `CodeGenerator`) |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
 | Tests | Vitest (`npm test`), tests in `app/tests/` (included in `tsconfig.app.json`) |
 | sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/shared/sed/`, built by `sed-wasm/build.sh`) |
@@ -106,7 +107,7 @@ app/
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem (placeholder)
       DebuggerPage.tsx / .module.css  Debugger: two-column layout over useDebugger
-      PuzzleModal.tsx            Skládačka (placeholder modal)
+      PuzzleModal.tsx / .module.css  Skládačka: Blockly canvas + generated sed command
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx / .module.css  Sdílet odkazem: share link of the saved tabs + last command, copy button
     shared/                      used by 2+ sections
@@ -124,6 +125,11 @@ app/
           NewlineText.tsx / .module.css  text with newlines drawn as ↵
       sed/
         commands.ts              sed commands by group, Group/Command types, lookups
+    puzzle/                      Skládačka section only
+      blockSpec.ts               types of a block spec (params, code), defineBlock helper
+      blockSpecs.ts              the one table of puzzle commands (all 34)
+      SedBlocks.ts               class wrapping Blockly: registers blocks + generator, toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand
+      BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script)
         types.ts                 SedFile, SourceLine, DebugCommand, StepEvent, StepTag, Step, Cycle, Snapshot, StepState, Recording
         sed.d.mts                types of the generated loader
         runSed.ts                runSed: runs sed-wasm with trace, files in and out
