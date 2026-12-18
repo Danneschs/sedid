@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import type { Step } from "../../shared/sed/types";
 import type { CycleRows } from "../types";
 import { Panel } from "../../shared/components/ui/Panel";
@@ -23,6 +23,7 @@ type StepsProps = {
  * the panel scrolls just enough to show it.
  */
 export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: StepsProps) {
+	const t = useTexts();
 	const total = cycles.reduce((n, cycle) => n + cycle.size, 0);
 	const list = useRef<HTMLDivElement>(null);
 
@@ -38,7 +39,7 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 	}, [current]);
 
 	return (
-		<Panel title={cs.zones.steps} meta={cs.steps.count(total)}>
+		<Panel title={t.zones.steps} meta={t.steps.count(total)}>
 			<div ref={list}>
 				{cycles.map((cycle) => {
 					const open = expanded.includes(cycle.n);
@@ -50,8 +51,8 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 								aria-expanded={open}
 								onClick={() => onToggleCycle?.(cycle.n)}>
 								{open
-									? cs.steps.cycle(cycle.n)
-									: `${cs.steps.cycle(cycle.n)} · ${cs.steps.count(cycle.size)}`}
+									? t.steps.cycle(cycle.n)
+									: `${t.steps.cycle(cycle.n)} · ${t.steps.count(cycle.size)}`}
 								<span className={`${s.arrow} ${open ? s.open : ""}`} aria-hidden="true">
 									▸
 								</span>
@@ -59,7 +60,7 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 							{open && (
 								<ol className={s.list}>
 									{cycle.hiddenBefore > 0 && (
-										<li className={s.more}>{cs.steps.hiddenBefore(cycle.hiddenBefore)}</li>
+										<li className={s.more}>{t.steps.hiddenBefore(cycle.hiddenBefore)}</li>
 									)}
 									{cycle.steps.map((step) => (
 										<li key={step.n}>
@@ -73,7 +74,7 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 												<span className={s.tags}>
 													{step.tags.map((tag) => (
 														<Tag key={tag} tone={tag === "pattern" ? "signal" : "neutral"}>
-															{cs.steps.tags[tag]}
+															{t.steps.tags[tag]}
 														</Tag>
 													))}
 												</span>
@@ -81,7 +82,7 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 										</li>
 									))}
 									{cycle.hiddenAfter > 0 && (
-										<li className={s.more}>{cs.steps.hiddenAfter(cycle.hiddenAfter)}</li>
+										<li className={s.more}>{t.steps.hiddenAfter(cycle.hiddenAfter)}</li>
 									)}
 								</ol>
 							)}
@@ -97,7 +98,8 @@ const isSkipped = ({ event }: Step) => event.kind === "command" && event.skipped
 
 /** What the step was: a read line, a command's code, or the end of the cycle. */
 function Label({ step: { event } }: { step: Step }) {
-	if (event.kind === "read") return <span>{cs.steps.read(event.line)}</span>;
-	if (event.kind === "endCycle") return <span>{cs.steps.endCycle}</span>;
+	const t = useTexts();
+	if (event.kind === "read") return <span>{t.steps.read(event.line)}</span>;
+	if (event.kind === "endCycle") return <span>{t.steps.endCycle}</span>;
 	return <code>{event.code}</code>;
 }

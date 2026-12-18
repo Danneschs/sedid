@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type UIEvent } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { Button } from "../../shared/components/ui/Button";
 import { IconButton } from "../../shared/components/ui/IconButton";
 import type { SedFile, SourceLine } from "../../shared/sed/types";
@@ -29,6 +29,7 @@ const lineCount = (text: string) => (text === "" ? 0 : text.split("\n").length -
  * that draws line numbers and the highlighted line; both use the same font and line height, so they stay aligned.
  */
 export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, onRemove, onRename }: FileTabsProps) {
+	const t = useTexts();
 	const file = files.find((f) => f.name === active) ?? files.at(0);
 	const lines = file ? lineCount(file.text) : 0;
 	const now = file && highlight?.file === file.name ? highlight.line : null;
@@ -61,14 +62,14 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 
 	return (
 		<Panel className={s.files}>
-			<div className={s.tabs} role="tablist" aria-label={cs.files.label}>
+			<div className={s.tabs} role="tablist" aria-label={t.files.label}>
 				{files.map((f) => (
 					<span key={f.name} className={`${s.tab} ${f.name === file?.name ? s.on : ""}`}>
 						{editing?.name === f.name ? (
 							<>
 								<input
 									className={s.rename}
-									aria-label={cs.files.rename}
+									aria-label={t.files.rename}
 									aria-invalid={editing.error !== null}
 									aria-describedby={editing.error ? errorId : undefined}
 									size={Math.max(editing.next.length, 6)}
@@ -86,7 +87,7 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 								/>
 								{editing.error && (
 									<span id={errorId} className={s.error} role="alert">
-										{cs.files.errors[editing.error]}
+										{t.files.errors[editing.error]}
 									</span>
 								)}
 							</>
@@ -117,17 +118,17 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 						<IconButton
 							icon="close"
 							size="sm"
-							label={`${cs.input.removeFile} ${f.name}`}
-							title={cs.input.removeFile}
+							label={`${t.input.removeFile} ${f.name}`}
+							title={t.input.removeFile}
 							className={s.remove}
 							onClick={() => onRemove?.(f.name)}
 						/>
 					</span>
 				))}
-				<Button size="sm" icon="plus" title={cs.input.addFile} onClick={onAdd}>
-					{cs.files.add}
+				<Button size="sm" icon="plus" title={t.input.addFile} onClick={onAdd}>
+					{t.files.add}
 				</Button>
-				{file && <span className={s.meta}>{lines ? cs.files.lines(lines) : cs.files.empty}</span>}
+				{file && <span className={s.meta}>{lines ? t.files.lines(lines) : t.files.empty}</span>}
 			</div>
 			{file ? (
 				/* key: another file starts with its own scroll position, so the underlay transforms reset too */
@@ -148,7 +149,7 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 							aria-label={file.name}
 							wrap="off"
 							spellCheck={false}
-							placeholder={cs.input.placeholder}
+							placeholder={t.input.placeholder}
 							value={file.text}
 							onChange={(e) => onChange?.(file.name, e.target.value)}
 							onScroll={sync}
@@ -156,7 +157,7 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 					</div>
 				</div>
 			) : (
-				<p className={s.none}>{cs.input.noFiles}</p>
+				<p className={s.none}>{t.input.noFiles}</p>
 			)}
 		</Panel>
 	);

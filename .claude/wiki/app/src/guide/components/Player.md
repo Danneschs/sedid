@@ -1,6 +1,6 @@
 # src/guide/components/Player.tsx
 
-Player of one lesson example: shows a frame of a real sed run and flies copies of the moved text between columns. Visual only: the frame index, playback and data come from props ([../useExample.md](../useExample.md) via `ExamplePlayer` in [../../pages/GuidePage.md](../../pages/GuidePage.md)); its only own state is refs for the flights. Styles: [Player.module.md](Player.module.md). Data: [../frames.md](../frames.md). Texts: `cs.guide.player`, `cs.state`, `cs.hero.cycleOf` ([../../cs.md](../../cs.md)).
+Player of one lesson example: shows a frame of a real sed run and flies copies of the moved text between columns. Visual only: the frame index, playback and data come from props ([../useExample.md](../useExample.md) via `ExamplePlayer` in [../../pages/GuidePage.md](../../pages/GuidePage.md)); its only own state is refs for the flights. Styles: [Player.module.md](Player.module.md). Data: [../frames.md](../frames.md). Texts: `cs.guide.player` (alias `tp` in the code; `t.` below), `cs.state`, `cs.hero.cycleOf` ([../../cs.md](../../cs.md)), read with `useTexts()` in `Player` and `Space`.
 
 ## Constants
 - `FLY_MS = 500`: duration of one flight, in ms.
@@ -10,7 +10,7 @@ Player of one lesson example: shows a frame of a real sed run and flies copies o
 | Prop | Meaning |
 |---|---|
 | `command: string` | the command line, e.g. `sed 's/kočka/pes/' vstup.txt` |
-| `input: string[]` | lines of `vstup.txt` |
+| `input: string[]` | lines of the example file |
 | `data: PlayerData \| null` | `null` while sed runs or when it failed: frame 0 is drawn from `command` and `input`, buttons are disabled |
 | `failed: boolean` | show `cs.guide.player.failed` instead of the buttons and dots |
 | `frame: number` | index into `data.frames` |

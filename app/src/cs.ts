@@ -3,7 +3,7 @@ import type { FileNameError } from "./debugger/types";
 import type { Lesson, RefExample, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
-import type { DebugCommand } from "./shared/sed/types";
+import type { DebugCommand, SedFile } from "./shared/sed/types";
 
 /** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
 function plural(n: number, one: string, few: string, many: string) {
@@ -116,9 +116,12 @@ const refExamples: Partial<Record<Command, RefExample>> = {
 	"#": { command: "sed -e '# zamění a za b' -e 's/a/b/' vstup.txt", input: "a\n", output: "b\n" },
 };
 
-/** All UI texts. StepTag (shared/sed/types.ts) derives from its keys. */
+/** All Czech UI texts; en.ts has the same shape (Texts). StepTag (shared/sed/types.ts) derives from its keys. */
 export const cs = {
 	brand: { mark: "SED", rest: "id" },
+
+	/** The language switch in the navbar; `cs`/`en` are the labels of the options. */
+	lang: { label: "Jazyk", cs: "CZ", en: "EN" },
 
 	nav: {
 		label: "Sekce aplikace",
@@ -150,6 +153,11 @@ export const cs = {
 				`Data v odkazu mají po rozbalení víc než ${mb} MB, proto se neotevřela. Máš tu své uložené soubory.`,
 		},
 	},
+
+	/** Tabs of the first visit, before any are saved; terminal.example runs on them. */
+	startFiles: [
+		{ name: "vstup.txt", text: "kočka leží na okně\npes spí na gauči\nkočka a pes\n" },
+	] satisfies SedFile[],
 
 	idle: {
 		title: "Zatím nic neběželo",
@@ -256,7 +264,7 @@ export const cs = {
 			silent: "další řádek už není, sed proto ukončí cyklus bez výpisu. Zbytek skriptu se neprovede.",
 		},
 		endCycle: "Konec cyklu.",
-		changed: (pattern: boolean, hold: boolean) =>
+		changed: (pattern: boolean, hold: boolean): string =>
 			pattern && hold
 				? " Pattern space i hold space se změnily."
 				: pattern
@@ -369,6 +377,8 @@ export const cs = {
 	argLabels,
 
 	guide: {
+		/** The file every lesson and reference example reads. */
+		exampleFile: "vstup.txt",
 		menu: { lessons: "Lekce", reference: "Příručka", toggle: "Obsah" },
 		lessonOf: (n: number, total: number) => `Lekce ${n} z ${total}`,
 		next: (title: string) => `Další: ${title}`,
@@ -740,3 +750,6 @@ export const cs = {
 		},
 	},
 };
+
+/** Shape of the UI texts of one language. */
+export type Texts = typeof cs;

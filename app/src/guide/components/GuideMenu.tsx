@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { routes } from "../../routes";
 import { REF_TOPICS } from "../paths";
 import type { GuideLocation } from "../types";
@@ -12,6 +12,7 @@ import s from "./GuideMenu.module.css";
  * list collapsed under an "Obsah" button; choosing an item closes it.
  */
 export function GuideMenu({ lessons, current }: { lessons: string[]; current: GuideLocation }) {
+	const t = useTexts();
 	const [open, setOpen] = useState(false);
 	const close = () => setOpen(false);
 	const item = (to: string, key: string, on: boolean, mark: string | null, label: ReactNode) => (
@@ -29,10 +30,10 @@ export function GuideMenu({ lessons, current }: { lessons: string[]; current: Gu
 	return (
 		<div className={s.menu}>
 			<button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
-				{cs.guide.menu.toggle}
+				{t.guide.menu.toggle}
 			</button>
 			<nav className={`${s.list} ${open ? s.open : ""}`}>
-				<h3>{cs.guide.menu.lessons}</h3>
+				<h3>{t.guide.menu.lessons}</h3>
 				{lessons.map((title, i) =>
 					item(
 						routes.lesson(i + 1),
@@ -42,9 +43,15 @@ export function GuideMenu({ lessons, current }: { lessons: string[]; current: Gu
 						<Inline text={title} />,
 					),
 				)}
-				<h3>{cs.guide.menu.reference}</h3>
-				{REF_TOPICS.map((t) =>
-					item(routes.topic(t), t, "topic" in current && current.topic === t, null, cs.guide.topics[t]),
+				<h3>{t.guide.menu.reference}</h3>
+				{REF_TOPICS.map((topic) =>
+					item(
+						routes.topic(topic),
+						topic,
+						"topic" in current && current.topic === topic,
+						null,
+						t.guide.topics[topic],
+					),
 				)}
 			</nav>
 		</div>

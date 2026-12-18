@@ -1,14 +1,15 @@
 # src/shared/session.ts
 
-The debugger's work outside the page: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger) and [ShareModal](../pages/ShareModal.md) (share) both use it. Tests: [session.test](../../tests/session.test.md).
+The debugger's work outside the page and the UI language: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share) and [lang](lang.md) / [LangProvider](LangProvider.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
 
 | Export | Behavior |
 |---|---|
-| `START_FILES: SedFile[]` | tabs of the first visit: one file `vstup.txt` with `kočka leží na okně` / `pes spí na gauči` / `kočka a pes` (final newline), so the terminal's hint `sed 's/kočka/pes/' vstup.txt` works. Used by [DebuggerPage](../pages/DebuggerPage.md) and [PuzzleModal](../pages/PuzzleModal.md) |
 | `loadFiles(): SedFile[] \| null` | tabs saved under `sed-id:files`; `null` when nothing is saved, the JSON does not parse, it is not a valid tab list, or storage is refused. An empty array is returned as is. |
 | `saveFiles(files): void` | writes `JSON.stringify(files)` to `sed-id:files` |
 | `loadCommand(): string` | value of `sed-id:command`; `""` when missing or storage is refused |
 | `saveCommand(command): void` | writes `sed-id:command` |
+| `loadLang(): string \| null` | value of `sed-id:lang`, unchecked (validated by `isLang` in [lang](lang.md)); `null` when missing or storage is refused |
+| `saveLang(lang: string): void` | writes `sed-id:lang` |
 | `LINK_LIMIT_MB` | `1`: most data a share link may carry, in MB (×1024×1024 bytes) of the JSON before compression; protects against links that unpack into huge data |
 | `type SharedLink` | `DebuggerState \| "tooLarge" \| null`: a link's state, over the limit, or no/broken/invalid link |
 | `isShareLink(hash): boolean` | `hash` starts with `#s=` (no decoding) |
@@ -21,4 +22,4 @@ The debugger's work outside the page: kept in localStorage between visits and pa
 - Storage errors: reads and writes go through private `read`/`write`, which catch every exception (storage refused, quota full); nothing is reported.
 - `DebuggerState` = `{ command, files }` from [routes](../routes.md); `routes.debugger` gives the link's path.
 
-Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`) and `sed-id:command` (plain string).
+Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string) and `sed-id:lang` (`cs` or `en`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).

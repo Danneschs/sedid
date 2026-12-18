@@ -1,27 +1,26 @@
-import { cs } from "../cs";
 import { ShortcutList } from "../shared/components/ui/ShortcutList";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
-
-const t = cs.toolbar;
-const shortcuts: [string, string][] = [
-	[t.runKey, t.run],
-	[t.stepKey, t.step],
-	[t.stepBackKey, t.stepBack],
-	[t.toBreakpointKey, t.toBreakpoint],
-	[cs.program.breakpointKey, cs.about.toggleBreakpoint],
-	[cs.puzzle.closeKey, cs.about.closeWindow],
-	[cs.about.deleteKey, cs.about.deletePiece],
-];
+import { useTexts } from "../shared/lang";
 
 /** "O programu" (About) modal, opened by the navbar info icon: what the app is for and the keyboard shortcuts. */
 export default function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+	const t = useTexts();
+	const shortcuts: [string, string][] = [
+		[t.toolbar.runKey, t.toolbar.run],
+		[t.toolbar.stepKey, t.toolbar.step],
+		[t.toolbar.stepBackKey, t.toolbar.stepBack],
+		[t.toolbar.toBreakpointKey, t.toolbar.toBreakpoint],
+		[t.program.breakpointKey, t.about.toggleBreakpoint],
+		[t.puzzle.closeKey, t.about.closeWindow],
+		[t.about.deleteKey, t.about.deletePiece],
+	];
 	return (
-		<Sheet open={open} label={cs.about.title} size="small" onClose={onClose}>
-			<SheetCard title={cs.about.title} closeLabel={cs.about.close} onClose={onClose}>
-				{cs.about.text.map((p) => (
+		<Sheet open={open} label={t.about.title} size="small" onClose={onClose}>
+			<SheetCard title={t.about.title} closeLabel={t.about.close} onClose={onClose}>
+				{t.about.text.map((p) => (
 					<p key={p}>{p}</p>
 				))}
-				<h3>{cs.about.shortcuts}</h3>
+				<h3>{t.about.shortcuts}</h3>
 				<ShortcutList items={shortcuts} />
 			</SheetCard>
 		</Sheet>

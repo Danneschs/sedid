@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import type { Block, Example } from "../types";
 import { Inline } from "./Inline";
 import s from "./LessonBody.module.css";
@@ -12,6 +12,7 @@ export function LessonBody({
 	blocks: Block[];
 	renderExample: (example: Example, index: number) => ReactNode;
 }) {
+	const t = useTexts();
 	return (
 		<div className={s.body}>
 			{blocks.map((block, i) =>
@@ -23,7 +24,7 @@ export function LessonBody({
 					<Fragment key={i}>{renderExample(block.example, i)}</Fragment>
 				) : (
 					<aside key={i} className={s.remember}>
-						<b>{cs.guide.remember}</b>
+						<b>{t.guide.remember}</b>
 						<p>
 							<Inline text={block.remember} />
 						</p>

@@ -7,16 +7,16 @@ SEDid: interactive debugger and command generator for the `sed` language. The pr
 - When some part of the app is done, propose changes to the wiki first.
 - Lint with `npm run lint` (oxlint). Format with Prettier: `npm run format` (project config, matching the user's editor settings). Do not add ESLint.
 - Run npm commands inside `app/`. Before finishing, run `npm run build` (type check + build).
-- All UI text is Czech and lives only in `app/src/cs.ts`. Logic sends data (event kinds, notice codes), never finished sentences; the UI composes text from `cs.ts`.
+- All UI text lives only in `app/src/cs.ts` (Czech) and `app/src/en.ts` (English), the same shape `Texts`; a new text goes into both. Components read the current language's texts via `useTexts()` (`app/src/shared/lang.ts`). Logic sends data (event kinds, notice codes), never finished sentences; the UI composes text from the texts.
 - Code used by two or more sections goes to the shared folder; code of one section stays in that section's folder. Move it to the shared folder when a second section starts using it.
 - One section = one page file (default export), including sections shown as a modal. The app routes only list pages; the wrapper (navbar, page area, modals) is one component.
-- Components are visual only: props for appearance plus optional `onX` callbacks, no app state.
+- Components are visual only: props for appearance plus optional `onX` callbacks, no app state. Reading texts via `useTexts()` is the one allowed context.
 - Generic UI building blocks (buttons, icons, panels, tags, modals: nothing sed- or section-specific) live in `app/src/shared/components/ui/` from the start, even with one user. Reuse them before writing a new `<button>` or card; when a section needs a variant, add a prop to the shared component instead of overriding its styles from outside. A component file is named after the component it exports.
 - Every component has its own CSS module next to it; only the theme stylesheet is global.
 - Do not read .env files.
 
 ## Code comments
-- Comments are for humans reading the code. Write them in English (UI texts in `cs.ts` stay Czech; they are content, not comments).
+- Comments are for humans reading the code. Write them in English (UI texts in `cs.ts` and `en.ts` are content, not comments).
 - Put a `/** … */` doc comment on every exported function, component, hook, type and constant, and on private code whose purpose is not obvious. Document props fields whose meaning is not obvious from the name.
 - Content: purpose, contract, edge cases and the *why*. Do not restate what the code says. Usually one line; more only when the behavior needs it.
 - Use inline `//` (or `/* */` in CSS) only to explain non-obvious decisions: browser quirks, ordering constraints, workarounds.

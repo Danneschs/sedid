@@ -1,6 +1,6 @@
-import { cs } from "../../cs";
+import type { Texts } from "../../cs";
 
-/** Command group; in the puzzle each has its own color (--g-*) and a name in cs.puzzle.groups. */
+/** Command group; in the puzzle each has its own color (--g-*) and a name in puzzle.groups of the texts. */
 export type Group = "edit" | "print" | "hold" | "flow" | "jump" | "file" | "struct";
 
 /**
@@ -30,7 +30,7 @@ const groupByCommand = Object.fromEntries(groups.flatMap((g) => palette[g].map((
 
 /** Palette group of a command. */
 export const groupOf = (command: Command) => groupByCommand[command];
-/** Short Czech name of a command. */
-export const commandName = (command: Command) => cs.commands[command][0];
-/** What the command does (lowercase, written after the command code). */
-export const commandExplain = (command: Command) => cs.commands[command][1];
+/** Short name of a command in the language of `t`. */
+export const commandName = (command: Command, t: Texts) => t.commands[command][0];
+/** What the command does in the language of `t` (lowercase, written after the command code). */
+export const commandExplain = (command: Command, t: Texts) => t.commands[command][1];

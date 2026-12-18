@@ -5,7 +5,9 @@ Hook that owns one lesson example's state for the [Player](components/Player.md)
 ## Constants
 - `STEP_MS = 1200`: time one frame stays on screen while playing, in ms.
 
-## `useExample(example: Example)`
+## `useExample(example: Example, fileName: string)`
+
+`fileName` = the name of the example's input file, `guide.exampleFile` of the current texts (`vstup.txt` / `input.txt`).
 
 Returns `{ data, failed, frame, playing, first, prev, next, toggle }`.
 
@@ -18,7 +20,7 @@ Returns `{ data, failed, frame, playing, first, prev, next, toggle }`.
 | `first()` / `prev()` / `next()` | pause playback, go to frame 0 / one back (not below 0) / one forward (not past the last) |
 | `toggle()` | pause when playing; otherwise play, from frame 0 when on the last frame |
 
-- **Run:** on mount, `record(example.command, [{ name: "vstup.txt", text: example.input }])` ([../shared/sed/record.md](../shared/sed/record.md)). `failed` when the result is a `refusal`, `recording` is `null`, the recording has 0 steps, or the promise rejects (sed-wasm did not load). Otherwise `data = frames(recording)`. A result arriving after unmount is ignored (in dev `StrictMode` the run starts twice and the first result is dropped).
+- **Run:** on mount, `record(example.command, [{ name: fileName, text: example.input }])` ([../shared/sed/record.md](../shared/sed/record.md)). `failed` when the result is a `refusal`, `recording` is `null`, the recording has 0 steps, or the promise rejects (sed-wasm did not load). Otherwise `data = frames(recording)`. Runs again when `example.command`, `example.input` or `fileName` changes (language switch). A result arriving after unmount or a change is ignored (in dev `StrictMode` the run starts twice and the first result is dropped).
 - **Playback:** while `playing` and `data` is loaded, a `setTimeout(STEP_MS)` moves to the next frame; reaching the last frame sets `playing` false. Nothing plays by itself: `playing` starts `false` and only `toggle()` (the reader) sets it.
 - **Cleanup:** the timer is cleared by its effect cleanup (frame change, pause, unmount).
 - No browser storage; the result lives only in this hook's state.

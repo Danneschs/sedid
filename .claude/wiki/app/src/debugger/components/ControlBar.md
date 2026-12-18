@@ -1,6 +1,6 @@
 # src/debugger/components/ControlBar.tsx
 
-Second bar of the debugger page, under the navbar. Visual only: every action is an optional `onX` callback. Styles: [ControlBar.module.md](ControlBar.module.md). Texts: `cs.toolbar`, `cs.hero.progress`, `cs.hero.stepOf`, `cs.hero.cycleOf` ([../../cs.md](../../cs.md)).
+Second bar of the debugger page, under the navbar. Visual only: every action is an optional `onX` callback. Styles: [ControlBar.module.md](ControlBar.module.md). Texts: `cs.toolbar` (alias `tb` in the code), `cs.hero.progress`, `cs.hero.stepOf`, `cs.hero.cycleOf` ([../../cs.md](../../cs.md)), read with `useTexts()`.
 
 `ControlBar({ position, playing, speed, busy?, onRun?, onRestart?, onStepBack?, onStep?, onSkipCycle?, onToBreakpoint?, onTogglePlay?, onSpeed?, onJump? })`:
 - `position: { step, total, cycles: number[] } | null`: `cycles` = how many steps each cycle has, in order (sums to `total`); `null` = nothing has run yet.

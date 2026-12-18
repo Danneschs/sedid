@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { cs } from "../cs";
+import { useTexts } from "../shared/lang";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
 import { Panel } from "../shared/components/ui/Panel";
@@ -10,22 +10,14 @@ import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
 import { useDebugger } from "../debugger/useDebugger";
 import { routes, type DebuggerState } from "../routes";
-import {
-	LINK_LIMIT_MB,
-	START_FILES,
-	isShareLink,
-	loadFiles,
-	saveCommand,
-	saveFiles,
-	sharedLink,
-} from "../shared/session";
+import { LINK_LIMIT_MB, isShareLink, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
 import s from "./DebuggerPage.module.css";
 
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
  * the current step, program and steps on the right. useDebugger holds the state and runs sed.
  * An example from the guide (router state) or a share link (#s=…) opens its files and runs its command; otherwise
- * the tabs saved in localStorage open (START_FILES on the first visit). The tabs and the last command are saved.
+ * the tabs saved in localStorage open (the language's startFiles on the first visit). The tabs and the last command are saved.
  */
 export default function DebuggerPage() {
 	// The puzzle is a modal over any page, so its example can come while the debugger is open: the example is read
@@ -41,9 +33,10 @@ export default function DebuggerPage() {
 function Debugger() {
 	// an example from the guide or a share link replaces the saved files and runs at once
 	const location = useLocation();
+	const t = useTexts();
 	const [link] = useState(() => sharedLink(location.hash));
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
-	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? START_FILES);
+	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
 	const d = useDebugger(startFiles, example?.command);
 	const { run, files, terminal } = d.view;
 	useEffect(() => saveFiles(files), [files]);
@@ -114,9 +107,9 @@ function Debugger() {
 							<div className={s.idleText}>
 								{/* a link over the limit opened nothing: say so where the run would be */}
 								<p className={s.idleTitle}>
-									{link === "tooLarge" ? cs.share.opened.tooLargeTitle : cs.idle.title}
+									{link === "tooLarge" ? t.share.opened.tooLargeTitle : t.idle.title}
 								</p>
-								<p>{link === "tooLarge" ? cs.share.opened.tooLarge(LINK_LIMIT_MB) : cs.idle.text}</p>
+								<p>{link === "tooLarge" ? t.share.opened.tooLarge(LINK_LIMIT_MB) : t.idle.text}</p>
 							</div>
 						</Panel>
 					)}

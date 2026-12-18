@@ -2,7 +2,7 @@
 
 "O programu" modal, opened by the navbar info icon (open state in `Grid`, [../Grid.md](../Grid.md)): what the app is for and the keyboard shortcuts.
 
-- `shortcuts: [key, label][]` (module constant), from [../cs.md](../cs.md):
+- `shortcuts: [key, label][]`, built in the component from `useTexts()` ([../shared/lang.md](../shared/lang.md), [../cs.md](../cs.md)); labels below in Czech:
 
 | Key | Label |
 |---|---|

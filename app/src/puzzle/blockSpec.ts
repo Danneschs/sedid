@@ -1,7 +1,12 @@
+import type { Texts } from "../cs";
+
+/** Label of a block field, read from the texts of the current language (argLabels). */
+export type ParamLabel = (t: Texts) => string;
+
 /** One text field on a puzzle block. */
 export type ParamSpec = {
-	/** Label written on the block before the field (from cs.argLabels). */
-	label: string;
+	/** Label written on the block before the field. */
+	label: ParamLabel;
 	/** Text the field starts with; "" when omitted. */
 	initial?: string;
 	/** Cleans typed text; the returned text is what the field keeps. */

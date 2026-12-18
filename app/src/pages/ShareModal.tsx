@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { cs } from "../cs";
+import { useTexts } from "../shared/lang";
 import { CopyButton } from "../shared/components/ui/CopyButton";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { LINK_LIMIT_MB, loadCommand, loadFiles, shareLink } from "../shared/session";
@@ -10,6 +10,7 @@ import s from "./ShareModal.module.css";
  * command (both from localStorage, which DebuggerPage keeps current), and a button that copies it.
  */
 export default function ShareModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+	const t = useTexts();
 	/** The browser refused the last copy. */
 	const [copyFailed, setCopyFailed] = useState(false);
 	/** "" until the link is compressed (async); null = the tabs do not fit in a link. */
@@ -27,31 +28,31 @@ export default function ShareModal({ open, onClose }: { open: boolean; onClose: 
 	}
 
 	return (
-		<Sheet open={open} label={cs.nav.share} size="small" onClose={close}>
-			<SheetCard title={cs.nav.share} closeLabel={cs.about.close} onClose={close}>
+		<Sheet open={open} label={t.nav.share} size="small" onClose={close}>
+			<SheetCard title={t.nav.share} closeLabel={t.about.close} onClose={close}>
 				{link === null ? (
-					<p className={s.failed}>{cs.share.tooLarge(LINK_LIMIT_MB)}</p>
+					<p className={s.failed}>{t.share.tooLarge(LINK_LIMIT_MB)}</p>
 				) : (
 					<>
-						<p>{cs.share.text}</p>
+						<p>{t.share.text}</p>
 						<div className={s.row}>
 							<input
 								className={s.link}
 								readOnly
-								aria-label={cs.share.link}
+								aria-label={t.share.link}
 								value={link}
 								onFocus={(e) => e.currentTarget.select()}
 							/>
 							<CopyButton
 								variant="primary"
 								text={link}
-								copiedLabel={cs.share.copied}
+								copiedLabel={t.share.copied}
 								disabled={!link}
 								onCopy={(ok) => setCopyFailed(!ok)}>
-								{cs.share.copy}
+								{t.share.copy}
 							</CopyButton>
 						</div>
-						{copyFailed && <p className={s.failed}>{cs.share.copyFailed}</p>}
+						{copyFailed && <p className={s.failed}>{t.share.copyFailed}</p>}
 					</>
 				)}
 			</SheetCard>

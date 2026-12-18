@@ -7,10 +7,10 @@ import type { Example } from "./types";
 export const STEP_MS = 1200;
 
 /**
- * Runs a lesson example once through real sed and holds the player's position and playback.
+ * Runs a lesson example once through real sed (its input as `fileName`) and holds the player's position and playback.
  * Nothing plays until the reader starts it (toggle); prev/next/first pause playback.
  */
-export function useExample(example: Example) {
+export function useExample(example: Example, fileName: string) {
 	const [data, setData] = useState<PlayerData | null>(null);
 	const [failed, setFailed] = useState(false);
 	const [frame, setFrame] = useState(0);
@@ -19,7 +19,7 @@ export function useExample(example: Example) {
 
 	useEffect(() => {
 		let live = true;
-		record(example.command, [{ name: "vstup.txt", text: example.input }]).then(
+		record(example.command, [{ name: fileName, text: example.input }]).then(
 			(r) => {
 				if (!live) return;
 				if ("refusal" in r || !r.recording || r.recording.steps.length === 0) setFailed(true);
@@ -31,7 +31,7 @@ export function useExample(example: Example) {
 		return () => {
 			live = false;
 		};
-	}, [example.command, example.input]);
+	}, [example.command, example.input, fileName]);
 
 	useEffect(() => {
 		if (!playing || !data) return;

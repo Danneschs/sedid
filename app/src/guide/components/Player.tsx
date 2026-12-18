@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, type Ref } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { StepExplain } from "../../shared/components/StepExplain";
 import { TryButton } from "../../shared/components/TryButton";
 import { Icon } from "../../shared/components/ui/Icon";
@@ -11,12 +11,10 @@ import s from "./Player.module.css";
 /** Duration of one flight of text between columns, in ms. */
 export const FLY_MS = 500;
 
-const t = cs.guide.player;
-
 type PlayerProps = {
 	/** The command line as typed, e.g. sed 's/kočka/pes/' vstup.txt. */
 	command: string;
-	/** Lines of vstup.txt. */
+	/** Lines of the example file. */
 	input: string[];
 	/** null while sed runs or when it failed: frame 0 is drawn from command and input and the buttons are disabled. */
 	data: PlayerData | null;
@@ -59,6 +57,8 @@ export function Player({
 	onNext,
 	onTry,
 }: PlayerProps) {
+	const t = useTexts();
+	const tp = t.guide.player;
 	const inputRef = useRef<HTMLOListElement>(null);
 	const programRef = useRef<HTMLOListElement>(null);
 	const patternRef = useRef<HTMLSpanElement>(null);
@@ -117,7 +117,7 @@ export function Player({
 					<button
 						type="button"
 						className={`${s.start} ${idle ? "" : s.gone}`}
-						aria-label={t.play}
+						aria-label={tp.play}
 						disabled={!data || !idle}
 						onClick={onToggle}>
 						<span className={s.big}>
@@ -126,13 +126,13 @@ export function Player({
 					</button>
 				)}
 				<div className={s.head}>
-					<span className={s.label}>{t.command}</span>
+					<span className={s.label}>{tp.command}</span>
 					<code className={s.line}>{command}</code>
-					{step && data && <span className={s.cycle}>{cs.hero.cycleOf(step.cycle, data.cycles)}</span>}
+					{step && data && <span className={s.cycle}>{t.hero.cycleOf(step.cycle, data.cycles)}</span>}
 				</div>
 				{data && (
 					<div className={s.head}>
-						<span className={s.label}>{t.program}</span>
+						<span className={s.label}>{tp.program}</span>
 						<ol ref={programRef} className={s.program}>
 							{data.program.map((code, i) => (
 								<li key={i} className={i === step?.command ? (skipped ? s.skipped : s.on) : undefined}>
@@ -144,7 +144,7 @@ export function Player({
 				)}
 				<div className={s.cols}>
 					<div className={s.col}>
-						<span className={s.label}>{t.input}</span>
+						<span className={s.label}>{tp.input}</span>
 						<ol ref={inputRef} className={s.lines}>
 							{input.map((text, i) => (
 								<li key={i} className={i + 1 === line ? s.now : i + 1 < line ? s.done : undefined}>
@@ -158,14 +158,14 @@ export function Player({
 					</span>
 					<div className={s.col}>
 						<Space
-							label={cs.state.pattern}
+							label={t.state.pattern}
 							segments={f?.pattern ?? []}
 							changed={!!step?.patternChanged}
 							ref={patternRef}
 						/>
 						{data?.showHold && (
 							<Space
-								label={cs.state.hold}
+								label={t.state.hold}
 								segments={plain(step?.hold ?? "")}
 								changed={!!step?.holdChanged}
 								ref={holdRef}
@@ -176,7 +176,7 @@ export function Player({
 						→
 					</span>
 					<div className={s.col}>
-						<span className={s.label}>{t.output}</span>
+						<span className={s.label}>{tp.output}</span>
 						<ol ref={outputRef} className={`${s.lines} ${s.out}`}>
 							{output.map((text, i) => (
 								<li key={i}>{text}</li>
@@ -186,9 +186,9 @@ export function Player({
 				</div>
 				<div className={s.caption} aria-live="polite">
 					{!step ? (
-						<p>{t.start}</p>
+						<p>{tp.start}</p>
 					) : step.event.kind === "endCycle" ? (
-						<p>{f?.added ? t.endPrinted : t.endSilent}</p>
+						<p>{f?.added ? tp.endPrinted : tp.endSilent}</p>
 					) : (
 						<StepExplain
 							event={step.event}
@@ -200,25 +200,31 @@ export function Player({
 			</div>
 			<div className={s.controls}>
 				{failed ? (
-					<p className={s.failed}>{t.failed}</p>
+					<p className={s.failed}>{tp.failed}</p>
 				) : (
 					<>
 						<IconButton
 							icon="restart"
-							label={t.first}
+							label={tp.first}
 							variant="filled"
 							disabled={!data}
 							onClick={onFirst}
 						/>
-						<IconButton icon="stepBack" label={t.prev} variant="filled" disabled={!data} onClick={onPrev} />
+						<IconButton
+							icon="stepBack"
+							label={tp.prev}
+							variant="filled"
+							disabled={!data}
+							onClick={onPrev}
+						/>
 						<IconButton
 							icon={playing ? "pause" : "play"}
-							label={playing ? t.pause : t.play}
+							label={playing ? tp.pause : tp.play}
 							variant="primary"
 							disabled={!data}
 							onClick={onToggle}
 						/>
-						<IconButton icon="step" label={t.next} variant="filled" disabled={!data} onClick={onNext} />
+						<IconButton icon="step" label={tp.next} variant="filled" disabled={!data} onClick={onNext} />
 						{data && (
 							<span className={s.dots} aria-hidden="true">
 								{data.frames.map((_, i) => (
@@ -247,6 +253,7 @@ function Space({
 	/** The text inside the box, where flights land. */
 	ref: Ref<HTMLSpanElement>;
 }) {
+	const t = useTexts();
 	return (
 		<>
 			<span className={s.label}>{label}</span>
@@ -268,7 +275,7 @@ function Space({
 									</Fragment>
 								),
 							)
-						: cs.state.empty}
+						: t.state.empty}
 				</span>
 			</div>
 		</>

@@ -1,4 +1,4 @@
-// Data the sed engine and its consumers share. Texts are not here: the UI composes them from cs.ts.
+// Data the sed engine and its consumers share. Texts are not here: the UI composes them from cs.ts / en.ts.
 import type { cs } from "../../cs";
 import type { Command } from "./commands";
 

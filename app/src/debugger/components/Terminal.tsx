@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import type { TerminalEntry } from "../types";
 import { Button } from "../../shared/components/ui/Button";
 import { Panel } from "../../shared/components/ui/Panel";
@@ -21,6 +21,7 @@ type TerminalProps = {
 
 /** One command and what sed answered. Memoized: typing and stepping re-render only the entry that changed. */
 const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
+	const t = useTexts();
 	return (
 		<div className={s.entry}>
 			<div>
@@ -31,21 +32,21 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 			    the element even when empty, so a step changes only text, which the live region does not announce */}
 			{(entry.output || entry.stepping) && <div className={s.out}>{entry.output.replace(/\n$/, "")}</div>}
 			{entry.error && <div className={s.error}>{entry.error.replace(/\n$/, "")}</div>}
-			{entry.refusal && <div className={s.error}>{cs.terminal.refusals[entry.refusal]}</div>}
+			{entry.refusal && <div className={s.error}>{t.terminal.refusals[entry.refusal]}</div>}
 			{entry.failed !== undefined && (
-				<div className={s.error}>{`${cs.notices.text.runFailed} ${entry.failed}`}</div>
+				<div className={s.error}>{`${t.notices.text.runFailed} ${entry.failed}`}</div>
 			)}
 			{entry.notice && (
 				<div className={s.dim}>
 					{entry.notice.kind === "noInput"
-						? cs.terminal.notices.noInput
-						: cs.terminal.notices[entry.notice.kind](entry.notice.steps)}
+						? t.terminal.notices.noInput
+						: t.terminal.notices[entry.notice.kind](entry.notice.steps)}
 				</div>
 			)}
 			{entry.stepping && (
 				<div className={s.dim}>
-					({cs.terminal.stepping(entry.stepping.step, entry.stepping.total)})
-					{!entry.output && ` ${cs.output.nothingToStep}`}
+					({t.terminal.stepping(entry.stepping.step, entry.stepping.total)})
+					{!entry.output && ` ${t.output.nothingToStep}`}
 				</div>
 			)}
 		</div>
@@ -54,6 +55,7 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 
 /** sed's command line: earlier commands with what sed printed, then the prompt. Shift+Enter adds a line. */
 export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory, onClear, onComplete }: TerminalProps) {
+	const t = useTexts();
 	const screen = useRef<HTMLDivElement>(null);
 
 	// A new entry pushes the prompt down; keep it in view like a real terminal
@@ -65,12 +67,12 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory,
 	return (
 		<Panel
 			dark
-			title={cs.terminal.title}
+			title={t.terminal.title}
 			meta={
 				<>
-					{cs.terminal.keys}
+					{t.terminal.keys}
 					<Button size="sm" disabled={entries.length === 0} onClick={onClear}>
-						{cs.terminal.clear}
+						{t.terminal.clear}
 					</Button>
 				</>
 			}
@@ -78,7 +80,7 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory,
 			<div ref={screen} className={s.screen}>
 				{/* Only added entries are announced, not the stepped output changing on every step */}
 				<div aria-live="polite" aria-relevant="additions">
-					{entries.length === 0 && <p className={s.dim}>{cs.terminal.example}</p>}
+					{entries.length === 0 && <p className={s.dim}>{t.terminal.example}</p>}
 					{entries.map((entry, i) => (
 						<Entry key={i} entry={entry} />
 					))}
@@ -91,7 +93,7 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory,
 					<div className={s.field} data-value={prompt}>
 						<textarea
 							className={s.input}
-							aria-label={cs.terminal.prompt}
+							aria-label={t.terminal.prompt}
 							rows={1}
 							spellCheck={false}
 							autoCapitalize="off"

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { Button } from "../../shared/components/ui/Button";
 import { IconButton } from "../../shared/components/ui/IconButton";
 import s from "./ControlBar.module.css";
@@ -22,8 +22,6 @@ type ControlBarProps = {
 	onSpeed?: (speed: number) => void;
 	onJump?: (step: number) => void;
 };
-
-const t = cs.toolbar;
 
 /** Speed slider range, in steps per second. */
 const SPEED = { min: 1, max: 20 };
@@ -110,35 +108,37 @@ export function ControlBar({
 	onSpeed,
 	onJump,
 }: ControlBarProps) {
+	const t = useTexts();
+	const tb = t.toolbar;
 	const atStart = !position || position.step <= 1;
 	const atEnd = !position || position.step >= position.total;
 	const { at, pieces } = layout(position);
 	const marks = !!position && position.cycles.length > 1 && position.cycles.length <= MAX_MARKS;
 	const cycle = position?.cycles.length
-		? cs.hero.cycleOf(cycleOf(position.step, position.cycles), position.cycles.length)
+		? t.hero.cycleOf(cycleOf(position.step, position.cycles), position.cycles.length)
 		: null;
 
 	return (
-		<div role="toolbar" aria-label={t.stepping} className={s.bar}>
-			<Button variant="primary" icon="play" shortcut={t.runKey} disabled={busy} aria-busy={busy} onClick={onRun}>
-				{busy ? t.running : t.run}
+		<div role="toolbar" aria-label={tb.stepping} className={s.bar}>
+			<Button variant="primary" icon="play" shortcut={tb.runKey} disabled={busy} aria-busy={busy} onClick={onRun}>
+				{busy ? tb.running : tb.run}
 			</Button>
 			<span className={s.sep} aria-hidden="true" />
 			<div className={s.group}>
-				<IconButton icon="restart" label={t.restart} disabled={atStart} onClick={onRestart} />
+				<IconButton icon="restart" label={tb.restart} disabled={atStart} onClick={onRestart} />
 				<IconButton
 					icon="stepBack"
-					label={t.stepBack}
-					shortcut={t.stepBackKey}
+					label={tb.stepBack}
+					shortcut={tb.stepBackKey}
 					disabled={atStart}
 					onClick={onStepBack}
 				/>
-				<IconButton icon="step" label={t.step} shortcut={t.stepKey} disabled={atEnd} onClick={onStep} />
-				<IconButton icon="skipCycle" label={t.skipCycle} disabled={atEnd} onClick={onSkipCycle} />
+				<IconButton icon="step" label={tb.step} shortcut={tb.stepKey} disabled={atEnd} onClick={onStep} />
+				<IconButton icon="skipCycle" label={tb.skipCycle} disabled={atEnd} onClick={onSkipCycle} />
 				<IconButton
 					icon="toBreakpoint"
-					label={t.toBreakpoint}
-					shortcut={t.toBreakpointKey}
+					label={tb.toBreakpoint}
+					shortcut={tb.toBreakpointKey}
 					disabled={atEnd}
 					onClick={onToBreakpoint}
 				/>
@@ -147,16 +147,16 @@ export function ControlBar({
 			<div className={s.group}>
 				<IconButton
 					icon={playing ? "pause" : "play"}
-					label={playing ? t.pause : t.play}
+					label={playing ? tb.pause : tb.play}
 					disabled={!position}
 					onClick={onTogglePlay}
 				/>
 				<input
 					type="range"
 					className={s.speed}
-					aria-label={t.speed}
-					aria-valuetext={t.speedValue(speed)}
-					title={t.speedValue(speed)}
+					aria-label={tb.speed}
+					aria-valuetext={tb.speedValue(speed)}
+					title={tb.speedValue(speed)}
 					min={SPEED.min}
 					max={SPEED.max}
 					value={speed}
@@ -186,13 +186,13 @@ export function ControlBar({
 					<input
 						type="range"
 						className={s.slider}
-						aria-label={cs.hero.progress}
+						aria-label={t.hero.progress}
 						aria-valuetext={
 							position
-								? [cs.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(", ")
+								? [t.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(", ")
 								: undefined
 						}
-						title={marks ? t.cyclesHint : undefined}
+						title={marks ? tb.cyclesHint : undefined}
 						min={0}
 						max={SCALE}
 						step="any"
@@ -218,7 +218,7 @@ export function ControlBar({
 				</div>
 				{position && (
 					<span className={s.count}>
-						{[cs.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(" · ")}
+						{[t.hero.stepOf(position.step, position.total), cycle].filter(Boolean).join(" · ")}
 					</span>
 				)}
 			</div>

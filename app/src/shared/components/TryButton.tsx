@@ -1,4 +1,4 @@
-import { cs } from "../../cs";
+import { useTexts } from "../lang";
 import { Button } from "./ui/Button";
 
 /** "Vyzkoušet v debuggeru": opens an example in the debugger; the caller's onClick does the opening. */
@@ -11,9 +11,10 @@ export function TryButton({
 	disabled?: boolean;
 	className?: string;
 }) {
+	const t = useTexts();
 	return (
 		<Button variant="soft" size="sm" iconEnd="step" className={className} disabled={disabled} onClick={onClick}>
-			{cs.tryInDebugger}
+			{t.tryInDebugger}
 		</Button>
 	);
 }
