@@ -1,11 +1,13 @@
 import * as Blockly from "blockly/core";
 import * as csMsg from "blockly/msg/cs";
+import * as enMsg from "blockly/msg/en";
+import { texts, type Lang } from "../shared/lang";
 import { commandExplain, commandName, groupOf, groups, palette, type Command } from "../shared/sed/commands";
 import type { BlockSpec } from "./blockSpec";
 import { blockSpecs } from "./blockSpecs";
 
-// Blockly's own texts (context menu, trash can) in Czech.
-Blockly.setLocale(csMsg as unknown as Record<string, string>);
+/** Blockly's own texts (context menu, trash can) by UI language. */
+const BLOCKLY_MSG: Record<Lang, unknown> = { cs: csMsg, en: enMsg };
 
 /** CSS class of the command code label on a block; styled in BlocklyWorkspace.module.css. */
 const CODE_CLASS = "sedCode";
@@ -49,19 +51,25 @@ const paletteOf = (workspace: Blockly.WorkspaceSvg) => workspace.getFlyout() as 
 /** Current value of a design token from theme.css. */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** The only place that talks to Blockly: registers a block and its code for every spec. */
+/**
+ * The only place that talks to Blockly: registers a block and its code for every spec.
+ * Blocks carry texts, so they are defined by setLanguage, which must run before a workspace is injected.
+ */
 export class SedBlocks {
 	/** Flyout with every registered block, in palette order. */
 	readonly toolbox: Blockly.utils.toolbox.ToolboxInfo;
 	/** Inject plugins: the block box with a fixed zoom. */
 	readonly plugins = { flyoutsVerticalToolbox: PaletteFlyout };
 	private readonly commands: Command[];
+	private readonly specs: Partial<Record<Command, BlockSpec>>;
+	private lang?: Lang;
 	private readonly generator = new Blockly.CodeGenerator("sed");
 	private cachedTheme?: Blockly.Theme;
 
 	constructor(specs: Partial<Record<Command, BlockSpec>>) {
+		this.specs = specs;
 		this.commands = groups.flatMap((g): readonly Command[] => palette[g]).filter((cmd) => specs[cmd]);
-		for (const cmd of this.commands) this.register(cmd, specs[cmd]!);
+		for (const cmd of this.commands) this.registerCode(cmd, specs[cmd]!);
 		this.toolbox = {
 			kind: "flyoutToolbox",
 			contents: this.commands.map((cmd) => ({ kind: "block", type: blockType(cmd) })),
@@ -117,13 +125,22 @@ export class SedBlocks {
 		return this.generator.workspaceToCode(workspace).trim();
 	}
 
-	/** Defines the Blockly block of a command (fields named by param keys) and its code. */
-	private register(command: Command, spec: BlockSpec) {
+	/** Sets Blockly's texts and (re)defines every block with the texts of `lang`; does nothing when it is current. */
+	setLanguage(lang: Lang) {
+		if (lang === this.lang) return;
+		this.lang = lang;
+		Blockly.setLocale(BLOCKLY_MSG[lang] as Record<string, string>);
+		for (const cmd of this.commands) this.defineBlock(cmd, this.specs[cmd]!, lang);
+	}
+
+	/** Defines the Blockly block of a command (fields named by param keys) with the texts of `lang`. */
+	private defineBlock(command: Command, spec: BlockSpec, lang: Lang) {
+		const t = texts[lang];
 		const type = blockType(command);
 		const params = Object.entries(spec.params);
 		// %1 is the command code, the fields follow from %2.
 		const json = {
-			message0: [commandName(command), "%1", ...params.map(([, p], i) => `${p.label} %${i + 2}`)].join(" "),
+			message0: [commandName(command, t), "%1", ...params.map(([, p], i) => `${p.label(t)} %${i + 2}`)].join(" "),
 			args0: [
 				codeLabel(command),
 				...params.map(([key, p]) => ({
@@ -143,7 +160,7 @@ export class SedBlocks {
 			previousStatement: null,
 			nextStatement: null,
 			style: groupOf(command),
-			tooltip: `${command}: ${commandExplain(command)}`,
+			tooltip: `${command}: ${commandExplain(command, t)}`,
 		};
 		Blockly.Blocks[type] = {
 			init(this: Blockly.Block) {
@@ -153,8 +170,14 @@ export class SedBlocks {
 				}
 			},
 		};
+	}
+
+	/** Registers the sed code of a command's block; texts do not matter here. */
+	private registerCode(command: Command, spec: BlockSpec) {
+		const type = blockType(command);
+		const params = Object.keys(spec.params);
 		this.generator.forBlock[type] = (block) => {
-			const values = Object.fromEntries(params.map(([key]) => [key, block.getFieldValue(key) as string]));
+			const values = Object.fromEntries(params.map((key) => [key, block.getFieldValue(key) as string]));
 			const body = spec.body ? this.generator.statementToCode(block, BODY_INPUT) : "";
 			return spec.code(values, body) + (spec.endsLine ? "\n" : "");
 		};

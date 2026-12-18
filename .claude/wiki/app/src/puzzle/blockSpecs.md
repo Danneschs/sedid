@@ -1,6 +1,6 @@
 # src/puzzle/blockSpecs.ts
 
-The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Types: [blockSpec.md](blockSpec.md).
+The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) and [../en.md](../en.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Labels are [ParamLabel](blockSpec.md) functions `(t) => t.argLabels.…`, so blocks take the current language's texts. Types: [blockSpec.md](blockSpec.md).
 
 ## Private helpers
 | Helper | Behavior |
@@ -12,7 +12,7 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 | `keepLabel(text)` | removes whitespace and `;` (they end a label in GNU sed) |
 | `withArg(cmd, arg)` | `cmd arg`, or just `cmd` when `arg` is `""` |
 | `plain(cmd)` | spec without params, code = `cmd` |
-| `withNumber(cmd, label)` | param `n` (`keepDigits`), code `withArg(cmd, n)` |
+| `withNumber(cmd, label: ParamLabel)` | param `n` (`keepDigits`), code `withArg(cmd, n)` |
 | `jump(cmd, label)` | param `label` (`keepLabel`), code `withArg(cmd, label)`; empty label = jump to script end |
 | `text(cmd, label)` | param `text`, `endsLine`, code `cmd text` |
 | `file(cmd, label)` | param `file`, `endsLine`, code `cmd file` |

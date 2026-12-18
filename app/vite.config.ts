@@ -5,8 +5,8 @@ import { defineConfig } from "vite";
 export default defineConfig({
 	plugins: [react()],
 	build: {
-		// The puzzle's lazy chunk is ~730 kB, nearly all Blockly, which cannot be split further; the limit sits just
-		// above it so a growing main chunk still warns.
-		chunkSizeWarningLimit: 800,
+		// The puzzle's lazy chunk is ~810 kB, nearly all Blockly (with its Czech and English messages), which cannot be
+		// split further; the limit sits just above it so a growing main chunk still warns.
+		chunkSizeWarningLimit: 850,
 	},
 });

@@ -4,10 +4,12 @@ import {
 	isShareLink,
 	loadCommand,
 	loadFiles,
+	loadLang,
 	openShareLink,
 	readShareLink,
 	saveCommand,
 	saveFiles,
+	saveLang,
 	shareLink,
 	sharedLink,
 } from "../src/shared/session";
@@ -36,6 +38,11 @@ describe("localStorage", () => {
 		expect(loadFiles()).toEqual(files);
 		expect(loadCommand()).toBe("sed -n p vstup.txt");
 	});
+	it("gives back the saved language; null when none is", () => {
+		expect(loadLang()).toBe(null);
+		saveLang("en");
+		expect(loadLang()).toBe("en");
+	});
 	it("refuses broken JSON and lists the tabs would not allow", () => {
 		for (const bad of [
 			"{broken",
@@ -54,7 +61,9 @@ describe("localStorage", () => {
 		vi.stubGlobal("localStorage", { getItem: refuse, setItem: refuse });
 		expect(loadFiles()).toBe(null);
 		expect(loadCommand()).toBe("");
+		expect(loadLang()).toBe(null);
 		expect(() => saveFiles(files)).not.toThrow();
+		expect(() => saveLang("en")).not.toThrow();
 	});
 });
 

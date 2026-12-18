@@ -1,10 +1,11 @@
 import { lazy, Suspense, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
-import { cs } from "./cs";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
 import { routes, type ModalId } from "./routes";
+import { LANGS, useLang, useTexts } from "./shared/lang";
 import { IconButton } from "./shared/components/ui/IconButton";
+import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
 import s from "./Grid.module.css";
 
@@ -14,9 +15,7 @@ const loadPuzzle = () => import("./pages/PuzzleModal");
 /** The puzzle, loaded on first use; a failed download (offline) shows a notice instead of breaking the app. */
 const PuzzleModal = lazy(() =>
 	loadPuzzle().catch(() => ({
-		default: ({ onClose }: { open: boolean; onClose: () => void }) => (
-			<PuzzleNotice text={cs.puzzle.loadFailed} onClose={onClose} />
-		),
+		default: ({ onClose }: { open: boolean; onClose: () => void }) => <PuzzleNotice failed onClose={onClose} />,
 	})),
 );
 
@@ -27,28 +26,36 @@ const PuzzleModal = lazy(() =>
 export default function Grid() {
 	const [modal, setModal] = useState<ModalId | null>(null);
 	const close = () => setModal(null);
+	const t = useTexts();
+	const { lang, setLang } = useLang();
 
 	return (
 		<div className={s.frame}>
 			<header className={s.bar}>
 				<h1 className={s.brand}>
-					<code className={s.brandMark}>{cs.brand.mark}</code>
-					{cs.brand.rest}
+					<code className={s.brandMark}>{t.brand.mark}</code>
+					{t.brand.rest}
 				</h1>
-				<nav aria-label={cs.nav.label} className={s.tabs}>
-					<RouteTab to={routes.guide}>{cs.nav.guide}</RouteTab>
-					<RouteTab to={routes.debugger}>{cs.nav.debugger}</RouteTab>
+				<nav aria-label={t.nav.label} className={s.tabs}>
+					<RouteTab to={routes.guide}>{t.nav.guide}</RouteTab>
+					<RouteTab to={routes.debugger}>{t.nav.debugger}</RouteTab>
 					<NavTab
 						active={modal === "puzzle"}
 						onPointerEnter={() => void loadPuzzle().catch(() => {})}
 						onFocus={() => void loadPuzzle().catch(() => {})}
 						onClick={() => setModal("puzzle")}>
-						{cs.nav.puzzle}
+						{t.nav.puzzle}
 					</NavTab>
 				</nav>
 				<div className={s.end}>
-					<IconButton variant="round" icon="link" label={cs.nav.share} onClick={() => setModal("share")} />
-					<IconButton variant="round" icon="info" label={cs.nav.about} onClick={() => setModal("about")} />
+					<Segmented
+						label={t.lang.label}
+						options={LANGS.map((l) => ({ value: l, label: t.lang[l] }))}
+						value={lang}
+						onChange={setLang}
+					/>
+					<IconButton variant="round" icon="link" label={t.nav.share} onClick={() => setModal("share")} />
+					<IconButton variant="round" icon="info" label={t.nav.about} onClick={() => setModal("about")} />
 				</div>
 			</header>
 
@@ -58,7 +65,7 @@ export default function Grid() {
 
 			{/* Mounted only while open (Sheet shows nothing when closed anyway), so the code loads on first use */}
 			{modal === "puzzle" && (
-				<Suspense fallback={<PuzzleNotice text={cs.puzzle.loading} onClose={close} />}>
+				<Suspense fallback={<PuzzleNotice onClose={close} />}>
 					<PuzzleModal open onClose={close} />
 				</Suspense>
 			)}
@@ -106,11 +113,12 @@ function NavTab({ active, children, ...rest }: NavTabProps) {
 }
 
 /** The puzzle's window with one line of text, while its code loads or when it failed to. */
-function PuzzleNotice({ text, onClose }: { text: string; onClose: () => void }) {
+function PuzzleNotice({ failed, onClose }: { failed?: boolean; onClose: () => void }) {
+	const t = useTexts();
 	return (
-		<Sheet open label={cs.puzzle.title} size="large" onClose={onClose}>
-			<SheetCard title={cs.puzzle.title} closeLabel={cs.puzzle.close} onClose={onClose}>
-				<p>{text}</p>
+		<Sheet open label={t.puzzle.title} size="large" onClose={onClose}>
+			<SheetCard title={t.puzzle.title} closeLabel={t.puzzle.close} onClose={onClose}>
+				<p>{failed ? t.puzzle.loadFailed : t.puzzle.loading}</p>
 			</SheetCard>
 		</Sheet>
 	);

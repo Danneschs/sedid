@@ -2,8 +2,8 @@
 import { routes, type DebuggerState } from "../routes";
 import type { SedFile } from "./sed/types";
 
-/** localStorage keys: the debugger's tabs, and the command of its last run (for the share link). */
-const KEYS = { files: "sed-id:files", command: "sed-id:command" };
+/** localStorage keys: the debugger's tabs, the command of its last run (for the share link), the UI language. */
+const KEYS = { files: "sed-id:files", command: "sed-id:command", lang: "sed-id:lang" };
 
 /** Hash of a share link before its data: /debugger#s=… */
 const LINK_PREFIX = "#s=";
@@ -43,11 +43,6 @@ function write(key: string, value: string) {
 	}
 }
 
-/** Tabs of the first visit, before any are saved; the terminal's hint runs `sed 's/kočka/pes/' vstup.txt` on them. */
-export const START_FILES: SedFile[] = [
-	{ name: "vstup.txt", text: "kočka leží na okně\npes spí na gauči\nkočka a pes\n" },
-];
-
 /** The tabs saved by saveFiles; null when none are saved or the data is not a valid tab list. */
 export function loadFiles(): SedFile[] | null {
 	try {
@@ -66,6 +61,12 @@ export const loadCommand = () => read(KEYS.command) ?? "";
 
 /** Saves the command the share link runs. */
 export const saveCommand = (command: string) => write(KEYS.command, command);
+
+/** The UI language saved by saveLang, unchecked; null when none is. */
+export const loadLang = () => read(KEYS.lang);
+
+/** Saves the UI language chosen in the navbar. */
+export const saveLang = (lang: string) => write(KEYS.lang, lang);
 
 /** Most data a share link may carry, in MB before compression: keeps a crafted link from blowing up into a huge page. */
 export const LINK_LIMIT_MB = 1;

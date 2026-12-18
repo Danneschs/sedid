@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import * as Blockly from "blockly/core";
+import type { Lang } from "../shared/lang";
 import { BLOCK_SCALE, sedBlocks } from "./SedBlocks";
 import s from "./BlocklyWorkspace.module.css";
 
 type BlocklyWorkspaceProps = {
+	/** Language of the block texts and Blockly's menus; a change builds a new, empty workspace. */
+	lang: Lang;
 	/** Called with the generated sed script after every change of the blocks ("" when the workspace is empty). */
 	onChange?: (script: string) => void;
 	/** Accessible label of the divider that resizes the block box. */
@@ -17,12 +20,12 @@ const MIN_CANVAS = 200;
 const KEY_STEP = 16;
 
 /** Blockly workspace with the sed block box on the left and a divider that resizes it; fills its parent. */
-export function BlocklyWorkspace({ onChange, resizeLabel }: BlocklyWorkspaceProps) {
+export function BlocklyWorkspace({ lang, onChange, resizeLabel }: BlocklyWorkspaceProps) {
 	const host = useRef<HTMLDivElement>(null);
 	const workspaceRef = useRef<Blockly.WorkspaceSvg>(null);
 	/** Width of the block box in px (where the divider is drawn); 0 until the workspace exists. */
 	const [paletteWidth, setPaletteWidth] = useState(0);
-	// The workspace is injected once; the latest callback is read through a ref.
+	// The workspace is injected once per language; the latest callback is read through a ref.
 	const onChangeRef = useRef(onChange);
 	useEffect(() => {
 		onChangeRef.current = onChange;
@@ -30,6 +33,7 @@ export function BlocklyWorkspace({ onChange, resizeLabel }: BlocklyWorkspaceProp
 
 	useEffect(() => {
 		if (!host.current) return;
+		sedBlocks.setLanguage(lang);
 		const workspace = Blockly.inject(host.current, {
 			toolbox: sedBlocks.toolbox,
 			plugins: sedBlocks.plugins,
@@ -53,7 +57,7 @@ export function BlocklyWorkspace({ onChange, resizeLabel }: BlocklyWorkspaceProp
 			workspaceRef.current = null;
 			workspace.dispose();
 		};
-	}, []);
+	}, [lang]);
 
 	/** Moves the divider to `width` px from the left edge, kept between the minimum box and canvas widths. */
 	const resize = (width: number) => {

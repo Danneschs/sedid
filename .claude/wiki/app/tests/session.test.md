@@ -3,8 +3,9 @@
 Vitest tests for [session](../src/shared/session.md). `localStorage` is stubbed with a `Map` (`vi.stubGlobal`). Cases:
 
 - loadFiles `null` and loadCommand `""` with nothing saved; after saveFiles/saveCommand both come back
+- loadLang `null` with nothing saved; after `saveLang("en")` it gives `"en"`
 - loadFiles `null` for broken JSON, `[{"name":1}]`, a name with `/`, and a name used twice
-- a storage whose `getItem`/`setItem` throw: loadFiles `null`, loadCommand `""`, saveFiles does not throw
+- a storage whose `getItem`/`setItem` throw: loadFiles `null`, loadCommand `""`, loadLang `null`; saveFiles and saveLang do not throw
 - shareLink (async) → `https://example.org/debugger#s=…` (base64url characters only), `isShareLink` true for its hash; readShareLink of it gives the same tabs and command (Czech letters included)
 - compression: a file of 40 repeated lines gives a hash shorter than a quarter of its text
 - readShareLink `null` for `""`, `#lekce`, `#s=!!!`, base64 of data that is not deflate, a file name with `/`, a name used twice

@@ -3,8 +3,9 @@
 Types describing one puzzle block (one sed command). No runtime code except the identity helper. The table of specs: [blockSpecs.md](blockSpecs.md); turned into Blockly blocks by [SedBlocks.md](SedBlocks.md).
 
 ## Exports
+- `type ParamLabel = (t: Texts) => string` — label of a block field, read from the texts of the current language (`t.argLabels…`, [../cs.md](../cs.md)); called by [SedBlocks](SedBlocks.md) when it defines the blocks for a language.
 - `type ParamSpec` — one text field on a block:
-  - `label: string` — label written on the block before the field (taken from `cs.argLabels`).
+  - `label: ParamLabel` — label written on the block before the field.
   - `initial?: string` — starting field text, `""` when omitted.
   - `validate?: (text) => string` — cleans typed text; the returned text is what the field keeps (attached as Blockly field validator).
 - `type BlockSpec<P extends string = string>`:

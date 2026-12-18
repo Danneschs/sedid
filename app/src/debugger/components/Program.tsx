@@ -1,4 +1,4 @@
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { Panel } from "../../shared/components/ui/Panel";
 import s from "./Program.module.css";
 
@@ -17,12 +17,13 @@ type ProgramProps = {
  * Breakpoints belong to commands, not to lines of the script: one line like 1!G;h;$!d is three commands.
  */
 export function Program({ program, current, breakpoints, onToggleBreakpoint }: ProgramProps) {
+	const t = useTexts();
 	return (
-		<Panel title={cs.program.title} meta={cs.program.subtitle}>
+		<Panel title={t.program.title} meta={t.program.subtitle}>
 			<ol className={s.list}>
 				{program.map((code, i) => {
 					const on = breakpoints.includes(i);
-					const label = cs.program.breakpoint(i + 1);
+					const label = t.program.breakpoint(i + 1);
 					return (
 						<li
 							key={i}
@@ -34,7 +35,7 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint }: P
 								className={`${s.bp} ${on ? s.on : ""}`}
 								aria-pressed={on}
 								aria-label={label}
-								title={`${label} (${cs.program.breakpointKey})`}
+								title={`${label} (${t.program.breakpointKey})`}
 								onClick={() => onToggleBreakpoint?.(i)}
 							/>
 							<pre className={s.code}>{code}</pre>

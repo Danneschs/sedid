@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
-import { cs } from "../cs";
+import { useTexts } from "../shared/lang";
 import { Inline } from "../guide/components/Inline";
 import { GuideMenu } from "../guide/components/GuideMenu";
 import { LessonBody } from "../guide/components/LessonBody";
@@ -24,7 +24,8 @@ const anchorId = (command: string) => `cmd-${ANCHOR_NAMES[command] ?? command}`;
 /** A played lesson example: useExample holds its run and position; "Vyzkoušet" opens it in the debugger. */
 function ExamplePlayer({ example }: { example: Example }) {
 	const { command, input } = example;
-	const { data, failed, frame, playing, first, prev, toggle, next } = useExample(example);
+	const t = useTexts();
+	const { data, failed, frame, playing, first, prev, toggle, next } = useExample(example, t.guide.exampleFile);
 	const navigate = useNavigate();
 	return (
 		<Player
@@ -40,7 +41,7 @@ function ExamplePlayer({ example }: { example: Example }) {
 			onNext={next}
 			onTry={() =>
 				navigate(routes.debugger, {
-					state: { command, files: [{ name: "vstup.txt", text: input }] } satisfies DebuggerState,
+					state: { command, files: [{ name: t.guide.exampleFile, text: input }] } satisfies DebuggerState,
 				})
 			}
 		/>
@@ -49,7 +50,8 @@ function ExamplePlayer({ example }: { example: Example }) {
 
 /** Průvodce SEDem section: lessons and reference, the part of the path after /guide/ picks the page. */
 export default function GuidePage() {
-	const { lessons, topics, reference: ref } = cs.guide;
+	const t = useTexts();
+	const { lessons, topics, reference: ref } = t.guide;
 	const current = parseGuidePath(useParams()["*"] ?? "", lessons.length);
 	const { pathname, hash } = useLocation();
 	const main = useRef<HTMLElement>(null);
@@ -77,7 +79,7 @@ export default function GuidePage() {
 				<article className={s.col}>
 					{"lesson" in current ? (
 						<>
-							<p className={s.kicker}>{cs.guide.lessonOf(current.lesson, lessons.length)}</p>
+							<p className={s.kicker}>{t.guide.lessonOf(current.lesson, lessons.length)}</p>
 							<h2>
 								<Inline text={titles[current.lesson - 1]} />
 							</h2>
@@ -118,12 +120,12 @@ export default function GuidePage() {
 							{current.topic === "prikazy" && (
 								<RefCommands
 									groups={groups.map((g) => ({
-										name: cs.puzzle.groups[g],
+										name: t.puzzle.groups[g],
 										commands: palette[g].map((c) => ({
 											id: anchorId(c),
 											syntax: ref.syntax[c],
-											name: commandName(c),
-											explain: commandExplain(c),
+											name: commandName(c, t),
+											explain: commandExplain(c, t),
 											example: ref.examples[c],
 										})),
 									}))}
@@ -137,7 +139,7 @@ export default function GuidePage() {
 					{nextLink && (
 						<nav className={s.nav}>
 							<Link to={nextLink.to}>
-								<Inline text={cs.guide.next(nextLink.title)} />
+								<Inline text={t.guide.next(nextLink.title)} />
 							</Link>
 						</nav>
 					)}

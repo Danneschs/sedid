@@ -1,4 +1,4 @@
-import { cs } from "../../cs";
+import { useTexts } from "../lang";
 import type { Command } from "../sed/commands";
 import type { StepEvent } from "../sed/types";
 import s from "./StepExplain.module.css";
@@ -13,13 +13,14 @@ export function StepExplain({
 	patternChanged: boolean;
 	holdChanged: boolean;
 }) {
-	if (event.kind === "read") return <p>{cs.hero.read(event.line)}</p>;
-	if (event.kind === "endCycle") return <p>{cs.hero.endCycle}</p>;
+	const t = useTexts();
+	if (event.kind === "read") return <p>{t.hero.read(event.line)}</p>;
+	if (event.kind === "endCycle") return <p>{t.hero.endCycle}</p>;
 	const info =
 		event.command === null
 			? null
-			: ((cs.debugCommands as Partial<Record<string, [string, string]>>)[event.command] ??
-				cs.commands[event.command as Command]);
+			: ((t.debugCommands as Partial<Record<string, [string, string]>>)[event.command] ??
+				t.commands[event.command as Command]);
 	return (
 		<p className={s.what}>
 			<code className={s.code}>{event.code}</code>
@@ -27,9 +28,9 @@ export function StepExplain({
 				<span>
 					<b>{info[0]}:</b>{" "}
 					{event.skipped
-						? cs.hero.skipped
-						: (event.noNextLine ? cs.hero.noNextLine[event.noNextLine] : info[1]) +
-							cs.hero.changed(patternChanged, holdChanged)}
+						? t.hero.skipped
+						: (event.noNextLine ? t.hero.noNextLine[event.noNextLine] : info[1]) +
+							t.hero.changed(patternChanged, holdChanged)}
 				</span>
 			)}
 		</p>

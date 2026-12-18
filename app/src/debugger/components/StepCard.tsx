@@ -1,4 +1,4 @@
-import { cs } from "../../cs";
+import { useTexts } from "../../shared/lang";
 import { StepExplain } from "../../shared/components/StepExplain";
 import type { Snapshot } from "../../shared/sed/types";
 import { NewlineText } from "../../shared/components/ui/NewlineText";
@@ -8,16 +8,17 @@ import s from "./StepCard.module.css";
 
 /** The current step: where sed is, what the step did in words, and pattern and hold space after it. */
 export function StepCard({ snapshot }: { snapshot: Snapshot }) {
+	const t = useTexts();
 	const { step, total, cycle, line, pattern, hold, patternChanged, holdChanged } = snapshot;
 	return (
 		<Panel>
 			<p className={s.where}>
-				{[cs.hero.stepOf(step, total), cs.steps.cycle(cycle), cs.hero.line(line)].join(" · ")}
+				{[t.hero.stepOf(step, total), t.steps.cycle(cycle), t.hero.line(line)].join(" · ")}
 			</p>
 			<StepExplain event={snapshot.event} patternChanged={patternChanged} holdChanged={holdChanged} />
 			<div className={s.spaces}>
-				<Space label={cs.state.pattern} text={pattern} changed={patternChanged} />
-				<Space label={cs.state.hold} text={hold} changed={holdChanged} />
+				<Space label={t.state.pattern} text={pattern} changed={patternChanged} />
+				<Space label={t.state.hold} text={hold} changed={holdChanged} />
 			</div>
 		</Panel>
 	);
@@ -25,14 +26,15 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 
 /** Pattern or hold space. A newline shows as ↵ before the line break, an empty space as "prázdný". */
 function Space({ label, text, changed }: { label: string; text: string; changed: boolean }) {
+	const t = useTexts();
 	return (
 		<div className={`${s.box} ${changed ? s.changed : ""}`}>
 			<h3 className={s.label}>
 				{label}
-				{changed && <Tag tone="signal">{cs.state.changed}</Tag>}
+				{changed && <Tag tone="signal">{t.state.changed}</Tag>}
 			</h3>
 			{text === "" ? (
-				<p className={s.empty}>{cs.state.empty}</p>
+				<p className={s.empty}>{t.state.empty}</p>
 			) : (
 				<pre className={s.text}>
 					<NewlineText text={text} />

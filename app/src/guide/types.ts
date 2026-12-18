@@ -1,6 +1,6 @@
 /** Topics of the reference (Příručka). */
 export type RefTopic = "prepinace" | "adresy" | "prikazy" | "s" | "regex";
-/** An example: a sed command line over one file, vstup.txt, with the given text. */
+/** An example: a sed command line over one file (guide.exampleFile of the texts) with the given text. */
 export type Example = { command: string; input: string };
 /** A lesson block: a paragraph (inline-formatted), a played example, or a "Co si zapamatovat" box. */
 export type Block = string | { example: Example } | { remember: string };
@@ -10,5 +10,5 @@ export type Lesson = { title: string; blocks: Block[] };
 export type GuideLocation = { lesson: number } | { topic: RefTopic };
 /** A reference row: syntax (shown as code) and its explanation (inline-formatted). */
 export type RefRow = [syntax: string, explain: string];
-/** A reference example; command reads vstup.txt = input; output = what sed prints. */
+/** A reference example; command reads guide.exampleFile = input; output = what sed prints. */
 export type RefExample = { command: string; input: string; output: string };

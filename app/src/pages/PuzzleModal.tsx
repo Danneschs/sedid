@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { cs } from "../cs";
+import { useLang, useTexts } from "../shared/lang";
 import { routes, type DebuggerState } from "../routes";
 import { TryButton } from "../shared/components/TryButton";
 import { CopyButton } from "../shared/components/ui/CopyButton";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
-import { START_FILES, loadFiles } from "../shared/session";
+import { loadFiles } from "../shared/session";
 import { quoteWord } from "../shared/sed/shell";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
 import { shellCommand } from "../puzzle/SedBlocks";
@@ -21,6 +21,8 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 	/** The browser refused the last copy. */
 	const [copyFailed, setCopyFailed] = useState(false);
 	const navigate = useNavigate();
+	const t = useTexts();
+	const { lang } = useLang();
 	const command = shellCommand(script);
 
 	function close() {
@@ -31,7 +33,7 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 	function tryIt() {
 		// the tabs the debugger has open, or would open on the first visit; with none left it gets the start ones
 		const saved = loadFiles();
-		const files = saved?.length ? saved : START_FILES;
+		const files = saved?.length ? saved : t.startFiles;
 		close();
 		void navigate(routes.debugger, {
 			state: { command: `${command} ${quoteWord(files[0].name)}`, files } satisfies DebuggerState,
@@ -39,29 +41,29 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 	}
 
 	return (
-		<Sheet open={open} label={cs.puzzle.title} size="large" onClose={close}>
-			<SheetCard title={cs.puzzle.title} closeLabel={cs.puzzle.close} onClose={close}>
+		<Sheet open={open} label={t.puzzle.title} size="large" onClose={close}>
+			<SheetCard title={t.puzzle.title} closeLabel={t.puzzle.close} onClose={close}>
 				<div className={s.canvas}>
-					<BlocklyWorkspace onChange={setScript} resizeLabel={cs.puzzle.resizePalette} />
+					<BlocklyWorkspace lang={lang} onChange={setScript} resizeLabel={t.puzzle.resizePalette} />
 				</div>
-				<section className={s.result} aria-label={cs.puzzle.result}>
+				<section className={s.result} aria-label={t.puzzle.result}>
 					<div className={s.head}>
-						<h3>{cs.puzzle.result}</h3>
+						<h3>{t.puzzle.result}</h3>
 						<CopyButton
 							variant="soft"
 							size="sm"
 							text={command}
-							copiedLabel={cs.puzzle.copied}
+							copiedLabel={t.puzzle.copied}
 							disabled={!script}
 							onCopy={(ok) => setCopyFailed(!ok)}>
-							{cs.puzzle.copy}
+							{t.puzzle.copy}
 						</CopyButton>
 						<TryButton disabled={!script} onClick={tryIt} />
 					</div>
 					<pre>
 						<code>{command}</code>
 					</pre>
-					{copyFailed && <p className={s.failed}>{cs.puzzle.copyFailed}</p>}
+					{copyFailed && <p className={s.failed}>{t.puzzle.copyFailed}</p>}
 				</section>
 			</SheetCard>
 		</Sheet>
