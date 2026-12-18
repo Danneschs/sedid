@@ -16,7 +16,8 @@ Repo root files:
 
 | File | What |
 |---|---|
-| `README.md` | Czech readme: description, authors, folders, npm commands, sed-wasm build, license and the notice that `sed.wasm`/`sed.mjs` are modified GNU sed 4.9 |
+| `README.md` | English readme (link to the Czech one): description, authors, folders, npm commands (incl. what `build` adds to `dist/`), sed-wasm build, license (the same notice as the About modal + links to `LICENSE`, `/licenses.txt`, `/source.tar.gz`, the repo) |
+| `README.cs.md` | the same readme in Czech (link to the English one) |
 | `LICENSE` | GNU GPL v3 text; the repo is GPL-3.0-or-later (required because `sed.wasm` is GPL GNU sed) |
 | `.gitignore` | the only one in the repo, sections: LaTeX build files (`*.aux`, `*.log`, …), app (`node_modules`, `dist`, `dist-ssr`, `*.local`, `npm-debug.log*`), `/sed-wasm/sed-4.9/`, `/.claude/settings.local.json`, editors/OS (`.vscode/*` except `extensions.json`, `.idea`, `.DS_Store`, `*.sw?`) |
 
@@ -44,6 +45,7 @@ Repo root files:
 | Puzzle blocks | `blockly` 13.5 (imports `blockly/core` + `blockly/msg/cs` + `blockly/msg/en`; no library blocks, own `CodeGenerator`) |
 | Fonts | `@fontsource/lexend` (400/500/600, UI), `@fontsource/ibm-plex-mono` (400/500, code) |
 | Tests | Vitest (`npm test`), tests in `app/tests/` (included in `tsconfig.app.json`) |
+| Licenses | `generate-license-file` 4.2 (devDependency): writes `dist/licenses.txt` from the production `dependencies` of `app/package.json` after each build; `app/package.json` has `"license": "GPL-3.0-or-later"` |
 | sed | GNU sed 4.9 compiled to WebAssembly by Emscripten (`sed.mjs` + `sed.wasm` in `src/shared/sed/`, built by `sed-wasm/build.sh`) |
 
 ### Key concepts
@@ -56,12 +58,14 @@ Repo root files:
 ### Run flow (commands run in `app/`)
 
 - `npm run dev` → Vite dev server: [app/index.md](app/index.md) → [app/src/main.md](app/src/main.md) → [app/src/App.md](app/src/App.md). `/` redirects to `/debugger`.
-- `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)). Type-checks all of `src/`.
+- `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)). Type-checks all of `src/`. npm then runs `postbuild`:
+  - `generate-license-file --ci --overwrite` (config `app/.glf.json`) → `dist/licenses.txt`: license texts of all production dependencies (incl. the `@fontsource` fonts, OFL-1.1), then `app/license-notice.txt` (SEDid copyright, GPL notice, modified GNU sed, where the source is), then the root `LICENSE` (GPL v3);
+  - `npm run source-archive` → `dist/source.tar.gz` = `git archive --prefix=sed-id/ HEAD` of the whole repo (the last commit; prints a warning when the tree has uncommitted changes, skips with a message outside a git checkout).
 - `npm test` → `vitest run` (tests in `app/tests/`).
 - `npm run lint` → `oxlint`.
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
 - `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
-- Deploy: static files from `dist/`; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
+- Deploy: static files from `dist/` (incl. `licenses.txt` and `source.tar.gz`, linked from the About modal; GPL requires them next to the app); build from a clean commit so `source.tar.gz` matches the deployed code; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
 - Runtime: `main` (decodes a share link in the hash first) → `LangProvider` → `BrowserRouter` → `App` → `Grid` (navbar with the language switch + `Outlet` + `PuzzleModal` (lazy: separate chunk with Blockly, loaded on first open)/`AboutModal`/`ShareModal`): `/guide/*` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
 
 ### Config and data
@@ -72,6 +76,7 @@ Repo root files:
 | TS project refs | `app/tsconfig.json` → `tsconfig.app.json` (`src`, DOM, `vite/client` types) + `tsconfig.node.json` (`vite.config.ts`, node types) |
 | Lint config | `app/.oxlintrc.json` (ignores generated `src/shared/sed/sed.mjs`) |
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
+| License file config | `app/.glf.json` (inputs `package.json`, output `dist/licenses.txt`, LF, appends `license-notice.txt` and `../LICENSE`), `app/license-notice.txt` (English notice: copyright, GPL-3.0-or-later, no warranty, modified GNU sed 4.9, source = `source.tar.gz`, repo, ftp.gnu.org) |
 | Vite config | `app/vite.config.ts` (React plugin, chunk size warning limit) |
 | Favicon | `app/public/favicon.svg` |
 | Design tokens | `app/src/theme.css` |

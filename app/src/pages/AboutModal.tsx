@@ -2,7 +2,17 @@ import { ShortcutList } from "../shared/components/ui/ShortcutList";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { useTexts } from "../shared/lang";
 
-/** "O programu" (About) modal, opened by the navbar info icon: what the app is for and the keyboard shortcuts. */
+/** Files the build puts next to the app (postbuild) and the repository, linked from the licence notice. */
+const LINKS = {
+	licenses: "/licenses.txt",
+	source: "/source.tar.gz",
+	repo: "https://github.com/Danneschs/sed-id",
+};
+
+/**
+ * "O programu" (About) modal, opened by the navbar info icon: what the app is for, the keyboard shortcuts
+ * and the licence notice with links to the licenses and the source code (required by the GPL).
+ */
 export default function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const t = useTexts();
 	const shortcuts: [string, string][] = [
@@ -22,6 +32,19 @@ export default function AboutModal({ open, onClose }: { open: boolean; onClose: 
 				))}
 				<h3>{t.about.shortcuts}</h3>
 				<ShortcutList items={shortcuts} />
+				<h3>{t.about.license.title}</h3>
+				<p>{t.about.license.text}</p>
+				<p>
+					<a href={LINKS.licenses}>{t.about.license.licenses}</a>
+					{" · "}
+					<a href={LINKS.source} download>
+						{t.about.license.source}
+					</a>
+					{" · "}
+					<a href={LINKS.repo} target="_blank" rel="noopener">
+						{t.about.license.repo}
+					</a>
+				</p>
 			</SheetCard>
 		</Sheet>
 	);

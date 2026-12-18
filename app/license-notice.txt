@@ -1,0 +1,25 @@
+-----------------------------------------------------------------------------
+
+SEDid
+Copyright (C) 2026 Daniel Sibolerski, Jan Gabriel Feřstek
+
+SEDid is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The full
+text of the license follows below.
+
+SEDid contains a modified GNU sed 4.9 (sed.wasm, sed.mjs),
+Copyright (C) Free Software Foundation, Inc., licensed under the GNU General
+Public License version 3 or later. The modification (a step trace for the
+debugger, 2026) is sed-wasm/trace.patch in the source code.
+
+Corresponding source code:
+- source.tar.gz next to this file (the whole repository, including
+  sed-wasm/trace.patch and sed-wasm/build.sh, which builds sed.wasm)
+- repository: https://github.com/Danneschs/sed-id
+- original GNU sed: https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz
+
+-----------------------------------------------------------------------------
+

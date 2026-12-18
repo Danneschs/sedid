@@ -245,6 +245,13 @@ export const en: Texts = {
 		closeWindow: "Close the window",
 		deletePiece: "Delete the selected piece in the puzzle",
 		deleteKey: "Delete",
+		license: {
+			title: "License",
+			text: "© 2026 Daniel Sibolerski, Jan Gabriel Feřstek. SEDid is free software under the GNU General Public License version 3 or later (GPL-3.0-or-later) and comes with no warranty. It contains a modified GNU sed 4.9 (© Free Software Foundation). The licenses of the libraries and fonts and the full GPL text are in the file licenses.txt.",
+			licenses: "Licenses of libraries and fonts",
+			source: "Source code (source.tar.gz)",
+			repo: "Repository on GitHub",
+		},
 	},
 
 	puzzle: {
