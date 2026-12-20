@@ -1,5 +1,6 @@
 // Dark or light colors of the whole app: theme.css switches its tokens on <html data-theme>.
 import { saveScheme } from "./session";
+import { transition } from "./viewTransition";
 
 /** The app's color scheme. */
 export type ColorScheme = "dark" | "light";
@@ -21,13 +22,13 @@ export function setScheme(scheme: ColorScheme, from?: { x: number; y: number }, 
 		document.documentElement.dataset.theme = scheme;
 		update?.();
 	};
-	if (!from || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches)
-		return apply();
+	if (!from) return apply();
+	const t = transition("scheme", apply);
+	if (!t) return;
 
-	const transition = document.startViewTransition(apply);
 	// the circle ends at the window corner farthest from its center
 	const radius = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y));
-	transition.ready
+	t.ready
 		.then(() =>
 			document.documentElement.animate(
 				{

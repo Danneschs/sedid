@@ -170,12 +170,16 @@ a {
 	outline-offset: 2px;
 }
 
-/* Color scheme switch (shared/colorScheme.ts): the new page is revealed by a clip-path animation from script, so the
-   default cross-fade of the view transition is turned off. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Page transitions (shared/viewTransition.ts), by <html data-transition>. The color scheme switch reveals the new page
+   by a clip-path animation from script, so its default cross-fade is turned off; a language switch cross-fades slower. */
+:root[data-transition="scheme"]::view-transition-old(root),
+:root[data-transition="scheme"]::view-transition-new(root) {
 	animation: none;
 	mix-blend-mode: normal;
+}
+:root[data-transition="lang"]::view-transition-old(root),
+:root[data-transition="lang"]::view-transition-new(root) {
+	animation-duration: 400ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
