@@ -10,13 +10,13 @@ import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
 import { useDebugger } from "../debugger/useDebugger";
 import { routes, type DebuggerState } from "../routes";
-import { LINK_LIMIT_MB, isShareLink, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
+import { LINK_LIMIT_MB, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
 import s from "./DebuggerPage.module.css";
 
 /**
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
  * the current step, program and steps on the right. useDebugger holds the state and runs sed.
- * An example from the guide (router state) or a share link (#s=…) opens its files and runs its command; otherwise
+ * An example from the guide (router state) or a share link (#/debugger?s=…) opens its files and runs its command; otherwise
  * the tabs saved in localStorage open (the language's startFiles on the first visit). The tabs and the last command are saved.
  */
 export default function DebuggerPage() {
@@ -34,7 +34,7 @@ function Debugger() {
 	// an example from the guide or a share link replaces the saved files and runs at once
 	const location = useLocation();
 	const t = useTexts();
-	const [link] = useState(() => sharedLink(location.hash));
+	const [link] = useState(() => sharedLink(location.search));
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
 	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
 	const d = useDebugger(startFiles, example?.command);
@@ -44,18 +44,11 @@ function Debugger() {
 	const command = (terminal.find((e) => e.stepping) ?? terminal.at(-1))?.command ?? "";
 	useEffect(() => saveCommand(command), [command]);
 
-	// the router keeps state and hash across a reload, which would bring the example back over the saved edits
+	// the router keeps state and query across a reload, which would bring the example back over the saved edits
 	const navigate = useNavigate();
 	useEffect(() => {
 		if (example || link) void navigate(routes.debugger, { replace: true });
 	}, [example, link, navigate]);
-
-	// a share link pasted into this tab changes only the hash, which does not reload the page by itself
-	useEffect(() => {
-		const onHash = () => isShareLink(window.location.hash) && window.location.reload();
-		window.addEventListener("hashchange", onHash);
-		return () => window.removeEventListener("hashchange", onHash);
-	}, []);
 
 	return (
 		<div className={s.page}>

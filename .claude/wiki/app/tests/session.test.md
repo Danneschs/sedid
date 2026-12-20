@@ -6,8 +6,9 @@ Vitest tests for [session](../src/shared/session.md). `localStorage` is stubbed 
 - loadLang `null` with nothing saved; after `saveLang("en")` it gives `"en"`
 - loadFiles `null` for broken JSON, `[{"name":1}]`, a name with `/`, and a name used twice
 - a storage whose `getItem`/`setItem` throw: loadFiles `null`, loadCommand `""`, loadLang `null`; saveFiles and saveLang do not throw
-- shareLink (async) → `https://example.org/debugger#s=…` (base64url characters only), `isShareLink` true for its hash; readShareLink of it gives the same tabs and command (Czech letters included)
-- compression: a file of 40 repeated lines gives a hash shorter than a quarter of its text
-- readShareLink `null` for `""`, `#lekce`, `#s=!!!`, base64 of data that is not deflate, a file name with `/`, a name used twice
+- shareLink (async) of `https://example.org/~a/sedid/` → `https://example.org/~a/sedid/#/debugger?s=…` (base64url characters only), `isShareLink` true for its route query (`hashSearch` of its hash); readShareLink of it gives the same tabs and command (Czech letters included)
+- compression: a file of 40 repeated lines gives a query shorter than a quarter of its text
+- readShareLink `null` for `""`, `?lekce`, `?s=!!!`, base64 of data that is not deflate, a file name with `/`, a name used twice
 - limit: shareLink `null` for a file of `LINK_LIMIT_MB` MB of text; a hand-made deflate link (under 5000 characters) that unpacks past the limit gives `"tooLarge"` from readShareLink and from sharedLink after openShareLink
-- openShareLink + sharedLink: the decoded state for its own hash, `null` for another hash, `null` again after openShareLink of a hash without a link
+- openShareLink + sharedLink: the decoded state for its own query, `null` for another query, `null` again after openShareLink of a query without a link
+- hashSearch: `?s=abc` from `#/debugger?s=abc` and from `#/guide/prirucka/prikazy?s=abc#cmd-s`; `""` for `#/guide/prirucka/prikazy#cmd-s` and `""`

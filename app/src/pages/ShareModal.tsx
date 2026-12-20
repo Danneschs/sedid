@@ -18,7 +18,11 @@ export default function ShareModal({ open, onClose }: { open: boolean; onClose: 
 
 	useEffect(() => {
 		if (open)
-			void shareLink({ files: loadFiles() ?? [], command: loadCommand() }, window.location.origin).then(setLink);
+			// origin + path is wherever the app is served: HashRouter keeps the route in the hash
+			void shareLink(
+				{ files: loadFiles() ?? [], command: loadCommand() },
+				window.location.origin + window.location.pathname,
+			).then(setLink);
 	}, [open]);
 
 	function close() {
