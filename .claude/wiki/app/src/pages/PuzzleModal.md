@@ -2,9 +2,9 @@
 
 Skládačka section: a modal over the current page. Opened by the navbar "Skládačka" tab; not a route (open state in `Grid`, [../Grid.md](../Grid.md)). Loaded lazily by `Grid` as a separate chunk (with Blockly). Blocks on a Blockly canvas build a sed command. Styles: [PuzzleModal.module.md](PuzzleModal.module.md).
 
-- `export default function PuzzleModal({ open, onClose }: { open: boolean; onClose: () => void })`: large `Sheet` + `SheetCard` ([../shared/components/ui/Sheet.md](../shared/components/ui/Sheet.md)), label and title `cs.puzzle.title` ("Skládačka"), close label `cs.puzzle.close` ("Zavřít skládačku"). Close button, Esc or backdrop call the internal `close` (resets `copyFailed`, then `onClose`).
+- `export default function PuzzleModal({ open, onClose }: { open: boolean; onClose: () => void })`: large `Sheet` + `SheetCard` ([../shared/components/ui/Sheet.md](../shared/components/ui/Sheet.md)), label and title `cs.puzzle.title` ("Skládačka"), close label `cs.puzzle.close` ("Zavřít skládačku"). Close button, Esc or backdrop call the internal `close` (clears `script`, resets `copyFailed`, then `onClose`).
 - Texts and language: `useTexts()`, `useLang()` ([../shared/lang.md](../shared/lang.md)); `cs.x` here = key `x` of the current texts.
-- State `script: string` (initially `""`), set by `BlocklyWorkspace.onChange` ([../puzzle/BlocklyWorkspace.md](../puzzle/BlocklyWorkspace.md)). It and the blocks live only while the modal is open: `Sheet` unmounts its children on close, so reopening starts empty. `command` = `shellCommand(script)` ([../puzzle/SedBlocks.md](../puzzle/SedBlocks.md)).
+- State `script: string` (initially `""`), set by `BlocklyWorkspace.onChange` ([../puzzle/BlocklyWorkspace.md](../puzzle/BlocklyWorkspace.md)). The blocks live only while the modal is open: `Sheet` unmounts its children after the closing animation, so reopening starts with an empty canvas; `close` clears `script` to match (the modal itself stays mounted, see [../Grid.md](../Grid.md)). `command` = `shellCommand(script)` ([../puzzle/SedBlocks.md](../puzzle/SedBlocks.md)).
 - State `copyFailed: boolean`: the browser refused the last copy.
 - Body:
   - `.canvas` with the `BlocklyWorkspace` only (no overlay text), `lang` = current language, `resizeLabel = cs.puzzle.resizePalette`.

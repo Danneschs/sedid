@@ -20,7 +20,7 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 | Puzzle block colors (one per `Group`, same in both schemes, white text) | `--g-edit #b4531f` · `--g-print #1f6f8b` · `--g-hold #6b46a8` · `--g-flow #2f7a3e` · `--g-jump #b0303f` · `--g-file #7a5a2e` · `--g-struct #4f5b68` — read as `--g-<group>` by `SedBlocks.theme()` ([puzzle/SedBlocks.md](puzzle/SedBlocks.md)) |
 | Typography | `--font-ui 'Lexend', system-ui, sans-serif` · `--font-mono 'IBM Plex Mono', ui-monospace, monospace` · `--fs-base 15.5px` |
 | Shapes / spacing | `--r-panel 18px` · `--r-control 10px` · `--r-chip 7px` · `--gap-window 24px` · `--h-ctl 36px` · `--shadow-zone 0 1px 2px rgb(0 0 0 / 0.3)` |
-| Motion | `--t-fast 120ms` · `--t-sheet 160ms` |
+| Motion | `--t-fast 120ms` · `--t-sheet 200ms` (modal open and close) |
 
 `:root` also sets `color-scheme: dark`, `font: 400 var(--fs-base)/1.5 var(--font-ui)`, `color: var(--ink)`, `background: var(--paper)`, `font-variant-numeric: tabular-nums`, `-webkit-font-smoothing: antialiased`.
 
@@ -39,6 +39,7 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 - `h1, h2, h3, p { margin: 0 }`; form controls inherit font and color; `button { cursor: pointer }`.
 - `code, kbd, pre` use `--font-mono`; `a` uses `--signal`.
 - `:focus-visible` → `2px solid var(--signal)`, offset 2px.
+- `::view-transition-old(root)`, `::view-transition-new(root)`: `animation: none`, `mix-blend-mode: normal` — the color scheme switch reveals the new page by a script animation ([shared/colorScheme](shared/colorScheme.md)), not the default cross-fade.
 - `prefers-reduced-motion: reduce` → all transitions and animations `none !important`.
 
 ## Users
