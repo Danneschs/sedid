@@ -336,6 +336,14 @@ export const cs = {
 		closeWindow: "Zavřít okno",
 		deletePiece: "Smazat vybraný dílek ve skládačce",
 		deleteKey: "Delete",
+		/** Licence notice the GPL asks an interactive program to show, with links to the licenses and the source. */
+		license: {
+			title: "Licence",
+			text: "© 2026 Daniel Sibolerski, Jan Gabriel Feřstek. SEDid je svobodný software pod licencí GNU General Public License verze 3 nebo novější (GPL-3.0-or-later) a je poskytován bez jakékoli záruky. Obsahuje upravený GNU sed 4.9 (© Free Software Foundation). Licence knihoven, fontů a plný text GPL jsou v souboru licenses.txt.",
+			licenses: "Licence knihoven a fontů",
+			source: "Zdrojový kód (source.tar.gz)",
+			repo: "Repozitář na GitHubu",
+		},
 	},
 
 	puzzle: {

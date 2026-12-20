@@ -1,52 +1,57 @@
 # SEDid
 
-Interaktivní debugger a generátor příkazů jazyka `sed`. Webová aplikace ukazuje krok po kroku, co GNU `sed` dělá s každým řádkem vstupu (pattern space, hold space, skoky, výstup), a umožňuje skládat sed skript z barevných dílků.
+Česky: [README.cs.md](README.cs.md)
 
-Autoři: Daniel Sibolerski, Jan Gabriel Feřstek.
+An interactive debugger and command generator for the `sed` language. The web app shows step by step what GNU `sed` does with each line of input (pattern space, hold space, jumps, output) and lets you build a sed script from coloured pieces.
 
-## Struktura repozitáře
+Authors: Daniel Sibolerski, Jan Gabriel Feřstek.
 
-| Složka | Obsah |
+## Repository structure
+
+| Folder | Contents |
 |---|---|
-| `app/` | webová aplikace (React, TypeScript, Vite) |
-| `sed-wasm/` | sestavení GNU sed 4.9 do WebAssembly s výpisem kroků pro debugger |
-| `pres1/` | prezentace (Beamer) |
-| `.claude/` | pravidla projektu a wiki s popisem kódu |
+| `app/` | the web app (React, TypeScript, Vite) |
+| `sed-wasm/` | build of GNU sed 4.9 to WebAssembly with a step trace for the debugger |
+| `pres1/` | presentation (Beamer) |
+| `.claude/` | project rules and a wiki describing the code |
 
-## Aplikace (`app/`)
+## App (`app/`)
 
-Příkazy se spouští ve složce `app/`:
+Commands are run in the `app/` folder:
 
-| Příkaz | Co dělá |
+| Command | What it does |
 |---|---|
-| `npm install` | nainstaluje závislosti |
-| `npm run dev` | vývojový server |
-| `npm run build` | kontrola typů a produkční build do `dist/` |
-| `npm run preview` | spustí sestavený build |
-| `npm test` | spustí testy (Vitest) |
+| `npm install` | installs the dependencies |
+| `npm run dev` | development server |
+| `npm run build` | type check and production build into `dist/`; adds `dist/licenses.txt` (licenses of the libraries and fonts + GPL) and `dist/source.tar.gz` (source code of the last commit, so deploy only from a clean commit) |
+| `npm run preview` | serves the built app |
+| `npm test` | runs the tests (Vitest) |
 | `npm run lint` | lint (oxlint) |
-| `npm run format` | formátování (Prettier) |
+| `npm run format` | formatting (Prettier) |
 
-| Soubor / složka v `app/src/` | Obsah |
+| File / folder in `app/src/` | Contents |
 |---|---|
-| `main.tsx`, `App.tsx`, `routes.ts` | start aplikace s routerem, všechny cesty, seznam cest |
-| `Grid.tsx` | obal celé aplikace: horní lišta se sekcemi, místo pro stránku, modální okna |
-| `pages/` | jedna sekce = jeden soubor: Průvodce, Debugger, Skládačka, O programu, Sdílet odkazem |
-| `theme.css` | design tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus |
-| `cs.ts` | všechny české texty rozhraní, tabulka příkazů sedu |
-| `shared/` | co používají aspoň dvě sekce: komponenty (tlačítko s ikonou, ikony, seznam zkratek, modální okno), příkazy sedu po skupinách |
-| `shared/sed/` | přeložený GNU sed (`sed.wasm`, `sed.mjs`) a jeho typy |
+| `main.tsx`, `App.tsx`, `routes.ts` | app start with the router, all routes, list of paths |
+| `Grid.tsx` | wrapper of the whole app: top bar with the sections, place for the page, modal windows |
+| `pages/` | one section = one file: Guide, Debugger, Puzzle, About, Share by link |
+| `theme.css` | design tokens (colours, type, shapes, spacing, motion), fonts, reset, focus |
+| `cs.ts`, `en.ts` | all UI texts in Czech and English (CZ/EN switch in the top bar), table of sed commands |
+| `shared/` | what at least two sections use: components (icon button, icons, shortcut list, modal window), sed commands by group |
+| `shared/sed/` | compiled GNU sed (`sed.wasm`, `sed.mjs`) and its types |
 
-## GNU sed ve WebAssembly (`sed-wasm/`)
+## GNU sed in WebAssembly (`sed-wasm/`)
 
-`app/src/shared/sed/sed.wasm` a `sed.mjs` jsou přeložený GNU sed. Jsou v repozitáři, takže build aplikace nepotřebuje Emscripten.
+`app/src/shared/sed/sed.wasm` and `sed.mjs` are compiled GNU sed. They are in the repository, so building the app does not need Emscripten.
 
-- `build.sh` stáhne `sed-4.9.tar.xz` z ftp.gnu.org, aplikuje `trace.patch`, přeloží sed Emscriptenem v kontejneru (potřeba `podman` nebo `docker` a `curl`) a výsledek zkopíruje do `app/src/shared/sed/`.
-- `trace.patch` upravuje `sed/execute.c` a `sed/compile.c` (jména návěští): při nastavené proměnné `SED_TRACE=<limit kroků>` sed vypisuje do stdout po každém kroku záznam ve formátu JSON (příkaz, zda byl přeskočen, pattern a hold space). Bez proměnné se chová jako původní sed.
-- Patch se aplikuje jen na čerstvě stažené zdrojáky. Po úpravě patche je potřeba smazat `sed-wasm/sed-4.9/` a spustit `build.sh` znovu.
+- `build.sh` downloads `sed-4.9.tar.xz` from ftp.gnu.org, applies `trace.patch`, compiles sed with Emscripten in a container (needs `podman` or `docker` and `curl`) and copies the result to `app/src/shared/sed/`.
+- `trace.patch` changes `sed/execute.c` and `sed/compile.c` (label names): with the variable `SED_TRACE=<step limit>` set, sed writes a JSON record to stdout after each step (the command, whether it was skipped, pattern and hold space). Without the variable it behaves like the original sed.
+- The patch is applied only to freshly downloaded sources. After changing the patch, delete `sed-wasm/sed-4.9/` and run `build.sh` again.
 
-## Licence
+## License
 
-SEDid je svobodný software pod licencí GNU General Public License verze 3 nebo novější (GPL-3.0-or-later), viz [LICENSE](LICENSE).
+© 2026 Daniel Sibolerski, Jan Gabriel Feřstek. SEDid is free software under the GNU General Public License version 3 or later (GPL-3.0-or-later) and comes with no warranty. It contains a modified GNU sed 4.9 (© Free Software Foundation). The licenses of the libraries and fonts and the full GPL text are in the file licenses.txt.
 
-Soubory `app/src/shared/sed/sed.wasm` a `sed.mjs` obsahují **upravený** GNU sed 4.9, © Free Software Foundation, Inc., licence GPL-3.0-or-later. Úprava (výpis kroků pro debugger, 2026) je v `sed-wasm/trace.patch`. Odpovídající zdrojový kód: původní zdrojáky https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz, na které se aplikuje `sed-wasm/trace.patch` a které sestaví `sed-wasm/build.sh`.
+- Full license text: [LICENSE](LICENSE).
+- On the app's website: `/licenses.txt` (licenses of the libraries and fonts, full GPL text) and `/source.tar.gz` (source code of the deployed version).
+- Repository: https://github.com/Danneschs/sed-id
+- How the modified sed (`sed.wasm`, `sed.mjs`) is built: see [GNU sed in WebAssembly](#gnu-sed-in-webassembly-sed-wasm).

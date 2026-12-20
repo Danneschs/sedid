@@ -1,0 +1,6 @@
+{
+	"inputs": ["./package.json"],
+	"output": "./dist/licenses.txt",
+	"lineEnding": "lf",
+	"append": ["./license-notice.txt", "../LICENSE"]
+}
