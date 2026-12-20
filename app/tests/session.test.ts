@@ -7,7 +7,9 @@ import {
 	loadFiles,
 	loadLang,
 	openShareLink,
+	readPuzzleLink,
 	readShareLink,
+	puzzleLink,
 	saveCommand,
 	saveFiles,
 	saveLang,
@@ -119,5 +121,23 @@ describe("share link", () => {
 		expect(hashSearch("#/guide/prirucka/prikazy?s=abc#cmd-s")).toBe("?s=abc");
 		expect(hashSearch("#/guide/prirucka/prikazy#cmd-s")).toBe("");
 		expect(hashSearch("")).toBe("");
+	});
+});
+
+describe("puzzle link", () => {
+	it("opens the debugger with the puzzle over it and carries the command, Czech letters included", async () => {
+		const link = (await puzzleLink("sed -n 's/č/ř/;p'", "https://x.cz/"))!;
+		expect(link).toMatch(/^https:\/\/x\.cz\/#\/debugger\?p=[\w-]+$/);
+		expect(await readPuzzleLink(hashSearch(new URL(link).hash))).toBe("sed -n 's/č/ř/;p'");
+	});
+
+	it("gives null for other queries and broken data", async () => {
+		expect(await readPuzzleLink("")).toBe(null);
+		expect(
+			await readPuzzleLink(
+				hashSearch(new URL((await shareLink({ command: "p", files: [] }, "https://x.cz/"))!).hash),
+			),
+		).toBe(null);
+		expect(await readPuzzleLink("?p=!!!")).toBe(null);
 	});
 });

@@ -1,6 +1,7 @@
 import {
 	lazy,
 	Suspense,
+	useEffect,
 	useState,
 	type AnchorHTMLAttributes,
 	type ButtonHTMLAttributes,
@@ -8,7 +9,7 @@ import {
 	type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
+import { Outlet, useHref, useLinkClickHandler, useLocation, useMatch, useNavigate } from "react-router";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
 import type { PuzzleIncoming } from "./pages/PuzzleModal";
@@ -16,6 +17,7 @@ import { routes, type ModalId } from "./routes";
 import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { LANGS, useLang, useTexts } from "./shared/lang";
 import { OpenPuzzleContext } from "./shared/openPuzzle";
+import { readPuzzleLink } from "./shared/session";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
@@ -49,6 +51,17 @@ export default function Grid() {
 		setModal("puzzle");
 	};
 	const close = () => setModal(null);
+	const { pathname, search } = useLocation();
+	const navigate = useNavigate();
+	// A puzzle link (?p=) opens the puzzle with its command; the query goes, so a reload does not import it again.
+	useEffect(() => {
+		void readPuzzleLink(search).then((command) => {
+			if (command === null) return;
+			navigate(pathname, { replace: true });
+			openPuzzle(command);
+		});
+		// openPuzzle is left out: it is a new function on every render
+	}, [search, pathname, navigate]);
 	const t = useTexts();
 	const { lang, setLang } = useLang();
 	const [scheme, setSchemeState] = useState<ColorScheme>(currentScheme);

@@ -400,6 +400,10 @@ export const cs = {
 		copy: "Kopírovat příkaz",
 		copied: "Zkopírováno",
 		copyFailed: "Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C).",
+		/** Copies a link that opens this puzzle with the same blocks. */
+		copyLink: "Kopírovat odkaz",
+		/** Before the link itself, shown for copying by hand. */
+		copyLinkFailed: "Prohlížeč kopírování nedovolil. Zkopíruj odkaz ručně:",
 		/** Before sed's own message (English, from sed) when sed refuses the built script. */
 		invalid: "Tento skript sed nepřijme:",
 		/** sed options the puzzle sets, after their code (-n, -E). */

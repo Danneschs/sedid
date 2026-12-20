@@ -7,7 +7,7 @@ import { Button } from "../shared/components/ui/Button";
 import { Checkbox } from "../shared/components/ui/Checkbox";
 import { CopyButton } from "../shared/components/ui/CopyButton";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
-import { loadFiles } from "../shared/session";
+import { loadFiles, puzzleLink } from "../shared/session";
 import { quoteWord } from "../shared/sed/shell";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
 import { blocksFromScript, type WorkspaceState } from "../puzzle/fromScript";
@@ -59,14 +59,25 @@ export default function PuzzleModal({
 	const [load, setLoad] = useState<WorkspaceState | null>(null);
 	/** The import row: its text and why it failed; null while the row is closed. */
 	const [importing, setImporting] = useState<{ text: string; error: ImportError | null } | null>(null);
-	/** The browser refused the last copy. */
-	const [copyFailed, setCopyFailed] = useState(false);
+	/** What the browser refused to copy last time; null after a copy that worked. */
+	const [copyFailed, setCopyFailed] = useState<"command" | "link" | null>(null);
+	/** Puzzle link of a command (async); compared with the current command, so a stale link is never copied. */
+	const [shared, setShared] = useState<{ command: string; link: string | null } | null>(null);
 	const navigate = useNavigate();
 	const t = useTexts();
 	const { lang } = useLang();
 	const command = shellCommand(script, options);
 	/** sed's message when it refuses the script; the debugger can still be tried, to look at it there. */
 	const invalid = useScriptCheck(script, options);
+	const link = shared?.command === command ? shared.link : null;
+
+	useEffect(() => {
+		if (script)
+			// origin + path is wherever the app is served, as in ShareModal
+			void puzzleLink(command, window.location.origin + window.location.pathname).then((link) =>
+				setShared({ command, link }),
+			);
+	}, [script, command]);
 
 	/** Shows the result of `toBlocks(text)`: the blocks and options, or the import row with why it failed. */
 	function show(text: string, result: Converted) {
@@ -93,7 +104,7 @@ export default function PuzzleModal({
 		setOptions(NO_OPTIONS);
 		setLoad(null);
 		setImporting(null);
-		setCopyFailed(false);
+		setCopyFailed(null);
 		onClose();
 	}
 
@@ -180,8 +191,17 @@ export default function PuzzleModal({
 							text={command}
 							copiedLabel={t.puzzle.copied}
 							disabled={!script}
-							onCopy={(ok) => setCopyFailed(!ok)}>
+							onCopy={(ok) => setCopyFailed(ok ? null : "command")}>
 							{t.puzzle.copy}
+						</CopyButton>
+						<CopyButton
+							variant="soft"
+							size="sm"
+							text={link ?? ""}
+							copiedLabel={t.puzzle.copied}
+							disabled={!script || !link}
+							onCopy={(ok) => setCopyFailed(ok ? null : "link")}>
+							{t.puzzle.copyLink}
 						</CopyButton>
 						<TryButton disabled={!script} onClick={tryIt} />
 					</div>
@@ -195,7 +215,12 @@ export default function PuzzleModal({
 							</>
 						)}
 					</p>
-					{copyFailed && <p className={s.failed}>{t.puzzle.copyFailed}</p>}
+					{copyFailed === "command" && <p className={s.failed}>{t.puzzle.copyFailed}</p>}
+					{copyFailed === "link" && (
+						<p className={s.failed}>
+							{t.puzzle.copyLinkFailed} <code className={s.link}>{link}</code>
+						</p>
+					)}
 				</section>
 			</SheetCard>
 		</Sheet>

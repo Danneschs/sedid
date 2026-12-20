@@ -298,6 +298,8 @@ export const en: Texts = {
 		copy: "Copy command",
 		copied: "Copied",
 		copyFailed: "The browser did not allow copying. Select the command and copy it by hand (Ctrl+C).",
+		copyLink: "Copy link",
+		copyLinkFailed: "The browser did not allow copying. Copy the link by hand:",
 		invalid: "sed does not accept this script:",
 		options: { quiet: "do not print lines automatically", extended: "extended regular expressions" },
 		import: {
