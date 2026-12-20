@@ -22,12 +22,16 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `BODY_INPUT = 'BODY'` — name of the statement input of a `body` block.
 - `blockType(command)` = `` `sed_${command}` `` — the only place block type names are made.
 - `codeLabel(text)` — `field_label` JSON with class `sedCode` (command code, closing `}`).
+- `MenuField extends Blockly.FieldDropdown` — dropdown that keeps any text value, also one missing from its menu: Blockly loads a stack (undo, paste, duplicate) from the top, so `b end` gets its value before the `:end` block below it exists (a plain dropdown would reject it and fall back to the first item).
+  - `doClassValidation_(value)` — a string is accepted as is, anything else → `null`;
+  - `doValueUpdate_(value)` — sets `value_`, rebuilds the menu (`getOptions(false)`; `menuOptions` puts the current value in it), then Blockly's update, so the block shows the value.
+- `MENU_FIELD = 'field_sed_menu'` — registered on import with `Blockly.registry.register(Type.FIELD, MENU_FIELD, MenuField, true)` (override allowed for Vite's hot reload).
 - `LABEL_NAME = 'name'` — field of the `:` block holding its label.
 - `paramField(name, p: ParamSpec, t: Texts)` — Blockly field JSON of one param by `p.field`:
   - `"text"` (default): `field_input` (`text` = `initial ?? ''`, spellcheck off);
   - `"flags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags }`;
-  - `"label"`: `field_dropdown` whose options function (run on every opening, `this` = the field) gives `[t.puzzle.jumpToEnd, '']` then `menuOptions(<getFieldValue('name') of every sed_: block on the block's workspace>, current value)`; the default value is `''` (jump to the end);
-  - `"file"`: `field_dropdown` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
+  - `"label"`: `MENU_FIELD` whose options function (run on every opening, `this` = the field) gives `[t.puzzle.jumpToEnd, '']` then `menuOptions(<getFieldValue('name') of every sed_: block on the block's workspace>, current value)`; the default value is `''` (jump to the end);
+  - `"file"`: `MENU_FIELD` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
 ## `class SedBlocks`
 - `constructor(specs: Partial<Record<Command, BlockSpec>>)`:
