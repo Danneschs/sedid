@@ -39,7 +39,7 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 - `h1, h2, h3, p { margin: 0 }`; form controls inherit font and color; `button { cursor: pointer }`.
 - `code, kbd, pre` use `--font-mono`; `a` uses `--signal`.
 - `:focus-visible` → `2px solid var(--signal)`, offset 2px.
-- `::view-transition-old(root)`, `::view-transition-new(root)`: `animation: none`, `mix-blend-mode: normal` — the color scheme switch reveals the new page by a script animation ([shared/colorScheme](shared/colorScheme.md)), not the default cross-fade.
+- Page transitions ([shared/viewTransition](shared/viewTransition.md)) by `<html data-transition>`: for `"scheme"` the root's `::view-transition-old/new` get `animation: none`, `mix-blend-mode: normal` (the color scheme switch reveals the new page by a script animation, [shared/colorScheme](shared/colorScheme.md), not the default cross-fade); for `"lang"` the default cross-fade lasts `400ms`.
 - `prefers-reduced-motion: reduce` → all transitions and animations `none !important`.
 
 ## Users
