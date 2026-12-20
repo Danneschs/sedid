@@ -11,9 +11,11 @@ import { flushSync } from "react-dom";
 import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
+import type { PuzzleIncoming } from "./pages/PuzzleModal";
 import { routes, type ModalId } from "./routes";
 import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { LANGS, useLang, useTexts } from "./shared/lang";
+import { OpenPuzzleContext } from "./shared/openPuzzle";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
@@ -39,6 +41,13 @@ export default function Grid() {
 	const [modal, setModal] = useState<ModalId | null>(null);
 	/** The puzzle was opened once: from then on it stays mounted, so its window can animate closing. */
 	const [puzzleUsed, setPuzzleUsed] = useState(false);
+	/** The last command sent to the puzzle from a page; a new object makes the puzzle turn it into blocks. */
+	const [incoming, setIncoming] = useState<PuzzleIncoming | null>(null);
+	const openPuzzle = (command: string) => {
+		setIncoming({ command });
+		setPuzzleUsed(true);
+		setModal("puzzle");
+	};
 	const close = () => setModal(null);
 	const t = useTexts();
 	const { lang, setLang } = useLang();
@@ -92,13 +101,15 @@ export default function Grid() {
 			</header>
 
 			<div className={s.page}>
-				<Outlet />
+				<OpenPuzzleContext value={openPuzzle}>
+					<Outlet />
+				</OpenPuzzleContext>
 			</div>
 
 			{/* Mounted from the first opening on, so the code loads on first use (Sheet shows nothing when closed) */}
 			{puzzleUsed && (
 				<Suspense fallback={<PuzzleNotice open={modal === "puzzle"} onClose={close} />}>
-					<PuzzleModal open={modal === "puzzle"} onClose={close} />
+					<PuzzleModal open={modal === "puzzle"} onClose={close} incoming={incoming} />
 				</Suspense>
 			)}
 			<AboutModal open={modal === "about"} onClose={close} />

@@ -11,6 +11,7 @@ import { parseGuidePath, REF_TOPICS } from "../guide/paths";
 import type { Example } from "../guide/types";
 import { useExample } from "../guide/useExample";
 import { routes, type DebuggerState } from "../routes";
+import { useOpenPuzzle } from "../shared/openPuzzle";
 import { commandExplain, commandName, groups, palette } from "../shared/sed/commands";
 import s from "./GuidePage.module.css";
 
@@ -27,6 +28,7 @@ function ExamplePlayer({ example }: { example: Example }) {
 	const t = useTexts();
 	const { data, failed, frame, playing, first, prev, toggle, next } = useExample(example, t.guide.exampleFile);
 	const navigate = useNavigate();
+	const openPuzzle = useOpenPuzzle();
 	return (
 		<Player
 			command={command}
@@ -39,6 +41,7 @@ function ExamplePlayer({ example }: { example: Example }) {
 			onPrev={prev}
 			onToggle={toggle}
 			onNext={next}
+			onPuzzle={() => openPuzzle(command)}
 			onTry={() =>
 				navigate(routes.debugger, {
 					state: { command, files: [{ name: t.guide.exampleFile, text: input }] } satisfies DebuggerState,

@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, type Ref } from "react";
 import { useTexts } from "../../shared/lang";
 import { StepExplain } from "../../shared/components/StepExplain";
+import { PuzzleButton } from "../../shared/components/PuzzleButton";
 import { TryButton } from "../../shared/components/TryButton";
 import { Icon } from "../../shared/components/ui/Icon";
 import { IconButton } from "../../shared/components/ui/IconButton";
@@ -27,6 +28,8 @@ type PlayerProps = {
 	onToggle?: () => void;
 	onNext?: () => void;
 	onTry?: () => void;
+	/** Opens the example in the puzzle as blocks. */
+	onPuzzle?: () => void;
 };
 
 /** [from, to, text, reveal]: the copy lands on the first target; reveal fades all targets in as it lands (the copy is their text). */
@@ -56,6 +59,7 @@ export function Player({
 	onToggle,
 	onNext,
 	onTry,
+	onPuzzle,
 }: PlayerProps) {
 	const t = useTexts();
 	const tp = t.guide.player;
@@ -234,7 +238,8 @@ export function Player({
 						)}
 					</>
 				)}
-				<TryButton className={s.try} onClick={onTry} />
+				<PuzzleButton className={s.try} onClick={onPuzzle} />
+				<TryButton onClick={onTry} />
 			</div>
 		</div>
 	);

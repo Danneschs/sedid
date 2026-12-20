@@ -12,6 +12,7 @@ import { Terminal } from "../debugger/components/Terminal";
 import { useDebugger } from "../debugger/useDebugger";
 import { routes, type DebuggerState } from "../routes";
 import { LINK_LIMIT_MB, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
+import { useOpenPuzzle } from "../shared/openPuzzle";
 import s from "./DebuggerPage.module.css";
 
 /**
@@ -44,6 +45,8 @@ function Debugger() {
 	// the share link runs the command being stepped, or the last one when none is
 	const command = (terminal.find((e) => e.stepping) ?? terminal.at(-1))?.command ?? "";
 	useEffect(() => saveCommand(command), [command]);
+
+	const openPuzzle = useOpenPuzzle();
 
 	// the router keeps state and query across a reload, which would bring the example back over the saved edits
 	const navigate = useNavigate();
@@ -86,6 +89,7 @@ function Debugger() {
 									current={run.current.command}
 									breakpoints={run.breakpoints}
 									onToggleBreakpoint={d.onToggleBreakpoint}
+									onPuzzle={() => openPuzzle(command)}
 								/>
 								<Steps
 									cycles={run.cycles}

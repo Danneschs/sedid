@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import * as Blockly from "blockly/core";
 import type { Lang } from "../shared/lang";
+import type { WorkspaceState } from "./fromScript";
 import { BLOCK_SCALE, sedBlocks } from "./SedBlocks";
 import s from "./BlocklyWorkspace.module.css";
 
@@ -11,6 +12,8 @@ type BlocklyWorkspaceProps = {
 	onChange?: (script: string) => void;
 	/** Accessible label of the divider that resizes the block box. */
 	resizeLabel: string;
+	/** Blocks that replace the canvas whenever a new state object comes (fromScript); null keeps the canvas. */
+	load?: WorkspaceState | null;
 };
 
 /** Narrowest block box and narrowest canvas left beside it, in px. */
@@ -20,7 +23,7 @@ const MIN_CANVAS = 200;
 const KEY_STEP = 16;
 
 /** Blockly workspace with the sed block box on the left and a divider that resizes it; fills its parent. */
-export function BlocklyWorkspace({ lang, onChange, resizeLabel }: BlocklyWorkspaceProps) {
+export function BlocklyWorkspace({ lang, onChange, resizeLabel, load }: BlocklyWorkspaceProps) {
 	const host = useRef<HTMLDivElement>(null);
 	const workspaceRef = useRef<Blockly.WorkspaceSvg>(null);
 	/** Width of the block box in px (where the divider is drawn); 0 until the workspace exists. */
@@ -65,6 +68,14 @@ export function BlocklyWorkspace({ lang, onChange, resizeLabel }: BlocklyWorkspa
 			workspace.dispose();
 		};
 	}, [lang]);
+
+	// Declared after the injecting effect, so on the first render the workspace already exists when it runs.
+	useEffect(() => {
+		const workspace = workspaceRef.current;
+		if (!workspace || !load) return;
+		// load() clears the canvas first; the change events then report the new script through onChange
+		Blockly.serialization.workspaces.load(load, workspace);
+	}, [load]);
 
 	/** Moves the divider to `width` px from the left edge, kept between the minimum box and canvas widths. */
 	const resize = (width: number) => {
