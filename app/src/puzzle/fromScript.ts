@@ -80,7 +80,7 @@ class Parser {
 		const raw = () => block("raw", { code: this.s.slice(start, this.i) });
 		if (this.s[this.i] === "#") {
 			const text = this.toEol(++this.i);
-			// "#n" at the very start of the script is the -n option, whatever follows on that line
+			// "#n" at the very start of the script is the -n option when the line ends there; kept as written either way
 			if (start === 0 && text.startsWith("n")) return raw();
 			return block("#", { text: text.replace(/^ /, "") });
 		}
@@ -93,7 +93,9 @@ class Parser {
 			return address === "none" ? block("{", undefined, body) : block(address.kind, address.fields, body);
 		}
 		const cmd = this.body(c);
-		if (address === "raw" || cmd === "raw") return raw();
+		// c on a range prints its text once, at the range end; in braces it would print it on every line
+		const rangeChange = c === "c" && typeof address === "object" && address.kind === "range" && !address.fields.not;
+		if (address === "raw" || cmd === "raw" || rangeChange) return raw();
 		return address === "none" ? cmd : block(address.kind, address.fields, [cmd]);
 	}
 
@@ -277,10 +279,20 @@ class Parser {
 
 /**
  * A part written between delimiters `d`, as it reads between slashes: \d becomes d (the block escapes a / itself).
- * In a `replacement` \& stays: with & as the delimiter GNU keeps it a literal &.
+ * In a regex a bracket stays as written: inside it \d is a backslash and d. In a `replacement` \& stays: with & as
+ * the delimiter GNU keeps it a literal &.
  */
-const toSlash = (part: string, d: string, replacement = false) =>
-	d === "/" || (replacement && d === "&") ? part : part.replace(/\\(.)/gs, (m, ch: string) => (ch === d ? d : m));
+function toSlash(part: string, d: string, replacement = false) {
+	if (d === "/" || (replacement && d === "&")) return part;
+	let out = "";
+	for (let i = 0; i < part.length;) {
+		const c = part[i];
+		const end = c === "\\" ? i + 2 : !replacement && c === "[" ? bracketEnd(part, i) : i + 1;
+		out += c === "\\" && part[i + 1] === d ? d : part.slice(i, end);
+		i = end;
+	}
+	return out;
+}
 
 /**
  * Characters of a y set as typed in the block (the block escapes them itself): \\ → \, \n → newline, \/ → /;

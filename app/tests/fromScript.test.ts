@@ -75,9 +75,11 @@ describe("tricky scripts keep their meaning", () => {
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],
+		["an escaped delimiter in brackets keeps its backslash", ["s|[\\|]|X|", "\\%[\\%]%d", "s,[\\,],Y,"]],
+		["c on a range prints its text once, at the end", ["2,4c X", "1,3c\\\nX"]],
 	])("%s", async (_, scripts) => {
 		for (const script of scripts) {
-			const [before, after] = await outputs(script, "a/b c\nx a\nab]/\n");
+			const [before, after] = await outputs(script, "a/b c\nx a\nab]/\na\\b|c%,\n");
 			expect(after, script).toBe(before);
 		}
 	});
