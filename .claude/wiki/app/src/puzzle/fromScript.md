@@ -12,7 +12,7 @@ Turns a sed script into puzzle blocks: Blockly JSON state that `Blockly.serializ
 
 | Script | Blocks |
 |---|---|
-| `# text` | `#` block, text without one leading space; `#n` at the very start of the script (also `#nfoo`, `#n p`) → `raw` (it is the `-n` option) |
+| `# text` | `#` block, text without one leading space; `#n` at the very start of the script → `raw` (followed by the line end it is the `-n` option; `#nfoo`, `#n p` are comments, kept as written too) |
 | `{ … }` | `{` block with the inner blocks; with an address → the address block holding the inner blocks |
 | address + command | the address block holding the command block |
 | `= d D g G h H n N p P x z F` (`PLAIN`) | the command's block, no fields |
@@ -32,7 +32,7 @@ Addresses (`address()`, `point()`): read whole even when kept as `raw`; blanks a
 | `N` (`[1-9][0-9]*`) | `line` {`n`} |
 | `$` | `last` |
 | `/re/` or `\cREc` (no flags, not empty) | `pattern` {`pattern`: the regex between slashes, `toSlash`; brackets skipped when looking for the delimiter} |
-| `N,M`, `N,$` | `range` {`from`, `to`} |
+| `N,M`, `N,$` | `range` {`from`, `to`}; `raw` before a `c` without `!` and braces (`2,4c X` prints its text once, at the range end; `2,4{c X}` would print it on every line) |
 | any of the above followed by `!` (blanks allowed) | the same address block with field `not: "TRUE"` (the except box) |
 | `0`, `first~step`, regex with `I`/`M`, the empty regex `//` (it reuses the last regex; the block would drop the address), `addr,+N`, `addr,~N`, a range with a regex | `raw` (the whole command, `!` included) |
 
@@ -43,7 +43,7 @@ Addresses (`address()`, `point()`): read whole even when kept as `raw`; blanks a
 - `chain(blocks)` — links siblings into a stack (each the `next` of the one before); `undefined` for none.
 - `block(key, fields?, body?)` — `{ type: blockType(key), fields?, inputs?: { BODY: { block: chain(body) } } }`.
 - `Parser` helpers: `part(d, regex = false)` (text up to the unescaped delimiter, consumed; escapes kept; with `regex` a bracket expression is skipped by `bracketEnd`), `label()`, `toEol(from)` (to the newline, which is left for the separator skip), `while(re)`, `skip(chars)`.
-- `toSlash(part, d, replacement = false)` — a part between delimiter `d` rewritten for slashes: `\d` → `d`; unchanged for `d = "/"` (the block escapes a `/` itself) and, for a `replacement`, for `d = "&"` (GNU keeps `\&` a literal `&`).
+- `toSlash(part, d, replacement = false)` — a part between delimiter `d` rewritten for slashes: `\d` → `d`, except inside a bracket expression of a regex (`bracketEnd`), where `\d` is a backslash and `d` and stays (`s|[\|]|X|` → `s/[\|]/X/`); unchanged for `d = "/"` (the block escapes a `/` itself) and, for a `replacement`, for `d = "&"` (GNU keeps `\&` a literal `&`).
 - `literal(set)` — y characters as typed in the block: `\\` → `\`, `\/` → `/`, `\n` → newline; `null` for another escape.
 
 Used by [../pages/PuzzleModal.md](../pages/PuzzleModal.md) (`blocksFromScript`, `WorkspaceState`) and [BlocklyWorkspace.md](BlocklyWorkspace.md) (`WorkspaceState`, type only).
