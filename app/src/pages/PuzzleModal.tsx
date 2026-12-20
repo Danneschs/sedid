@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useLang, useTexts } from "../shared/lang";
 import { routes, type DebuggerState } from "../routes";
@@ -75,7 +75,12 @@ export default function PuzzleModal({
 		setLoad(result.load);
 		setImporting(null);
 	}
-	const importCommand = (text: string) => void toBlocks(text).then((result) => show(text, result));
+	/** Number of the last import; closing the modal or a newer import makes a pending result stale. */
+	const request = useRef(0);
+	function importCommand(text: string) {
+		const id = ++request.current;
+		void toBlocks(text).then((result) => id === request.current && show(text, result));
+	}
 
 	useEffect(() => {
 		if (incoming) importCommand(incoming.command);
@@ -83,6 +88,7 @@ export default function PuzzleModal({
 	}, [incoming]);
 
 	function close() {
+		request.current++;
 		setScript("");
 		setOptions(NO_OPTIONS);
 		setLoad(null);
