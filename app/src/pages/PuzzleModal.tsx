@@ -9,6 +9,7 @@ import { loadFiles } from "../shared/session";
 import { quoteWord } from "../shared/sed/shell";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
 import { shellCommand } from "../puzzle/SedBlocks";
+import { useScriptCheck } from "../puzzle/scriptCheck";
 import s from "./PuzzleModal.module.css";
 
 /**
@@ -24,6 +25,8 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 	const t = useTexts();
 	const { lang } = useLang();
 	const command = shellCommand(script);
+	/** sed's message when it refuses the script; the debugger can still be tried, to look at it there. */
+	const invalid = useScriptCheck(script);
 
 	function close() {
 		setScript("");
@@ -64,6 +67,13 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 					<pre>
 						<code>{command}</code>
 					</pre>
+					<p className={s.failed} aria-live="polite">
+						{invalid && (
+							<>
+								{t.puzzle.invalid} <code>{invalid}</code>
+							</>
+						)}
+					</p>
 					{copyFailed && <p className={s.failed}>{t.puzzle.copyFailed}</p>}
 				</section>
 			</SheetCard>

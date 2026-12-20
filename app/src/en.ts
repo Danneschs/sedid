@@ -295,6 +295,7 @@ export const en: Texts = {
 		copy: "Copy command",
 		copied: "Copied",
 		copyFailed: "The browser did not allow copying. Select the command and copy it by hand (Ctrl+C).",
+		invalid: "sed does not accept this script:",
 		addresses: {
 			line: {
 				name: "On line",

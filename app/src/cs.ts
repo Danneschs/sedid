@@ -396,6 +396,8 @@ export const cs = {
 		copy: "Kopírovat příkaz",
 		copied: "Zkopírováno",
 		copyFailed: "Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C).",
+		/** Before sed's own message (English, from sed) when sed refuses the built script. */
+		invalid: "Tento skript sed nepřijme:",
 		/** Address blocks: name, what they do (tooltip) and their field labels. */
 		addresses: {
 			line: { name: "Na řádku", explain: "bloky uvnitř se spustí jen na řádku s tímto číslem", number: "Číslo" },
