@@ -10,13 +10,14 @@ const CHECK_DELAY_MS = 300;
  */
 export async function checkScript(script: string): Promise<string | null> {
 	if (!script) return null;
+	// shortcut: sed runs on the main thread, so a pathological regex (nested \{200\}) freezes the page ~2 s per check; move to a worker if users hit it.
 	const { status, stderr } = await runSed([script], []);
 	return status === 0 ? null : stderr.trim() || null;
 }
 
 /**
  * sed's error for the script, checked CHECK_DELAY_MS after it last changed; null while it is valid. The last error
- * stays until the next check answers, and an answer for an older script is dropped.
+ * stays until the next check answers (an empty script has none at once), and an answer for an older script is dropped.
  */
 export function useScriptCheck(script: string) {
 	const [error, setError] = useState<string | null>(null);
@@ -34,5 +35,6 @@ export function useScriptCheck(script: string) {
 			clearTimeout(timer);
 		};
 	}, [script]);
-	return error;
+	// An empty script (all blocks removed, the modal reopened) has nothing to refuse, even before the check answers.
+	return script ? error : null;
 }

@@ -70,7 +70,7 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 					<p className={s.failed} aria-live="polite">
 						{invalid && (
 							<>
-								{t.puzzle.invalid} <code>{invalid}</code>
+								{t.puzzle.invalid} <code lang="en">{invalid}</code>
 							</>
 						)}
 					</p>
