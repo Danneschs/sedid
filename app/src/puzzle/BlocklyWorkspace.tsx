@@ -32,9 +32,10 @@ export function BlocklyWorkspace({ lang, onChange, resizeLabel }: BlocklyWorkspa
 	});
 
 	useEffect(() => {
-		if (!host.current) return;
+		const div = host.current;
+		if (!div) return;
 		sedBlocks.setLanguage(lang);
-		const workspace = Blockly.inject(host.current, {
+		const workspace = Blockly.inject(div, {
 			toolbox: sedBlocks.toolbox,
 			plugins: sedBlocks.plugins,
 			grid: sedBlocks.grid(),
@@ -53,7 +54,13 @@ export function BlocklyWorkspace({ lang, onChange, resizeLabel }: BlocklyWorkspa
 		});
 		workspaceRef.current = workspace;
 		setPaletteWidth(sedBlocks.paletteWidth(workspace));
+		// Blockly sizes its SVG at inject and afterwards only on window resize. Inject runs before the parent Sheet
+		// opens its <dialog> (child effects run first), so the host is still display:none and the workspace would stay
+		// unsized until the window is resized; the observer resizes it as soon as the host gets (or changes) its size.
+		const observer = new ResizeObserver(() => Blockly.svgResize(workspace));
+		observer.observe(div);
 		return () => {
+			observer.disconnect();
 			workspaceRef.current = null;
 			workspace.dispose();
 		};
