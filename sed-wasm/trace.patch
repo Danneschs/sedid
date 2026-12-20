@@ -1,5 +1,5 @@
 diff --git a/sed/compile.c b/sed/compile.c
-index f96fbca..3d75872 100644
+index f96fbca..28e773a 100644
 --- a/sed/compile.c
 +++ b/sed/compile.c
 @@ -12,7 +12,11 @@
@@ -26,10 +26,10 @@ index f96fbca..3d75872 100644
            }
            break;
 diff --git a/sed/execute.c b/sed/execute.c
-index 485bca7..a282ab0 100644
+index 485bca7..4d6b5b7 100644
 --- a/sed/execute.c
 +++ b/sed/execute.c
-@@ -12,7 +12,11 @@
+@@ -12,7 +12,12 @@
      GNU General Public License for more details.
  
      You should have received a copy of the GNU General Public License
@@ -38,11 +38,43 @@ index 485bca7..a282ab0 100644
 +
 +    Modified for SEDid (https://github.com/Danneschs/sed-id) by Daniel
 +    Sibolerski and Jan Gabriel Feřstek, November–December 2026: step trace
-+    for the debugger (SED_TRACE). */
++    for the debugger (SED_TRACE); in the WebAssembly build the commands of
++    `e' and s///e are not run, a placeholder stands for their output. */
  
  #define INITIAL_BUFFER_SIZE	50
  #define FREAD_BUFFER_SIZE	8192
-@@ -1272,6 +1276,87 @@ debug_print_line (struct line *ln)
+@@ -37,6 +42,30 @@
+ #include "progname.h"
+ #include "xalloc.h"
+ 
++#ifdef __EMSCRIPTEN__
++/* SEDid: a browser has no shell to run the commands of `e' and of the `e'
++   flag of `s'.  Their output is the placeholder "$(COMMAND)\n" instead, read
++   from a temporary file, so the code that reads a command's output stays as
++   it is.  With SED_TRACE the trace gets a "shell" record, so the debugger can
++   say that the output is a placeholder.  */
++static FILE *
++placeholder_popen (const char *command, const char *mode)
++{
++  FILE *fp = tmpfile ();
++  (void) mode;
++  if (getenv ("SED_TRACE"))
++    fputs ("\x1e{\"e\":\"shell\"}\n", stdout);
++  if (fp)
++    {
++      fprintf (fp, "$(%s)\n", command);
++      rewind (fp);
++    }
++  return fp;
++}
++# define popen placeholder_popen
++# define pclose fclose
++#endif
++
+ /* The number of extra bytes that must be allocated/usable, beyond
+    the declared "end" of each line buffer that may be passed to
+    match_regex.  This is imposed by its use of dfaexec.  */
+@@ -1272,6 +1301,87 @@ debug_print_line (struct line *ln)
    putchar ('\n');
  }
  
@@ -130,7 +162,7 @@ index 485bca7..a282ab0 100644
  /* Execute the program `vec' on the current input line.
     Return exit status if caller should quit, -1 otherwise. */
  static int
-@@ -1290,7 +1375,13 @@ execute_program (struct vector *vec, struct input *input)
+@@ -1290,7 +1400,13 @@ execute_program (struct vector *vec, struct input *input)
            debug_print_command (vec, cur_cmd);
          }
  
@@ -145,7 +177,7 @@ index 485bca7..a282ab0 100644
          {
            switch (cur_cmd->cmd)
              {
-@@ -1646,6 +1737,8 @@ execute_program (struct vector *vec, struct input *input)
+@@ -1646,6 +1762,8 @@ execute_program (struct vector *vec, struct input *input)
  
      if (debug)
        debug_print_end_of_cycle ();
@@ -154,7 +186,7 @@ index 485bca7..a282ab0 100644
      if (!no_default_output)
        output_line (line.active, line.length, line.chomped, &output_file);
      return -1;
-@@ -1678,6 +1771,23 @@ process_files (struct vector *the_program, char **argv)
+@@ -1678,6 +1796,23 @@ process_files (struct vector *the_program, char **argv)
    input.read_fn = read_always_fail;
    input.fp = NULL;
  
@@ -178,7 +210,7 @@ index 485bca7..a282ab0 100644
    status = EXIT_SUCCESS;
    while (read_pattern_space (&input, the_program, false))
      {
-@@ -1686,8 +1796,19 @@ process_files (struct vector *the_program, char **argv)
+@@ -1686,8 +1821,19 @@ process_files (struct vector *the_program, char **argv)
            debug_print_input (&input);
            debug_print_line (&line);
          }
