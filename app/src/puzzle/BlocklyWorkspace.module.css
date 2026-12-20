@@ -11,10 +11,21 @@
 	border-radius: var(--r-panel);
 }
 
-/* The command code on a block is code, not a label. */
-.workspace :global(.sedCode) {
+/* The command code on a block is code, not a label. Both field classes are needed to outweigh the theme's
+   ".<renderer> .<theme> .blocklyText" font, which Blockly injects after this stylesheet. */
+.workspace :global(.blocklyText.blocklyFieldText.sedCode) {
 	font-family: var(--font-mono);
-	font-weight: 500;
+	font-weight: 700;
+}
+
+/* The command name stands out from the param labels after it. */
+.workspace :global(.blocklyText.blocklyFieldText.sedName) {
+	font-weight: 700;
+}
+
+/* The line between the command code and the name is dimmer than the text. */
+.workspace :global(.sedSeparator) {
+	fill-opacity: 0.45;
 }
 
 /* The block box (flyout) is set apart from the canvas by a line on its edge. */

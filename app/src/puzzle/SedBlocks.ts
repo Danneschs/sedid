@@ -12,6 +12,12 @@ const BLOCKLY_MSG: Record<Lang, unknown> = { cs: csMsg, en: enMsg };
 /** CSS class of the command code label on a block; styled in BlocklyWorkspace.module.css. */
 const CODE_CLASS = "sedCode";
 
+/** CSS class of the command name label on a block, set apart from the param labels after it. */
+const NAME_CLASS = "sedName";
+
+/** Label field that sets the command code at the start of a block apart from the command name. */
+const SEPARATOR = { type: "field_label", text: "│", class: "sedSeparator" };
+
 /** Name of the statement input that holds the inner blocks of a `body` block. */
 const BODY_INPUT = "BODY";
 
@@ -138,11 +144,13 @@ export class SedBlocks {
 		const t = texts[lang];
 		const type = blockType(command);
 		const params = Object.entries(spec.params);
-		// %1 is the command code, the fields follow from %2.
+		// Code (%1), separator (%2) and name (%3) come first, so codes line up in the block box; fields follow from %4.
 		const json = {
-			message0: [commandName(command, t), "%1", ...params.map(([, p], i) => `${p.label(t)} %${i + 2}`)].join(" "),
+			message0: ["%1 %2 %3", ...params.map(([, p], i) => `${p.label(t)} %${i + 4}`)].join(" "),
 			args0: [
 				codeLabel(command),
+				SEPARATOR,
+				{ type: "field_label", text: commandName(command, t), class: NAME_CLASS },
 				...params.map(([key, p]) => ({
 					type: "field_input",
 					name: key,
