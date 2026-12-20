@@ -15,7 +15,7 @@ export type ParsedCommand =
 /** Long options the puzzle can set, by the short option they stand for. */
 const LONG: Record<string, string> = { "--quiet": "n", "--silent": "n", "--regexp-extended": "E" };
 
-/** Options left out of the puzzle: they do not change what the script does to a line (-s only restarts the line numbers per file). */
+/** Options left out of the puzzle: they do not change what the script does to a line (-s treats each file apart: its line numbers and $; the puzzle's command runs on one file). */
 const DROPPED = new Set(["-s", "-u", "--separate", "--unbuffered", "--debug"]);
 
 /**
@@ -33,6 +33,7 @@ export function parseCommand(line: string): ParsedCommand {
 	const options: PuzzleOptions = { quiet: false, extended: false };
 	const scripts: string[] = [];
 	const dropped: string[] = [];
+	const drop = (option: string) => dropped.includes(option) || dropped.push(option);
 	let script: string | undefined;
 	const args = split.args;
 	for (let i = 0; i < args.length; i++) {
@@ -43,7 +44,7 @@ export function parseCommand(line: string): ParsedCommand {
 		}
 		if (arg.startsWith("--expression=")) scripts.push(arg.slice("--expression=".length));
 		else if (arg === "--expression") scripts.push(args[++i] ?? "");
-		else if (DROPPED.has(arg)) dropped.push(arg);
+		else if (DROPPED.has(arg)) drop(arg);
 		else if (arg.startsWith("--")) {
 			const short = LONG[arg];
 			if (!short) return { refusal: "option", option: arg };
@@ -53,7 +54,7 @@ export function parseCommand(line: string): ParsedCommand {
 			// A cluster of short options; e takes the rest of the cluster or the next argument as a script.
 			for (let j = 1; j < arg.length; j++) {
 				const c = arg[j];
-				if (DROPPED.has(`-${c}`)) dropped.push(`-${c}`);
+				if (DROPPED.has(`-${c}`)) drop(`-${c}`);
 				else if (c === "n") options.quiet = true;
 				else if (c === "E" || c === "r") options.extended = true;
 				else if (c === "e") {

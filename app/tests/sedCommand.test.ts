@@ -39,6 +39,7 @@ describe("parseCommand", () => {
 			options: plain,
 			dropped: ["--separate", "--unbuffered", "-u"],
 		});
+		expect(parseCommand("sed -s -s p")).toEqual({ script: "p", options: plain, dropped: ["-s"] });
 	});
 
 	it("refuses options the puzzle cannot set, a missing script and what the shell would do differently", () => {
