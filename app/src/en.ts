@@ -295,9 +295,25 @@ export const en: Texts = {
 		copy: "Copy command",
 		copied: "Copied",
 		copyFailed: "The browser did not allow copying. Select the command and copy it by hand (Ctrl+C).",
-		address: "Which lines",
-		addressField: "Address",
-		addressKinds: { all: "All", line: "Line", range: "Range", pattern: "Pattern", last: "Last" },
+		addresses: {
+			line: {
+				name: "On line",
+				explain: "the blocks inside run only on the line with this number",
+				number: "Number",
+			},
+			range: {
+				name: "On lines",
+				explain: "the blocks inside run on the lines from–to ($ is the last line)",
+				from: "From",
+				to: "To",
+			},
+			pattern: {
+				name: "On lines matching",
+				explain: "the blocks inside run only on lines where the pattern is found",
+				pattern: "Pattern",
+			},
+			last: { name: "On the last line", explain: "the blocks inside run only on the last line" },
+		},
 		up: "Up",
 		down: "Down",
 		duplicate: "Duplicate",

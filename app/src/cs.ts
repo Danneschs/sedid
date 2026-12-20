@@ -396,9 +396,22 @@ export const cs = {
 		copy: "Kopírovat příkaz",
 		copied: "Zkopírováno",
 		copyFailed: "Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C).",
-		address: "Na které řádky",
-		addressField: "Adresa",
-		addressKinds: { all: "Všechny", line: "Řádek", range: "Rozsah", pattern: "Vzor", last: "Poslední" },
+		/** Address blocks: name, what they do (tooltip) and their field labels. */
+		addresses: {
+			line: { name: "Na řádku", explain: "bloky uvnitř se spustí jen na řádku s tímto číslem", number: "Číslo" },
+			range: {
+				name: "Na řádcích",
+				explain: "bloky uvnitř se spustí na řádcích od–do ($ je poslední řádek)",
+				from: "Od",
+				to: "Do",
+			},
+			pattern: {
+				name: "Na řádcích se vzorem",
+				explain: "bloky uvnitř se spustí jen na řádcích, kde se najde vzor",
+				pattern: "Vzor",
+			},
+			last: { name: "Na posledním řádku", explain: "bloky uvnitř se spustí jen na posledním řádku" },
+		},
 		up: "Nahoru",
 		down: "Dolů",
 		duplicate: "Duplikovat",

@@ -4,9 +4,9 @@ import * as enMsg from "blockly/msg/en";
 import type { Texts } from "../cs";
 import { texts, type Lang } from "../shared/lang";
 import { loadFiles } from "../shared/session";
-import { commandExplain, commandName, groupOf, groups, palette, type Command } from "../shared/sed/commands";
+import { commandExplain, commandName, groups, palette, type Command, type Group } from "../shared/sed/commands";
 import type { BlockSpec, ParamSpec } from "./blockSpec";
-import { blockSpecs } from "./blockSpecs";
+import { addressSpecs, blockSpecs, type AddressKind } from "./blockSpecs";
 import { menuOptions } from "./fieldMenus";
 import { FLAGS_FIELD } from "./FlagsField";
 
@@ -25,8 +25,21 @@ const SEPARATOR = { type: "field_label", text: "│", class: "sedSeparator" };
 /** Name of the statement input that holds the inner blocks of a `body` block. */
 const BODY_INPUT = "BODY";
 
-/** Blockly block type of a sed command. */
-const blockType = (command: Command) => `sed_${command}`;
+/** Blockly block type of a sed command or an address kind. */
+const blockType = (key: string) => `sed_${key}`;
+
+/** Palette group of the address blocks: they hold other blocks like { }, so they share its color and place. */
+const ADDRESS_GROUP: Group = "struct";
+
+/** One puzzle block: a sed command or an address, with its spec and what the block says about itself. */
+type Entry = {
+	/** Command or address kind; the block type is sed_<key>. */
+	key: string;
+	spec: BlockSpec;
+	group: Group;
+	name: (t: Texts) => string;
+	explain: (t: Texts) => string;
+};
 
 /** Label field showing command code on a block. */
 const codeLabel = (text: string) => ({ type: "field_label", text, class: CODE_CLASS });
@@ -131,18 +144,35 @@ export class SedBlocks {
 	readonly toolbox: Blockly.utils.toolbox.ToolboxInfo;
 	/** Inject plugins: the block box with a fixed zoom. */
 	readonly plugins = { flyoutsVerticalToolbox: PaletteFlyout };
-	private readonly commands: Command[];
-	private readonly specs: Partial<Record<Command, BlockSpec>>;
+	/** Every block in palette order; the address blocks come first in their group. */
+	private readonly blocks: Entry[];
 	private lang?: Lang;
 	private readonly generator = new Blockly.CodeGenerator("sed");
 
-	constructor(specs: Partial<Record<Command, BlockSpec>>) {
-		this.specs = specs;
-		this.commands = groups.flatMap((g): readonly Command[] => palette[g]).filter((cmd) => specs[cmd]);
-		for (const cmd of this.commands) this.registerCode(cmd, specs[cmd]!);
+	constructor(specs: Partial<Record<Command, BlockSpec>>, addresses: Partial<Record<AddressKind, BlockSpec>> = {}) {
+		const addressBlocks = Object.entries(addresses).map(([kind, spec]): Entry => ({
+			key: kind,
+			spec,
+			group: ADDRESS_GROUP,
+			name: (t) => t.puzzle.addresses[kind as AddressKind].name,
+			explain: (t) => t.puzzle.addresses[kind as AddressKind].explain,
+		}));
+		this.blocks = groups.flatMap((g) => [
+			...(g === ADDRESS_GROUP ? addressBlocks : []),
+			...palette[g]
+				.filter((cmd) => specs[cmd])
+				.map((cmd): Entry => ({
+					key: cmd,
+					spec: specs[cmd]!,
+					group: g,
+					name: (t) => commandName(cmd, t),
+					explain: (t) => commandExplain(cmd, t),
+				})),
+		]);
+		for (const entry of this.blocks) this.registerCode(entry);
 		this.toolbox = {
 			kind: "flyoutToolbox",
-			contents: this.commands.map((cmd) => ({ kind: "block", type: blockType(cmd) })),
+			contents: this.blocks.map((b) => ({ kind: "block", type: blockType(b.key) })),
 		};
 		// Stacked blocks are joined by ';', except after a command that ends its line (its code already ends with \n).
 		this.generator.scrub_ = (block, code, thisOnly) => {
@@ -160,7 +190,7 @@ export class SedBlocks {
 	 */
 	theme() {
 		// Only groups that have blocks: Blockly rejects an empty color, and --g-* exists only for those.
-		const usedGroups = [...new Set(this.commands.map(groupOf))];
+		const usedGroups = [...new Set(this.blocks.map((b) => b.group))];
 		return Blockly.Theme.defineTheme("sedid", {
 			name: "sedid",
 			blockStyles: Object.fromEntries(usedGroups.map((g) => [g, { colourPrimary: token(`--g-${g}`) }])),
@@ -201,21 +231,22 @@ export class SedBlocks {
 		if (lang === this.lang) return;
 		this.lang = lang;
 		Blockly.setLocale(BLOCKLY_MSG[lang] as Record<string, string>);
-		for (const cmd of this.commands) this.defineBlock(cmd, this.specs[cmd]!, lang);
+		for (const entry of this.blocks) this.defineBlock(entry, lang);
 	}
 
-	/** Defines the Blockly block of a command (fields named by param keys) with the texts of `lang`. */
-	private defineBlock(command: Command, spec: BlockSpec, lang: Lang) {
+	/** Defines the Blockly block of an entry (fields named by param keys) with the texts of `lang`. */
+	private defineBlock({ key, spec, group, name, explain }: Entry, lang: Lang) {
 		const t = texts[lang];
-		const type = blockType(command);
+		const type = blockType(key);
+		const code = spec.codeLabel ?? key;
 		const params = Object.entries(spec.params);
 		// Code (%1), separator (%2) and name (%3) come first, so codes line up in the block box; fields follow from %4.
 		const json = {
 			message0: ["%1 %2 %3", ...params.map(([, p], i) => `${p.label(t)} %${i + 4}`)].join(" "),
 			args0: [
-				codeLabel(command),
+				codeLabel(code),
 				SEPARATOR,
-				{ type: "field_label", text: commandName(command, t), class: NAME_CLASS },
+				{ type: "field_label", text: name(t), class: NAME_CLASS },
 				...params.map(([key, p]) => paramField(key, p, t)),
 			],
 			// A body block gets a slot for inner blocks and a closing } row.
@@ -227,8 +258,8 @@ export class SedBlocks {
 			}),
 			previousStatement: null,
 			nextStatement: null,
-			style: groupOf(command),
-			tooltip: `${command}: ${commandExplain(command, t)}`,
+			style: group,
+			tooltip: `${code}: ${explain(t)}`,
 		};
 		Blockly.Blocks[type] = {
 			init(this: Blockly.Block) {
@@ -240,9 +271,9 @@ export class SedBlocks {
 		};
 	}
 
-	/** Registers the sed code of a command's block; texts do not matter here. */
-	private registerCode(command: Command, spec: BlockSpec) {
-		const type = blockType(command);
+	/** Registers the sed code of an entry's block; texts do not matter here. */
+	private registerCode({ key, spec }: Entry) {
+		const type = blockType(key);
 		const params = Object.keys(spec.params);
 		this.generator.forBlock[type] = (block) => {
 			const values = Object.fromEntries(params.map((key) => [key, block.getFieldValue(key) as string]));
@@ -252,8 +283,8 @@ export class SedBlocks {
 	}
 }
 
-/** Blocks of every command in blockSpecs. */
-export const sedBlocks = new SedBlocks(blockSpecs);
+/** Blocks of every command in blockSpecs and every address in addressSpecs. */
+export const sedBlocks = new SedBlocks(blockSpecs, addressSpecs);
 
 /** Shell command running the script, with the script in single quotes (an inner ' becomes '\''). */
 export const shellCommand = (script: string) => `sed '${script.replaceAll("'", "'\\''")}'`;

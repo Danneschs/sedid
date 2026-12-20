@@ -1,3 +1,4 @@
+import type { Texts } from "../cs";
 import type { Command } from "../shared/sed/commands";
 import { defineBlock, type BlockSpec, type ParamField, type ParamLabel } from "./blockSpec";
 
@@ -9,6 +10,18 @@ const escapeChars = (text: string) => escapePart(text.replaceAll("\\", "\\\\"));
 
 /** Keeps only digits (line width, exit code). */
 const keepDigits = (text: string) => text.replace(/\D/g, "");
+
+/** Keeps a line number sed takes: digits without leading zeros (line 0 is an error). */
+const keepLine = (text: string) => keepDigits(text).replace(/^0+/, "");
+
+/** Keeps a line number, or $ (the last line) when typed. */
+const keepLineOrLast = (text: string) => (text.includes("$") ? "$" : keepLine(text));
+
+/** Range `from,to`, or just `from` without an end. */
+const withEnd = (from: string, to: string) => (to ? `${from},${to}` : from);
+
+/** Inner blocks in braces after the address; braces even for one command, since some take no address (`:`, `#`) or only one (`q`). */
+const wrap = (address: string, body: string) => `${address}{${body}}`;
 
 /** Removes what ends a label in GNU sed: whitespace and ';'. */
 const keepLabel = (text: string) => text.replace(/[\s;]/g, "");
@@ -99,7 +112,7 @@ export const blockSpecs = {
 	}),
 
 	// struct
-	"{": defineBlock({ params: {}, body: true, code: (_, body) => `{${body}}` }),
+	"{": defineBlock({ params: {}, body: true, code: (_, body) => wrap("", body) }),
 	// The space keeps "#n" on the first line from turning into the -n option.
 	"#": defineBlock({
 		params: { text: { label: (t) => t.argLabels["#"].text } },
@@ -111,3 +124,33 @@ export const blockSpecs = {
 		code: (v) => withArg("v", v.version),
 	}),
 } satisfies Record<Command, BlockSpec>;
+
+/** Kind of an address block; its texts are puzzle.addresses[kind]. */
+export type AddressKind = keyof Texts["puzzle"]["addresses"];
+
+/** Address blocks: the blocks inside run only on the lines the address picks; an empty field leaves the address out. */
+export const addressSpecs = {
+	line: defineBlock({
+		params: { n: { label: (t) => t.puzzle.addresses.line.number, initial: "1", validate: keepLine } },
+		body: true,
+		codeLabel: "N",
+		code: (v, body) => wrap(v.n, body),
+	}),
+	range: defineBlock({
+		params: {
+			from: { label: (t) => t.puzzle.addresses.range.from, initial: "1", validate: keepLine },
+			to: { label: (t) => t.puzzle.addresses.range.to, initial: "$", validate: keepLineOrLast },
+		},
+		body: true,
+		codeLabel: "N,M",
+		// Without a start there is no range; without an end it is the start line alone.
+		code: (v, body) => wrap(v.from && withEnd(v.from, v.to), body),
+	}),
+	pattern: defineBlock({
+		params: { pattern: { label: (t) => t.puzzle.addresses.pattern.pattern } },
+		body: true,
+		codeLabel: "/…/",
+		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern)}/`, body),
+	}),
+	last: defineBlock({ params: {}, body: true, codeLabel: "$", code: (_, body) => wrap("$", body) }),
+} satisfies Record<AddressKind, BlockSpec>;
