@@ -23,13 +23,6 @@ export type Command = (typeof palette)[Group][number];
 /** Palette groups in display order. */
 export const groups = Object.keys(palette) as Group[];
 
-const groupByCommand = Object.fromEntries(groups.flatMap((g) => palette[g].map((cmd) => [cmd, g]))) as Record<
-	Command,
-	Group
->;
-
-/** Palette group of a command. */
-export const groupOf = (command: Command) => groupByCommand[command];
 /** Short name of a command in the language of `t`. */
 export const commandName = (command: Command, t: Texts) => t.commands[command][0];
 /** What the command does in the language of `t` (lowercase, written after the command code). */

@@ -21,7 +21,10 @@ export type ParamSpec = {
 	validate?: (text: string) => string;
 };
 
-/** Puzzle block of one sed command; name, tooltip and color come from the command itself (shared/sed/commands). */
+/**
+ * Puzzle block of one sed command or address. Name, tooltip and color are not in the spec: a command takes them from
+ * shared/sed/commands, an address block from puzzle.addresses in the texts and the { } group (SedBlocks).
+ */
 export type BlockSpec<P extends string = string> = {
 	/** Fields by key, in command-syntax order (the order they appear on the block). */
 	params: Record<P, ParamSpec>;
