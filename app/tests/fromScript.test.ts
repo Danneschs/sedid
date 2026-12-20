@@ -49,6 +49,39 @@ describe("blocksFromScript", () => {
 	});
 });
 
+/** Output of sed with the script on `input`, and the same for the script rebuilt from its blocks. */
+async function outputs(script: string, input: string) {
+	const files = [{ name: "in.txt", text: input }];
+	const run = async (s: string) => {
+		const r = await record(`${shellCommand(s)} in.txt`, files);
+		return "sed" in r ? `${r.recording?.output ?? ""}|${r.sed.stderr}` : "refused";
+	};
+	return [await run(script), await run(rebuild(script).script)];
+}
+
+describe("tricky scripts keep their meaning", () => {
+	it.each([
+		[
+			"a / in brackets does not end the regex",
+			["s/[^/]*$//", "s/.*[/]//", "s/[[:alpha:]/]/Z/g", "s/[]/]/Z/", "/[/]/d"],
+		],
+		["s flags may have blanks between them", ["s/a/b/g p", "s/a/b/ g", "s/a/b/ 2"]],
+		["an empty regex address reuses the last regex", ["/x/p;//d"]],
+		["#n with more text on the first line is the -n option", ["#nfoo\np", "#n p\np"]],
+		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
+		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
+	])("%s", async (_, scripts) => {
+		for (const script of scripts) {
+			const [before, after] = await outputs(script, "a/b c\nx a\nab]/\n");
+			expect(after, script).toBe(before);
+		}
+	});
+
+	it("reads blanks around the comma of a range", () => {
+		expect(rebuild("1 , 3{p;p}").types).toEqual(["range", "p", "p"]);
+	});
+});
+
 /** Every guide example of both languages (lessons and reference), with the file it reads. */
 const examples = Object.values(texts).flatMap((t) =>
 	[

@@ -1,13 +1,25 @@
 import type { Texts } from "../cs";
 import type { Command } from "../shared/sed/commands";
+import { bracketEnd } from "./regex";
 import { defineBlock, type BlockSpec, type ParamField, type ParamLabel } from "./blockSpec";
 
 /**
  * Escapes text for one part of an s command or a /regex/ address: an unescaped / delimiter, a lone backslash at the
- * end (it would escape the closing /) and newlines (GNU sed reads \n as a newline). Escape pairs like \/ stay as typed.
+ * end (it would escape the closing /) and newlines (GNU sed reads \n as a newline). Escape pairs like \/ stay as typed,
+ * and so does a bracket expression of a `regex` ([^/] must not become [^\/], which also matches a backslash).
  */
-const escapePart = (text: string) =>
-	text.replace(/\\.|\/|\\$/gs, (m) => (m === "/" ? "\\/" : m === "\\" ? "\\\\" : m)).replaceAll("\n", "\\n");
+function escapePart(text: string, regex = false) {
+	let out = "";
+	for (let i = 0; i < text.length;) {
+		const c = text[i];
+		const end = c === "\\" ? i + 2 : regex && c === "[" ? bracketEnd(text, i) : i + 1;
+		if (c === "\\" && end > text.length) out += "\\\\";
+		else if (end > i + 1) out += text.slice(i, end);
+		else out += c === "/" ? "\\/" : c === "\n" ? "\\n" : c;
+		i = end;
+	}
+	return out;
+}
 
 /** Escapes a y character set: its characters are literal, so a backslash is doubled too. */
 const escapeChars = (text: string) => escapePart(text.replaceAll("\\", "\\\\"));
@@ -61,7 +73,7 @@ export const blockSpecs = {
 			replacement: { label: (t) => t.argLabels.s.replacement },
 			flags: { label: (t) => t.argLabels.s.flags, field: "flags" },
 		},
-		code: (v) => `s/${escapePart(v.pattern)}/${escapePart(v.replacement)}/${v.flags}`,
+		code: (v) => `s/${escapePart(v.pattern, true)}/${escapePart(v.replacement)}/${v.flags}`,
 	}),
 	y: defineBlock({
 		params: { source: { label: (t) => t.argLabels.y.source }, target: { label: (t) => t.argLabels.y.target } },
@@ -157,7 +169,7 @@ export const extraSpecs = {
 		params: { pattern: { label: (t) => t.puzzle.extras.pattern.pattern } },
 		body: true,
 		codeLabel: "/…/",
-		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern)}/`, body),
+		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern, true)}/`, body),
 	}),
 	last: defineBlock({ params: {}, body: true, codeLabel: "$", code: (_, body) => wrap("$", body) }),
 	// The code ends its line: it may hold a command that does (a, r, w…), and a newline is a valid separator anyway.

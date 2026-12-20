@@ -1,4 +1,5 @@
 import { blockType, BODY_INPUT } from "./blockSpec";
+import { bracketEnd } from "./regex";
 
 /** Blockly JSON state of one block, as Blockly.serialization loads it. */
 export type BlockState = {
@@ -79,8 +80,8 @@ class Parser {
 		const raw = () => block("raw", { code: this.s.slice(start, this.i) });
 		if (this.s[this.i] === "#") {
 			const text = this.toEol(++this.i);
-			// "#n" as the first line is the -n option, not a comment
-			if (start === 0 && text === "n") return raw();
+			// "#n" at the very start of the script is the -n option, whatever follows on that line
+			if (start === 0 && text.startsWith("n")) return raw();
 			return block("#", { text: text.replace(/^ /, "") });
 		}
 		const address = this.address();
@@ -102,9 +103,10 @@ class Parser {
 		switch (c) {
 			case "s": {
 				const d = this.s[this.i++];
-				const pattern = toSlash(this.part(d), d);
-				const replacement = toSlash(this.part(d), d);
-				const flags = this.while(/[gpiImMe0-9]/);
+				const pattern = toSlash(this.part(d, true), d);
+				const replacement = toSlash(this.part(d), d, true);
+				// GNU skips blanks between the flags
+				const flags = this.while(/[gpiImMe0-9 \t]/).replace(/[ \t]/g, "");
 				if (this.s[this.i] === "w") {
 					this.toEol(this.i);
 					return "raw";
@@ -163,7 +165,8 @@ class Parser {
 			if (this.s[this.i] === "\n") this.i++;
 		}
 		let line = this.toEol(this.i);
-		if (line && !/^\s/.test(line) && !line.endsWith("\\")) return block(c, { text: line });
+		// The block writes `a text`, which drops a leading backslash or blanks of the text.
+		if (line && !/^[\s\\]/.test(line) && !line.endsWith("\\")) return block(c, { text: line });
 		// A line ending in \ goes on with the next one: the block holds one line without leading blanks.
 		while (line.endsWith("\\") && this.i < this.s.length) {
 			this.i++;
@@ -177,8 +180,10 @@ class Parser {
 		const first = this.point();
 		if (first === null) return "none";
 		let second: string | null = null;
+		this.skip(" \t");
 		if (this.s[this.i] === ",") {
 			this.i++;
+			this.skip(" \t");
 			second = this.point(true);
 		}
 		this.skip(" \t");
@@ -193,7 +198,8 @@ class Parser {
 		if (second === null) {
 			if (line.test(first)) return { kind: "line", fields: { n: first } };
 			if (first === "$") return { kind: "last", fields: {} };
-			if (first.startsWith("/")) return { kind: "pattern", fields: { pattern: first.slice(1) } };
+			// An empty regex (//) reuses the last one; the block would drop the address instead.
+			if (first.startsWith("/") && first !== "/") return { kind: "pattern", fields: { pattern: first.slice(1) } };
 			return "raw";
 		}
 		if (line.test(first) && (line.test(second) || second === "$"))
@@ -223,7 +229,7 @@ class Parser {
 		if (c === "/" || c === "\\") {
 			this.i++;
 			const d = c === "/" ? "/" : this.s[this.i++];
-			const re = this.part(d);
+			const re = this.part(d, true);
 			const flags = this.while(/[IM]/);
 			// With flags (I, M) it is no "/" point, so it stays custom code: the pattern block has none.
 			return flags ? `${flags}${re}` : `/${toSlash(re, d)}`;
@@ -231,10 +237,13 @@ class Parser {
 		return null;
 	}
 
-	/** Text up to the next unescaped delimiter `d` (consumed), escapes kept as written. */
-	private part(d: string) {
+	/** Text up to the next unescaped delimiter `d` (consumed), escapes kept as written; a `regex` skips brackets. */
+	private part(d: string, regex = false) {
 		const start = this.i;
-		while (this.i < this.s.length && this.s[this.i] !== d) this.i += this.s[this.i] === "\\" ? 2 : 1;
+		while (this.i < this.s.length && this.s[this.i] !== d) {
+			const c = this.s[this.i];
+			this.i = c === "\\" ? this.i + 2 : regex && c === "[" ? bracketEnd(this.s, this.i) : this.i + 1;
+		}
 		return this.s.slice(start, this.i++);
 	}
 
@@ -263,9 +272,12 @@ class Parser {
 	}
 }
 
-/** Regex text written between delimiters `d`, as it reads between slashes: \d becomes d (the block escapes a / itself). */
-const toSlash = (re: string, d: string) =>
-	d === "/" ? re : re.replace(/\\(.)/gs, (m, ch: string) => (ch === d ? d : m));
+/**
+ * A part written between delimiters `d`, as it reads between slashes: \d becomes d (the block escapes a / itself).
+ * In a `replacement` \& stays: with & as the delimiter GNU keeps it a literal &.
+ */
+const toSlash = (part: string, d: string, replacement = false) =>
+	d === "/" || (replacement && d === "&") ? part : part.replace(/\\(.)/gs, (m, ch: string) => (ch === d ? d : m));
 
 /**
  * Characters of a y set as typed in the block (the block escapes them itself): \\ → \, \n → newline, \/ → /;

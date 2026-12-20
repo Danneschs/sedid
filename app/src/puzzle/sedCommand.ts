@@ -22,7 +22,8 @@ const LONG: Record<string, string> = { "--quiet": "n", "--silent": "n", "--regex
 export function parseCommand(line: string): ParsedCommand {
 	const trimmed = line.trim();
 	if (!trimmed) return { refusal: "noScript" };
-	if (!/^sed(\s|$)/.test(trimmed)) return { script: trimmed, options: { quiet: false, extended: false } };
+	// a bare script is kept as written: blanks may matter (#n counts only at the very start, a text keeps its blanks)
+	if (!/^sed(\s|$)/.test(trimmed)) return { script: line, options: { quiet: false, extended: false } };
 	const split = splitCommand(trimmed);
 	if ("error" in split)
 		return { refusal: split.error === "empty" || split.error === "notSed" ? "noScript" : split.error };

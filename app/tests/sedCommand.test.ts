@@ -24,7 +24,8 @@ describe("parseCommand", () => {
 	});
 
 	it("takes a line without sed as the script itself", () => {
-		expect(parseCommand("  s/a/b/;p ")).toEqual({ script: "s/a/b/;p", options: plain });
+		// kept as written: blanks may matter (#n only counts at the very start, a text keeps its trailing blanks)
+		expect(parseCommand("  #n\np ")).toEqual({ script: "  #n\np ", options: plain });
 	});
 
 	it("refuses options the puzzle cannot set, a missing script and what the shell would do differently", () => {
