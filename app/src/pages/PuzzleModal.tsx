@@ -72,15 +72,20 @@ export default function PuzzleModal({
 	/** sed's message when it refuses the script; the debugger can still be tried, to look at it there. */
 	const invalid = useScriptCheck(script, options);
 	const link = shared?.command === command ? shared.link : null;
-	/** The command is compressed and still does not fit in a link. */
+	/** The command passes LINK_LIMIT_MB, so it gets no link. */
 	const linkTooLarge = !!script && shared?.command === command && shared.link === null;
 
 	useEffect(() => {
-		if (script)
-			// origin + path is wherever the app is served, as in ShareModal
-			void puzzleLink(command, window.location.origin + window.location.pathname).then((link) =>
-				setShared({ command, link }),
-			);
+		if (!script) return;
+		// an older link that finishes later must not replace the newer one
+		let live = true;
+		// origin + path is wherever the app is served, as in ShareModal
+		void puzzleLink(command, window.location.origin + window.location.pathname).then(
+			(link) => live && setShared({ command, link }),
+		);
+		return () => {
+			live = false;
+		};
 	}, [script, command]);
 
 	/** Shows the result of `toBlocks(text)`: the blocks and options, or the import row with why it failed. */
