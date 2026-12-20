@@ -7,7 +7,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 
 ## Imports
 - `blockly/msg/cs` and `blockly/msg/en`: Blockly's own texts (context menu, trash can), private `BLOCKLY_MSG: Record<Lang, unknown>`; these come from Blockly, not from [../cs.md](../cs.md) / [../en.md](../en.md).
-- `texts`, `type Lang` from [../shared/lang.md](../shared/lang.md).
+- `texts`, `type Lang` from [../shared/lang.md](../shared/lang.md); `loadFiles` from [../shared/session.md](../shared/session.md); `menuOptions` from [fieldMenus.md](fieldMenus.md); `FLAGS_FIELD` from [FlagsField.md](FlagsField.md) (the import registers the field).
 
 ## Private
 - `PaletteFlyout extends Blockly.VerticalFlyout` — the block box:
@@ -22,6 +22,12 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `BODY_INPUT = 'BODY'` — name of the statement input of a `body` block.
 - `blockType(command)` = `` `sed_${command}` `` — the only place block type names are made.
 - `codeLabel(text)` — `field_label` JSON with class `sedCode` (command code, closing `}`).
+- `LABEL_NAME = 'name'` — field of the `:` block holding its label.
+- `paramField(name, p: ParamSpec, t: Texts)` — Blockly field JSON of one param by `p.field`:
+  - `"text"` (default): `field_input` (`text` = `initial ?? ''`, spellcheck off);
+  - `"flags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags }`;
+  - `"label"`: `field_dropdown` whose options function (run on every opening, `this` = the field) gives `[t.puzzle.jumpToEnd, '']` then `menuOptions(<getFieldValue('name') of every sed_: block on the block's workspace>, current value)`; the default value is `''` (jump to the end);
+  - `"file"`: `field_dropdown` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
 ## `class SedBlocks`
 - `constructor(specs: Partial<Record<Command, BlockSpec>>)`:
@@ -42,9 +48,9 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - `fontStyle`: family `--font-ui`, weight 500, size 11.
 - `script(workspace: Blockly.Workspace): string` — `workspaceToCode(...).trim()`: top-level stacks on separate lines (Blockly joins them with `\n`), `""` for an empty workspace; disabled blocks skipped by Blockly.
 - private `defineBlock(command, spec, lang)` (`t = texts[lang]`):
-  - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(command)`, `SEPARATOR`, a `field_label` with `commandName(command, t)` and class `sedName`, then one `field_input` per param (`name` = param key, `text` = `initial ?? ''`, spellcheck off) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `groupOf(command)`; `tooltip` = `<command>: <commandExplain(command, t)>`.
+  - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(command)`, `SEPARATOR`, a `field_label` with `commandName(command, t)` and class `sedName`, then `paramField(key, p, t)` per param (`name` = param key) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `groupOf(command)`; `tooltip` = `<command>: <commandExplain(command, t)>`.
   - With `spec.body`: `message1` = `input_statement` `BODY`, `message2` = `codeLabel('}')` (closing row).
-  - `Blockly.Blocks[type] = { init() { jsonInit(json); setValidator(p.validate) on each param that has one } }`.
+  - `Blockly.Blocks[type] = { init() { jsonInit(json); setValidator(p.validate) on each param that has one } }` (only text params have one).
 - private `registerCode(command, spec)` (no texts, once in the constructor):
   - `generator.forBlock[type]` = reads every param field by key (`getFieldValue(key)`), body = `statementToCode(block, 'BODY')` (or `""`), returns `spec.code(values, body)` + `\n` when `spec.endsLine`.
 
