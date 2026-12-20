@@ -64,9 +64,11 @@ const MENU_FIELD = "field_sed_menu";
 // Overriding allowed: Vite's hot reload runs this module again.
 Blockly.registry.register(Blockly.registry.Type.FIELD, MENU_FIELD, MenuField, true);
 
-/** Blockly field JSON of one param: a text input, the s flags popup or a menu (labels, files). */
+/** Blockly field JSON of one param: a text input, the s flags popup, a menu (labels, files) or a checkbox. */
 function paramField(name: string, p: ParamSpec, t: Texts) {
 	switch (p.field) {
+		case "check":
+			return { type: "field_checkbox", name, checked: p.initial ?? "FALSE" };
 		case "flags":
 			return { type: FLAGS_FIELD, name, value: p.initial ?? "", texts: t.puzzle.flags };
 		case "label":

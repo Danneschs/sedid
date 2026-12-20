@@ -292,6 +292,8 @@ export const en: Texts = {
 			nth: "only the Nth match",
 		},
 		jumpToEnd: "to the end of the script",
+		/** Checkbox of an address block: the inner blocks run on every line except the addressed ones (!). */
+		except: "except",
 		result: "Resulting script",
 		copy: "Copy command",
 		copied: "Copied",

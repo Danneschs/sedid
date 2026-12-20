@@ -33,13 +33,17 @@ describe("blocksFromScript", () => {
 
 	it("turns addresses into address blocks around the command or the braces", () => {
 		expect(rebuild("2,4{s/^/> /;p}")).toEqual({ types: ["range", "s", "p"], script: "2,4{s/^/> /;p}" });
-		expect(rebuild("/pes/p;$!N").types).toEqual(["pattern", "p", "raw"]);
+		expect(rebuild("/pes/p;$!N").types).toEqual(["pattern", "p", "last", "N"]);
 		expect(rebuild("{p};\\|a/b|d").script).toBe("{p};/a\\/b/{d}");
 	});
 
+	it("turns a negated address (!) into an address block with its except box ticked", () => {
+		expect(rebuild("1!G;$ !d;/kočka/!{p};2,$!s/a/b/").script).toBe("1!{G};$!{d};/kočka/!{p};2,$!{s/a/b/}");
+	});
+
 	it("keeps what blocks cannot express as custom code, as it was written", () => {
-		expect(rebuild("1!G;0~3p;/x/I,+2l 5;s/a/b/w out\ns/a/b/pe;$a\\\nx\\\ny").script).toBe(
-			"1!G\n0~3p\n/x/I,+2l 5\ns/a/b/w out\ns/a/b/pe\n$a\\\nx\\\ny",
+		expect(rebuild("0~3p;/x/I,+2l 5;s/a/b/w out\ns/a/b/pe;$a\\\nx\\\ny").script).toBe(
+			"0~3p\n/x/I,+2l 5\ns/a/b/w out\ns/a/b/pe\n$a\\\nx\\\ny",
 		);
 		expect(rebuild("#n\np").types).toEqual(["raw", "p"]);
 	});
@@ -70,6 +74,7 @@ describe("tricky scripts keep their meaning", () => {
 		["#n with more text on the first line is the -n option", ["#nfoo\np", "#n p\np"]],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
+		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],
 	])("%s", async (_, scripts) => {
 		for (const script of scripts) {
 			const [before, after] = await outputs(script, "a/b c\nx a\nab]/\n");

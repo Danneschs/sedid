@@ -1,7 +1,7 @@
 import type { Texts } from "../cs";
 import type { Command } from "../shared/sed/commands";
 import { bracketEnd } from "./regex";
-import { defineBlock, type BlockSpec, type ParamField, type ParamLabel } from "./blockSpec";
+import { defineBlock, type BlockSpec, type ParamField, type ParamLabel, type ParamSpec } from "./blockSpec";
 
 /**
  * Escapes text for one part of an s command or a /regex/ address: an unescaped / delimiter, a lone backslash at the
@@ -36,8 +36,15 @@ const keepLineOrLast = (text: string) => (text.endsWith("$") ? "$" : keepLine(te
 /** Range `from,to`, or just `from` without an end. */
 const withEnd = (from: string, to: string) => (to ? `${from},${to}` : from);
 
-/** Inner blocks in braces after the address; braces even for one command, since some take no address (`:`, `#`) or only one (`q`). */
-const wrap = (address: string, body: string) => `${address}{${body}}`;
+/**
+ * Inner blocks in braces after the address, with `!` when `not` is "TRUE" (the except box); braces even for one
+ * command, since some take no address (`:`, `#`) or only one (`q`). No address, no `!`: a bare `!{` is an error.
+ */
+const wrap = (address: string, body: string, not = "FALSE") =>
+	`${address}${address && not === "TRUE" ? "!" : ""}{${body}}`;
+
+/** The except box of an address block: the inner blocks run on every line but the addressed ones. */
+const except: ParamSpec = { label: (t) => t.puzzle.except, field: "check" };
 
 /** Removes what ends a label in GNU sed: whitespace and ';'. */
 const keepLabel = (text: string) => text.replace(/[\s;]/g, "");
@@ -150,28 +157,34 @@ export type ExtraKind = keyof Texts["puzzle"]["extras"];
  */
 export const extraSpecs = {
 	line: defineBlock({
-		params: { n: { label: (t) => t.puzzle.extras.line.number, initial: "1", validate: keepLine } },
+		params: { n: { label: (t) => t.puzzle.extras.line.number, initial: "1", validate: keepLine }, not: except },
 		body: true,
 		codeLabel: "N",
-		code: (v, body) => wrap(v.n, body),
+		code: (v, body) => wrap(v.n, body, v.not),
 	}),
 	range: defineBlock({
 		params: {
 			from: { label: (t) => t.puzzle.extras.range.from, initial: "1", validate: keepLine },
 			to: { label: (t) => t.puzzle.extras.range.to, initial: "$", validate: keepLineOrLast },
+			not: except,
 		},
 		body: true,
 		codeLabel: "N,M",
 		// Without a start there is no range; without an end it is the start line alone.
-		code: (v, body) => wrap(v.from && withEnd(v.from, v.to), body),
+		code: (v, body) => wrap(v.from && withEnd(v.from, v.to), body, v.not),
 	}),
 	pattern: defineBlock({
-		params: { pattern: { label: (t) => t.puzzle.extras.pattern.pattern } },
+		params: { pattern: { label: (t) => t.puzzle.extras.pattern.pattern }, not: except },
 		body: true,
 		codeLabel: "/…/",
-		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern, true)}/`, body),
+		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern, true)}/`, body, v.not),
 	}),
-	last: defineBlock({ params: {}, body: true, codeLabel: "$", code: (_, body) => wrap("$", body) }),
+	last: defineBlock({
+		params: { not: except },
+		body: true,
+		codeLabel: "$",
+		code: (v, body) => wrap("$", body, v.not),
+	}),
 	// The code ends its line: it may hold a command that does (a, r, w…), and a newline is a valid separator anyway.
 	raw: defineBlock({
 		params: { code: { label: (t) => t.puzzle.extras.raw.code } },

@@ -4,10 +4,10 @@ import type { Texts } from "../cs";
 export type ParamLabel = (t: Texts) => string;
 
 /**
- * How a param is edited on the block: free text, the s flags popup, a menu of the labels of the `:` blocks, or a
- * menu of the debugger's files.
+ * How a param is edited on the block: free text, the s flags popup, a menu of the labels of the `:` blocks, a
+ * menu of the debugger's files, or a checkbox (value "TRUE" or "FALSE").
  */
-export type ParamField = "text" | "flags" | "label" | "file";
+export type ParamField = "text" | "flags" | "label" | "file" | "check";
 
 /** One field on a puzzle block; its value is always text. */
 export type ParamSpec = {

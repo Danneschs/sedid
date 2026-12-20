@@ -394,6 +394,8 @@ export const cs = {
 		},
 		/** Jump target (b, t, T) without a label. */
 		jumpToEnd: "na konec skriptu",
+		/** Checkbox of an address block: the inner blocks run on every line except the addressed ones (!). */
+		except: "kromě",
 		result: "Výsledný skript",
 		copy: "Kopírovat příkaz",
 		copied: "Zkopírováno",

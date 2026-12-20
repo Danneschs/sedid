@@ -36,6 +36,8 @@ describe("address blocks", () => {
 		expect(reload(block("range", { from: "2", to: "$" }, undefined, block("q", { n: "" })))).toBe("2,${q}");
 		expect(reload(block("pattern", { pattern: "a/b" }, undefined, block("d", {})))).toBe("/a\\/b/{d}");
 		expect(reload(block("last", {}, block("p", {}), block(":", { name: "x" })))).toBe("${:x};p");
+		expect(reload(block("line", { n: "3", not: "TRUE" }, undefined, block("d", {})))).toBe("3!{d}");
+		expect(reload(block("pattern", { pattern: "", not: "TRUE" }, undefined, block("d", {})))).toBe("{d}");
 	});
 
 	it("keep a pattern valid when it holds backslashes", () => {

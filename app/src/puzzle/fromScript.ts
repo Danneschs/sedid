@@ -175,7 +175,7 @@ class Parser {
 		return "raw";
 	}
 
-	/** The address before a command, read whole even when the blocks cannot express it. */
+	/** The address before a command, read whole even when the blocks cannot express it; `!` ticks the except box. */
 	private address(): Address {
 		const first = this.point();
 		if (first === null) return "none";
@@ -193,17 +193,20 @@ class Parser {
 			this.i++;
 			this.skip(" \t");
 		}
-		if (negated) return "raw";
+		const found = (kind: string, fields: Record<string, string>) => ({
+			kind,
+			fields: negated ? { ...fields, not: "TRUE" } : fields,
+		});
 		const line = /^[1-9][0-9]*$/;
 		if (second === null) {
-			if (line.test(first)) return { kind: "line", fields: { n: first } };
-			if (first === "$") return { kind: "last", fields: {} };
+			if (line.test(first)) return found("line", { n: first });
+			if (first === "$") return found("last", {});
 			// An empty regex (//) reuses the last one; the block would drop the address instead.
-			if (first.startsWith("/") && first !== "/") return { kind: "pattern", fields: { pattern: first.slice(1) } };
+			if (first.startsWith("/") && first !== "/") return found("pattern", { pattern: first.slice(1) });
 			return "raw";
 		}
 		if (line.test(first) && (line.test(second) || second === "$"))
-			return { kind: "range", fields: { from: first, to: second } };
+			return found("range", { from: first, to: second });
 		return "raw";
 	}
 
