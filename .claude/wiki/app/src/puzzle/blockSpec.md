@@ -4,7 +4,7 @@ Types describing one puzzle block (one sed command or extra block: address, cust
 
 ## Exports
 - `type ParamLabel = (t: Texts) => string` — label of a block field, read from the texts of the current language (`t.argLabels…`, [../cs.md](../cs.md)); called by [SedBlocks](SedBlocks.md) when it defines the blocks for a language.
-- `type ParamField = "text" | "flags" | "label" | "file"` — how a param is edited on the block: text input, the s flags popup ([FlagsField.md](FlagsField.md)), a menu of the `:` blocks' labels, a menu of the debugger's files ([SedBlocks.md](SedBlocks.md) builds the fields).
+- `type ParamField = "text" | "flags" | "label" | "file" | "check"` — how a param is edited on the block: text input, the s flags popup ([FlagsField.md](FlagsField.md)), a menu of the `:` blocks' labels, a menu of the debugger's files, a checkbox (value `"TRUE"` or `"FALSE"`) ([SedBlocks.md](SedBlocks.md) builds the fields).
 - `type ParamSpec` — one field on a block (its value is always text):
   - `label: ParamLabel` — label written on the block before the field.
   - `initial?: string` — starting field text, `""` when omitted.

@@ -5,13 +5,14 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 ## Private helpers
 | Helper | Behavior |
 |---|---|
-| `escapePart(text)` | for an s part or a `/regex/` address: an unescaped `/` → `\/`, a lone `\` at the end → `\\` (it would escape the closing `/`), newline → `\n` (GNU sed reads `\n` as newline). Escape pairs (`\/`, `\\`, `\.`) stay as typed: the user writes regex syntax. `a\` → `a\\`, `\/` → `\/`, `x\\/` → `x\\\/` |
+| `escapePart(text, regex = false)` | for an s part or a `/regex/` address: an unescaped `/` → `\/`, a lone `\` at the end → `\\` (it would escape the closing `/`), newline → `\n` (GNU sed reads `\n` as newline). Escape pairs (`\/`, `\\`, `\.`) stay as typed: the user writes regex syntax. With `regex` (the s pattern, the address pattern) a bracket expression (`bracketEnd`, [regex.md](regex.md)) stays as typed too: `[^/]` must not become `[^\/]`, which also matches a backslash. `a\` → `a\\`, `\/` → `\/`, `x\\/` → `x\\\/` |
 | `escapeChars(text)` | for `y`: doubles `\` first (characters are literal), then `escapePart` |
 | `keepDigits(text)` | keeps only digits |
 | `keepLine(text)` | `keepDigits`, then leading zeros removed (line `0` is a sed error) |
 | `keepLineOrLast(text)` | `$` when the text ends with `$` (the last character typed wins: `2$` → `$`, `$5` → `5`), else `keepLine` |
 | `withEnd(from, to)` | `from,to`, or `from` when `to` is `""` |
-| `wrap(address, body)` | `<address>{<body>}`: braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
+| `wrap(address, body, not = "FALSE")` | `<address>{<body>}`, with `!` between them when `not` is `"TRUE"` and the address is non-empty (a bare `!{` is an error): braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
+| `except` | shared `ParamSpec` `not`, label `cs.puzzle.except`, `field: "check"` (value `"TRUE"`/`"FALSE"`): the address blocks run their inner blocks on every line but the addressed ones |
 | `keepLabel(text)` | removes whitespace and `;` (they end a label in GNU sed) |
 | `withArg(cmd, arg)` | `cmd arg`, or just `cmd` when `arg` is `""` |
 | `plain(cmd)` | spec without params, code = `cmd` |
@@ -25,7 +26,7 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 
 | Command | Params (key, label source) | endsLine | Code |
 |---|---|---|---|
-| `s` | `pattern`, `replacement`, `flags` (`field: "flags"`, the flags popup) — `cs.argLabels.s.*` | — | `s/<escapePart(pattern)>/<escapePart(replacement)>/<flags>`; empty pattern gives `s//…/` (sed reuses the last regex, or fails) |
+| `s` | `pattern`, `replacement`, `flags` (`field: "flags"`, the flags popup) — `cs.argLabels.s.*` | — | `s/<escapePart(pattern, true)>/<escapePart(replacement)>/<flags>`; empty pattern gives `s//…/` (sed reuses the last regex, or fails) |
 | `y` | `source`, `target` — `cs.argLabels.y.*` | — | `y/<escapeChars(source)>/<escapeChars(target)>/`; unequal lengths are reported by sed |
 | `a` `i` `c` | `text` (helper `text`) | yes | `a text` (empty text → sed error "expected \ after a, c or i") |
 | `p` `P` `=` `F` `h` `H` `g` `G` `x` `n` `N` `d` `D` `z` | none (helper `plain`) | — | the command letter |
@@ -48,10 +49,10 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 
 | Kind | codeLabel | Params (key, initial, validate) | Code |
 |---|---|---|---|
-| `line` | `N` | `n` ← `extras.line.number`, `"1"`, `keepLine` | `wrap(n, body)`, e.g. `3{s/a/b/;p}` |
-| `range` | `N,M` | `from` ← `extras.range.from`, `"1"`, `keepLine`; `to` ← `extras.range.to`, `"$"`, `keepLineOrLast` | `wrap(from && withEnd(from, to), body)`: `2,${q}`; no `from` → `{…}`; no `to` → `2{…}` |
-| `pattern` | `/…/` | `pattern` ← `extras.pattern.pattern` | `wrap(pattern && /<escapePart(pattern)>/, body)`, e.g. `/a\/b/{d}` |
-| `last` | `$` | none | `wrap("$", body)` |
+| `line` | `N` | `n` ← `extras.line.number`, `"1"`, `keepLine`; `not` (`except`) | `wrap(n, body, not)`, e.g. `3{s/a/b/;p}`, `3!{d}` |
+| `range` | `N,M` | `from` ← `extras.range.from`, `"1"`, `keepLine`; `to` ← `extras.range.to`, `"$"`, `keepLineOrLast`; `not` (`except`) | `wrap(from && withEnd(from, to), body, not)`: `2,${q}`; no `from` → `{…}`; no `to` → `2{…}` |
+| `pattern` | `/…/` | `pattern` ← `extras.pattern.pattern`; `not` (`except`) | `wrap(pattern && /<escapePart(pattern, true)>/, body, not)`, e.g. `/a\/b/{d}` |
+| `last` | `$` | `not` (`except`) | `wrap("$", body, not)` |
 | `raw` | `…` | `code` ← `extras.raw.code`; `endsLine` (it may hold a command that reads to the end of the line, `a`, `r`, `w`…; a newline is a valid separator anyway) | the code as typed |
 
-Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs, extraSpecs)`). [fromScript.md](fromScript.md) builds blocks with the same keys and field names.
+Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs, extraSpecs)`). [fromScript.md](fromScript.md) builds blocks with the same keys and field names (`not: "TRUE"` for a negated address).

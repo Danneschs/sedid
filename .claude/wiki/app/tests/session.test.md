@@ -12,3 +12,5 @@ Vitest tests for [session](../src/shared/session.md). `localStorage` is stubbed 
 - limit: shareLink `null` for a file of `LINK_LIMIT_MB` MB of text; a hand-made deflate link (under 5000 characters) that unpacks past the limit gives `"tooLarge"` from readShareLink and from sharedLink after openShareLink
 - openShareLink + sharedLink: the decoded state for its own query, `null` for another query, `null` again after openShareLink of a query without a link
 - hashSearch: `?s=abc` from `#/debugger?s=abc` and from `#/guide/prirucka/prikazy?s=abc#cmd-s`; `""` for `#/guide/prirucka/prikazy#cmd-s` and `""`
+- puzzleLink of `sed -n 's/č/ř/;p'` with `https://x.cz/` → `https://x.cz/#/debugger?p=…` (base64url only); readPuzzleLink of its route query gives the command back (Czech letters included)
+- readPuzzleLink `null` for `""`, a share link's query (`?s=…`) and `?p=!!!`

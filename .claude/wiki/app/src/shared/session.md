@@ -1,6 +1,6 @@
 # src/shared/session.ts
 
-The debugger's work outside the page, the UI language and the color scheme: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share) [lang](lang.md) / [LangProvider](LangProvider.md) and [colorScheme](colorScheme.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
+The debugger's work outside the page, the UI language and the color scheme: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share), [PuzzleModal](../pages/PuzzleModal.md) (`puzzleLink`), [Grid](../Grid.md) (`readPuzzleLink`) [lang](lang.md) / [LangProvider](LangProvider.md) and [colorScheme](colorScheme.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
 
 | Export | Behavior |
 |---|---|
@@ -16,10 +16,13 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 | `hashSearch(hash): string` | the route query of a page hash, parsed by react-router's `parsePath` as `HashRouter` does: `#/debugger?s=abc` → `?s=abc`, `#/guide/prirucka/prikazy?s=abc#cmd-s` → `?s=abc`; `""` without a query. For code outside the router ([main](../main.md)) |
 | `isShareLink(search): boolean` | `search` (a route query) starts with `?s=` (no decoding) |
 | `shareLink(state: DebuggerState, appUrl): Promise<string \| null>` | `appUrl` = origin + path of the page, without the hash. `null` when the JSON's UTF-8 bytes pass `LINK_LIMIT_MB`; else `` `${appUrl}#/debugger?s=${data}` `` (the whole route in the hash, so the data never reaches a server), `data` = `JSON.stringify([command, name1, text1, name2, text2, …])` as UTF-8, compressed with `CompressionStream("deflate-raw")`, base64url (`+`→`-`, `/`→`_`, no `=` padding) |
+| `puzzleLink(command: string, appUrl): Promise<string \| null>` | link that opens the debugger with the puzzle over it, the command turned into blocks: `` `${appUrl}#/debugger?p=${data}` ``, `data` = the command as UTF-8, `deflate-raw`, base64url (same `pack` as the share link); `null` past `LINK_LIMIT_MB`. The data stays in the hash |
+| `readPuzzleLink(search): Promise<string \| null>` | the command a `?p=` query carries; `null` for another query, broken base64/deflate, or data past the limit (no distinction) |
 | `readShareLink(search): Promise<SharedLink>` | for a share link: base64url → `DecompressionStream("deflate-raw")` read chunk by chunk (private `inflate`), stopped and `"tooLarge"` as soon as the unpacked bytes pass `LINK_LIMIT_MB` → JSON list → `{ command, files }`; `null` for other queries, broken base64/deflate/JSON, a list that is not `[string, …pairs]`, or files that are not a valid tab list |
 | `openShareLink(search): Promise<void>` | called by [main](../main.md) before the first render: decodes the link with `readShareLink` and keeps the `SharedLink` with its query in the module variable `opened` |
 | `sharedLink(search): SharedLink` | synchronous: what `openShareLink` decoded, only when `search` is the query it came from (after the query is cleared, or on a later visit to `/debugger`, `null`) |
 
+- Private: `PUZZLE_PREFIX = "?p="` (next to `LINK_PREFIX = "?s="`); `pack(text)` (UTF-8 → limit check → deflate-raw → base64url; `null` past the limit) and `unpack(data)` (base64url → inflate; `null` past the limit, throws on data that is not base64url deflate). `shareLink`/`puzzleLink` use `pack`, `readShareLink`/`readPuzzleLink` use `unpack`.
 - Valid tab list (private `isFiles`): an array of `{ name: string, text: string }`; names not blank after trim, without `/`, not `.` or `..`, no name twice (the rules of [nameError](../debugger/files.md)). Used for both storage and links, which are untrusted input.
 - Storage errors: reads and writes go through private `read`/`write`, which catch every exception (storage refused, quota full); nothing is reported.
 - `DebuggerState` = `{ command, files }` from [routes](../routes.md); `routes.debugger` gives the link's path.

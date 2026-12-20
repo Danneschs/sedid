@@ -9,6 +9,7 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
 - State `puzzleUsed` (initially `false`): set when "Skládačka" is clicked or by `openPuzzle`; from then on the puzzle stays mounted, so its window can animate closing.
 - State `incoming: PuzzleIncoming | null` ([pages/PuzzleModal.md](pages/PuzzleModal.md)): the last command sent to the puzzle from a page; a new object makes the puzzle turn it into blocks.
 - `openPuzzle(command)`: sets `incoming = { command }` (a new object each call), `puzzleUsed = true` and `modal = 'puzzle'`. Provided to the pages through [OpenPuzzleContext](shared/openPuzzle.md).
+- An effect on `search`/`pathname` (`useLocation`) reads a puzzle link: `readPuzzleLink(search)` ([shared/session.md](shared/session.md)); for a command it removes the query (`navigate(pathname, { replace: true })`, so a reload does not import it again) and calls `openPuzzle(command)`; `null` does nothing. `openPuzzle` is left out of the effect's dependencies (new function every render).
 - Renders `.frame`:
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").

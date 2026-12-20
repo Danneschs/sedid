@@ -8,7 +8,7 @@ Takes a sed command line apart for the puzzle: the script and the two options th
 - `type ParsedCommand = { script, options: PuzzleOptions } | { refusal: "option"; option: string } | { refusal: Exclude<CommandRefusal, "option"> }` — `option` is the refused option as written (`-i`, `--posix`).
 - `parseCommand(line: string): ParsedCommand`:
   - trimmed line `""` → `{ refusal: "noScript" }`;
-  - a line not matching `^sed(\s|$)` is a bare script: `{ script: <trimmed line>, options: <both false> }`;
+  - a line not matching `^sed(\s|$)` is a bare script: `{ script: <the line untrimmed, as written>, options: <both false> }` (blanks may matter: `#n` counts only at the very start, a text keeps its blanks);
   - else `splitCommand`; its error `empty`/`notSed` → `noScript`, any other error → `{ refusal: <that code> }`;
   - arguments, left to right:
     - `--` → when no `-e` script was seen, the next argument is the script (if none yet); stops reading;

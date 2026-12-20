@@ -82,6 +82,7 @@ Repo root files:
 | Design tokens | `app/src/theme.css` (dark in `:root`, light in `:root[data-theme="light"]`) |
 | UI texts, sed command table | `app/src/cs.ts` (Czech, defines `Texts`), `app/src/en.ts` (English) |
 | Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs), `sed-id:command` (the command a share link runs) `sed-id:lang` (UI language `cs`/`en`) and `sed-id:theme` (color scheme `light`/`dark`, also read by `index.html`), all in [session](app/src/shared/session.md) |
+| Puzzle link | `<app URL>#/debugger?p=<base64url of deflate-raw of the sed command>`, built by `puzzleLink`, read by `readPuzzleLink` in [session](app/src/shared/session.md); [Grid](app/src/Grid.md) opens the puzzle with the command and removes the query |
 | Share link | `<app URL>#/debugger?s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |
 
@@ -115,7 +116,7 @@ app/
   src/
     main.tsx                     bootstrap: theme.css + <LangProvider><HashRouter><App/> in StrictMode, share link decoding
     App.tsx                      all routes inside Grid
-    Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, CZ/EN switch, icons), page (<Outlet/>), modals
+    Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, CZ/EN switch, icons), page (<Outlet/>), modals; opens the puzzle from a ?p= link
     routes.ts                    URL paths of the routed sections, ModalId
     cs.ts                        all Czech UI texts, sed command names/explanations, arg labels; type Texts
     en.ts                        all English UI texts (Texts), own example data (input.txt)
@@ -123,13 +124,13 @@ app/
     pages/                       one file per section (routed page or modal)
       GuidePage.tsx / .module.css    Průvodce SEDem: menu, lessons with played examples, reference topics
       DebuggerPage.tsx / .module.css  Debugger: two-column layout over useDebugger
-      PuzzleModal.tsx / .module.css  Skládačka: Blockly canvas + generated sed command (-n/-E), copy and try in the debugger; sed command → blocks (import row, incoming); PuzzleIncoming
+      PuzzleModal.tsx / .module.css  Skládačka: Blockly canvas + generated sed command (-n/-E), copy the command or a puzzle link, try in the debugger; sed command → blocks (import row, incoming); PuzzleIncoming
       AboutModal.tsx             O programu: about text + keyboard shortcuts
       ShareModal.tsx / .module.css  Sdílet odkazem: share link of the saved tabs + last command, copy button
     shared/                      used by 2+ sections
       colorScheme.ts             dark/light color scheme: current, switch (animated) and save
       viewTransition.ts          page transitions (scheme, language) through View Transitions
-      session.ts                 saved tabs, command and language (localStorage); share link build/read
+      session.ts                 saved tabs, command and language (localStorage); share link and puzzle link build/read
       lang.ts                    texts by language, Lang, initialLang, LangContext, useLang, useTexts
       LangProvider.tsx           language state: saved, set as <html lang>, provided to the app
       openPuzzle.ts              OpenPuzzleContext (provided by Grid), useOpenPuzzle: open the puzzle with a command
@@ -153,11 +154,12 @@ app/
         commands.ts              sed commands by group, Group/Command types, lookups
     puzzle/                      Skládačka section only
       blockSpec.ts               types of a block spec (params, code), defineBlock helper, blockType, BODY_INPUT
-      blockSpecs.ts              the one table of puzzle commands (all 34) and the extra blocks (addresses line, range, pattern, last; custom code raw)
+      blockSpecs.ts              the one table of puzzle commands (all 34) and the extra blocks (addresses line, range, pattern, last with an except box; custom code raw)
       fieldMenus.ts              s flags text (parseFlags, formatFlags) and dropdown options (menuOptions)
       scriptCheck.ts             checkScript / useScriptCheck: sed's error for the built script (parsed by sed-wasm without input, -E passed on)
       sedCommand.ts              parseCommand: sed command line → script + PuzzleOptions (-n, -E), or a refusal
       fromScript.ts              blocksFromScript: sed script → Blockly JSON state, custom code blocks for the rest
+      regex.ts                   bracketEnd: end of a regex bracket expression (shared by fromScript and blockSpecs)
       FlagsField.ts / .module.css  Blockly field: s flags popup with checkboxes and the occurrence number
       SedBlocks.ts               class wrapping Blockly: registers generator + blocks per language (setLanguage), toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand (with -n/-E)
       BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script), load(state)
@@ -207,7 +209,7 @@ app/
 - `app/src/shared/components/ui/`: [Button](app/src/shared/components/ui/Button.md) ([css](app/src/shared/components/ui/Button.module.md)), [IconButton](app/src/shared/components/ui/IconButton.md) ([css](app/src/shared/components/ui/IconButton.module.md)), [CopyButton](app/src/shared/components/ui/CopyButton.md), [Icon](app/src/shared/components/ui/Icon.md), [ShortcutList](app/src/shared/components/ui/ShortcutList.md) ([css](app/src/shared/components/ui/ShortcutList.module.md)), [Sheet](app/src/shared/components/ui/Sheet.md) ([css](app/src/shared/components/ui/Sheet.module.md)), [Panel](app/src/shared/components/ui/Panel.md) ([css](app/src/shared/components/ui/Panel.module.md)), [Tag](app/src/shared/components/ui/Tag.md) ([css](app/src/shared/components/ui/Tag.module.md)), [NewlineText](app/src/shared/components/ui/NewlineText.md) ([css](app/src/shared/components/ui/NewlineText.module.md)), [Segmented](app/src/shared/components/ui/Segmented.md) ([css](app/src/shared/components/ui/Segmented.module.md)), [Checkbox](app/src/shared/components/ui/Checkbox.md) ([css](app/src/shared/components/ui/Checkbox.module.md))
 - `app/src/guide/`: [inline](app/src/guide/inline.md), [frames](app/src/guide/frames.md), [useExample](app/src/guide/useExample.md), [types](app/src/guide/types.md), [paths](app/src/guide/paths.md), [GuideMenu](app/src/guide/components/GuideMenu.md) ([css](app/src/guide/components/GuideMenu.module.md)), [Inline](app/src/guide/components/Inline.md) ([css](app/src/guide/components/Inline.module.md)), [RefTable](app/src/guide/components/RefTable.md) ([css](app/src/guide/components/RefTable.module.md)), [RefCommands](app/src/guide/components/RefCommands.md) ([css](app/src/guide/components/RefCommands.module.md)), [LessonBody](app/src/guide/components/LessonBody.md) ([css](app/src/guide/components/LessonBody.module.md)), [Player](app/src/guide/components/Player.md) ([css](app/src/guide/components/Player.module.md))
 - `app/tests/`: [inline.test](app/tests/inline.test.md), [frames.test](app/tests/frames.test.md), [guide.test](app/tests/guide.test.md), [paths.test](app/tests/paths.test.md), [lang.test](app/tests/lang.test.md), [recordArgs](app/tests/recordArgs.md), [record.test](app/tests/record.test.md), [recording.test](app/tests/recording.test.md), [runSed.test](app/tests/runSed.test.md), [shell.test](app/tests/shell.test.md), [trace.test](app/tests/trace.test.md), [view.test](app/tests/view.test.md), [files.test](app/tests/files.test.md), [complete.test](app/tests/complete.test.md), [session.test](app/tests/session.test.md), [fieldMenus.test](app/tests/fieldMenus.test.md), [sedBlocks.test](app/tests/sedBlocks.test.md), [scriptCheck.test](app/tests/scriptCheck.test.md), [sedCommand.test](app/tests/sedCommand.test.md), [fromScript.test](app/tests/fromScript.test.md)
-- `app/src/puzzle/`: [blockSpec](app/src/puzzle/blockSpec.md), [blockSpecs](app/src/puzzle/blockSpecs.md), [fieldMenus](app/src/puzzle/fieldMenus.md), [FlagsField](app/src/puzzle/FlagsField.md) ([css](app/src/puzzle/FlagsField.module.md)), [scriptCheck](app/src/puzzle/scriptCheck.md), [sedCommand](app/src/puzzle/sedCommand.md), [fromScript](app/src/puzzle/fromScript.md), [SedBlocks](app/src/puzzle/SedBlocks.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
+- `app/src/puzzle/`: [blockSpec](app/src/puzzle/blockSpec.md), [blockSpecs](app/src/puzzle/blockSpecs.md), [fieldMenus](app/src/puzzle/fieldMenus.md), [FlagsField](app/src/puzzle/FlagsField.md) ([css](app/src/puzzle/FlagsField.module.md)), [scriptCheck](app/src/puzzle/scriptCheck.md), [sedCommand](app/src/puzzle/sedCommand.md), [fromScript](app/src/puzzle/fromScript.md), [regex](app/src/puzzle/regex.md), [SedBlocks](app/src/puzzle/SedBlocks.md), [BlocklyWorkspace](app/src/puzzle/BlocklyWorkspace.md) ([css](app/src/puzzle/BlocklyWorkspace.module.md))
 - `app/src/debugger/`: [types](app/src/debugger/types.md), [useDebugger](app/src/debugger/useDebugger.md), [view](app/src/debugger/view.md), [files](app/src/debugger/files.md), [complete](app/src/debugger/complete.md), [ControlBar](app/src/debugger/components/ControlBar.md) ([css](app/src/debugger/components/ControlBar.module.md)), [Terminal](app/src/debugger/components/Terminal.md) ([css](app/src/debugger/components/Terminal.module.md)), [FileTabs](app/src/debugger/components/FileTabs.md) ([css](app/src/debugger/components/FileTabs.module.md)), [OpenFilesDialog](app/src/debugger/components/OpenFilesDialog.md) ([css](app/src/debugger/components/OpenFilesDialog.module.md)), [StepCard](app/src/debugger/components/StepCard.md) ([css](app/src/debugger/components/StepCard.module.md)), [Program](app/src/debugger/components/Program.md) ([css](app/src/debugger/components/Program.module.md)), [Steps](app/src/debugger/components/Steps.md) ([css](app/src/debugger/components/Steps.module.md))
 
 ---
