@@ -13,5 +13,6 @@ Cases:
 - output after the last record goes to the last step
 - no run record gives `null`
 - sets the limit flag
+- a `shell` record sets `shell` and the output after it stays with the step
 - drops a cut last record
 - throws on a broken record in the middle

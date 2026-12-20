@@ -207,7 +207,7 @@ Builds GNU sed 4.9 with a small patch that writes a machine-readable step trace,
 | File | What |
 |---|---|
 | `build.sh` | downloads `sed-4.9.tar.xz` from ftp.gnu.org (only when `sed-4.9/` is missing), applies `trace.patch` (`git apply`, with `GIT_CEILING_DIRECTORIES` so the repo is not used), runs `configure` + `make sed/sed` in `docker.io/emscripten/emsdk` via podman (or docker), copies the output to `app/src/shared/sed/` |
-| `trace.patch` | changes `sed/execute.c` (the trace) and `sed/compile.c` (keeps label names when `SED_TRACE` is set, as `--debug` does); both files carry a GPL modification notice |
+| `trace.patch` | changes `sed/execute.c` (the trace; in the WebAssembly build (`__EMSCRIPTEN__`) `popen`/`pclose` of `e` and `s///e` are replaced: no command runs, its output is the placeholder `$(command)\n` read from a `tmpfile()`, plus a `shell` trace record when `SED_TRACE` is set, because a browser has no shell) and `sed/compile.c` (keeps label names when `SED_TRACE` is set, as `--debug` does); both files carry a GPL modification notice |
 
 Build details: `configure --build=x86_64-pc-linux-gnu --host=wasm32-unknown-emscripten` forces cross-compiling (otherwise configure runs test programs under Node and hangs on the nanosleep/sleep tests), `--disable-nls --disable-acl --without-selinux CFLAGS=-O2`. `configure` is skipped when a `Makefile` exists. The patch is applied only to a freshly downloaded tree: after changing `trace.patch`, delete `sed-4.9/` and run `build.sh` again. Link flags: `-sMODULARIZE -sEXPORT_ES6 -sINVOKE_RUN=0 -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sEXPORTED_RUNTIME_METHODS=callMain,FS,ENV`.
 
@@ -223,6 +223,7 @@ Enabled by env var `SED_TRACE=<step limit>` (unset = original sed behavior; `--d
 | `{"e":"cmd","i":N,"skip":B,…}` | after command N finished (written when the next command starts, before autoprint, or when the cycle ends) | `skip`: address did not match (for `{`: the block was skipped, as sed implements `{` as a negated jump); `f`, `line`, `p`, `h` = state after |
 | `{"e":"end",…}` | after the cycle ended (after autoprint) | `f`, `line`, `p`, `h` |
 | `{"e":"limit"}` | when the next command would exceed the limit | sed then exits with status 4 (`EXIT_PANIC`) |
+| `{"e":"shell"}` | in the WebAssembly build, when an `e` command or `s///e` would start a shell (in the middle of the step) | — |
 
 State fields, in this order: `f` = sed's current input file name (`"-"` for stdin; the name the `F` command prints: when a `$` address is tested on the last line of a file, sed opens the next file to look for more input, so the later records of that cycle carry the next file's name; not with `-s`/`-i`), `line` = line number, `p` = pattern space, `h` = hold space. Example: `{"e":"read","f":"vstup.txt","line":1,"p":"A","h":""}`.
 

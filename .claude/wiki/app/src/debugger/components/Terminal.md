@@ -1,6 +1,6 @@
 # src/debugger/components/Terminal.tsx
 
-sed's command line in the debugger: earlier commands with what sed printed, then the prompt. Visual only. Styles: [Terminal.module.md](Terminal.module.md). Texts: `cs.terminal` (incl. `refusals`, `notices`), `cs.notices.text.runFailed`, `cs.output.nothingToStep` ([../../cs.md](../../cs.md)).
+sed's command line in the debugger: earlier commands with what sed printed, then the prompt. Visual only. Styles: [Terminal.module.md](Terminal.module.md). Texts: `cs.terminal` (incl. `refusals`, `notices`, `shell`), `cs.notices.text.runFailed`, `cs.output.nothingToStep` ([../../cs.md](../../cs.md)).
 
 `Terminal({ entries: TerminalEntry[], prompt: string, onPromptChange?, onSubmit?, onHistory?, onClear?, onComplete? })` ([../types.md](../types.md)):
 - Renders a dark [Panel](../../shared/components/ui/Panel.md): title "Terminál", meta "Enter spustí · Shift+Enter nový řádek · Tab doplní" followed by a small ghost [Button](../../shared/components/ui/Button.md) `cs.terminal.clear` "Vymazat" → `onClear`, disabled while there are no entries.
@@ -13,6 +13,7 @@ sed's command line in the debugger: earlier commands with what sed printed, then
     - `refusal`: `cs.terminal.refusals[refusal]` in `--term-error`;
     - `failed`: `cs.notices.text.runFailed` + space + `failed` (the error's message) in `--term-error`;
     - `notice`: dim line, `cs.terminal.notices.noInput`, or `cs.terminal.notices[kind](steps)` for `limit` / `tooLarge`;
+    - `shell`: dim line `cs.terminal.shell` ("SEDid nemá shell: místo výstupu příkazů e je zástupný text $(příkaz).");
     - for `stepping`, a dim line `(krok N z M)`, followed by `cs.output.nothingToStep` when there is no output yet.
 - Prompt: `$ ` + `<textarea aria-label="Příkaz sed">`, inside `<div data-value={prompt}>` whose hidden copy of the text sets the height (so a long command wraps and grows the field instead of scrolling inside it), spellcheck and autocomplete off, controlled by `prompt` / `onPromptChange(text)`.
   - Enter without Shift (with or without Ctrl): `preventDefault` + `onSubmit()`; a repeat of a held Enter (`e.repeat`) only gets `preventDefault`.

@@ -13,4 +13,4 @@ Data types shared by the sed engine and its consumers (the debugger now, the gui
 | `Cycle` | `{ n, steps: Step[] }` | steps of one sed cycle |
 | `Snapshot` | `{ step, total, cycle, line, source, event, command?, pattern, hold, patternChanged, holdChanged }` | sed state after the current step; `line` = sed's line number (as addresses and `=` see it, counted across files); `source` = where that line lies in the file tabs or `null`; `command` = index into `Run.program` (command steps only) |
 | `StepState` | `Snapshot` without `total`, plus `output` | sed state after one step of a recording; `output` = length of `Recording.output` printed up to and including the step |
-| `Recording` | `{ program, steps: StepState[], cycles: Cycle[], output, limit }` | a whole run, built by [recording.md](recording.md) |
+| `Recording` | `{ program, steps: StepState[], cycles: Cycle[], output, limit, shell }` | a whole run, built by [recording.md](recording.md); `shell` = an `e` command or `s///e` ran, so their output is the placeholder `$(command)` (the browser has no shell) |
