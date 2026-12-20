@@ -1,6 +1,6 @@
 # src/shared/session.ts
 
-The debugger's work outside the page, the UI language and the color scheme: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share), [PuzzleModal](../pages/PuzzleModal.md) (`puzzleLink`), [Grid](../Grid.md) (`readPuzzleLink`) [lang](lang.md) / [LangProvider](LangProvider.md) and [colorScheme](colorScheme.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
+The debugger's work outside the page, the UI language and the color scheme: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share), [PuzzleModal](../pages/PuzzleModal.md) (`puzzleLink`), [Grid](../Grid.md) (`isPuzzleLink`, `readPuzzleLink`) [lang](lang.md) / [LangProvider](LangProvider.md) and [colorScheme](colorScheme.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
 
 | Export | Behavior |
 |---|---|
@@ -17,6 +17,7 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 | `isShareLink(search): boolean` | `search` (a route query) starts with `?s=` (no decoding) |
 | `shareLink(state: DebuggerState, appUrl): Promise<string \| null>` | `appUrl` = origin + path of the page, without the hash. `null` when the JSON's UTF-8 bytes pass `LINK_LIMIT_MB`; else `` `${appUrl}#/debugger?s=${data}` `` (the whole route in the hash, so the data never reaches a server), `data` = `JSON.stringify([command, name1, text1, name2, text2, …])` as UTF-8, compressed with `CompressionStream("deflate-raw")`, base64url (`+`→`-`, `/`→`_`, no `=` padding) |
 | `puzzleLink(command: string, appUrl): Promise<string \| null>` | link that opens the debugger with the puzzle over it, the command turned into blocks: `` `${appUrl}#/debugger?p=${data}` ``, `data` = the command as UTF-8, `deflate-raw`, base64url (same `pack` as the share link); `null` past `LINK_LIMIT_MB`. The data stays in the hash |
+| `isPuzzleLink(search): boolean` | `search` starts with `?p=`; no decoding |
 | `readPuzzleLink(search): Promise<string \| null>` | the command a `?p=` query carries; `null` for another query, broken base64/deflate, or data past the limit (no distinction) |
 | `readShareLink(search): Promise<SharedLink>` | for a share link: base64url → `DecompressionStream("deflate-raw")` read chunk by chunk (private `inflate`), stopped and `"tooLarge"` as soon as the unpacked bytes pass `LINK_LIMIT_MB` → JSON list → `{ command, files }`; `null` for other queries, broken base64/deflate/JSON, a list that is not `[string, …pairs]`, or files that are not a valid tab list |
 | `openShareLink(search): Promise<void>` | called by [main](../main.md) before the first render: decodes the link with `readShareLink` and keeps the `SharedLink` with its query in the module variable `opened` |
