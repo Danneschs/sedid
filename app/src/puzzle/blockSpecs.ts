@@ -1,14 +1,11 @@
 import type { Command } from "../shared/sed/commands";
-import { defineBlock, type BlockSpec, type ParamLabel } from "./blockSpec";
+import { defineBlock, type BlockSpec, type ParamField, type ParamLabel } from "./blockSpec";
 
 /** Escapes text for one part of an s command: the / delimiter and newlines (GNU sed reads \n as a newline). */
 const escapePart = (text: string) => text.replaceAll("/", "\\/").replaceAll("\n", "\\n");
 
 /** Escapes a y character set: its characters are literal, so a backslash is doubled too. */
 const escapeChars = (text: string) => escapePart(text.replaceAll("\\", "\\\\"));
-
-/** Keeps only the s flags the puzzle allows (the w flag needs a file name, so it is left out). */
-const keepFlags = (text: string) => text.replace(/[^gpiImMe0-9]/g, "");
 
 /** Keeps only digits (line width, exit code). */
 const keepDigits = (text: string) => text.replace(/\D/g, "");
@@ -26,17 +23,17 @@ const plain = (command: string) => defineBlock({ params: {}, code: () => command
 const withNumber = (command: string, label: ParamLabel) =>
 	defineBlock({ params: { n: { label, validate: keepDigits } }, code: (v) => withArg(command, v.n) });
 
-/** Block of a jump; without a label it jumps to the end of the script. */
+/** Block of a jump to a label picked from the `:` blocks; without a label it jumps to the end of the script. */
 const jump = (command: string, label: ParamLabel) =>
-	defineBlock({ params: { label: { label, validate: keepLabel } }, code: (v) => withArg(command, v.label) });
+	defineBlock({ params: { label: { label, field: "label" } }, code: (v) => withArg(command, v.label) });
 
 /** Block of a command whose text runs to the end of the line (a, i, c). */
 const text = (command: string, label: ParamLabel) =>
 	defineBlock({ params: { text: { label } }, endsLine: true, code: (v) => `${command} ${v.text}` });
 
-/** Block of a file command; the file name runs to the end of the line. */
-const file = (command: string, label: ParamLabel) =>
-	defineBlock({ params: { file: { label } }, endsLine: true, code: (v) => `${command} ${v.file}` });
+/** Block of a file command; the file name runs to the end of the line. Read files are picked ("file"), written ones typed. */
+const file = (command: string, label: ParamLabel, field: ParamField) =>
+	defineBlock({ params: { file: { label, field } }, endsLine: true, code: (v) => `${command} ${v.file}` });
 
 /** Every command the puzzle offers. Adding a command = one entry here (+ its texts in cs.ts and en.ts). */
 export const blockSpecs = {
@@ -45,7 +42,7 @@ export const blockSpecs = {
 		params: {
 			pattern: { label: (t) => t.argLabels.s.pattern },
 			replacement: { label: (t) => t.argLabels.s.replacement },
-			flags: { label: (t) => t.argLabels.s.flags, validate: keepFlags },
+			flags: { label: (t) => t.argLabels.s.flags, field: "flags" },
 		},
 		code: (v) => `s/${escapePart(v.pattern)}/${escapePart(v.replacement)}/${v.flags}`,
 	}),
@@ -90,10 +87,10 @@ export const blockSpecs = {
 	}),
 
 	// file
-	r: file("r", (t) => t.argLabels.r.file),
-	R: file("R", (t) => t.argLabels.R.file),
-	w: file("w", (t) => t.argLabels.w.file),
-	W: file("W", (t) => t.argLabels.W.file),
+	r: file("r", (t) => t.argLabels.r.file, "file"),
+	R: file("R", (t) => t.argLabels.R.file, "file"),
+	w: file("w", (t) => t.argLabels.w.file, "text"),
+	W: file("W", (t) => t.argLabels.W.file, "text"),
 	// Without a command, e runs the pattern space as a command.
 	e: defineBlock({
 		params: { command: { label: (t) => t.argLabels.e.command } },

@@ -1,10 +1,14 @@
 import * as Blockly from "blockly/core";
 import * as csMsg from "blockly/msg/cs";
 import * as enMsg from "blockly/msg/en";
+import type { Texts } from "../cs";
 import { texts, type Lang } from "../shared/lang";
+import { loadFiles } from "../shared/session";
 import { commandExplain, commandName, groupOf, groups, palette, type Command } from "../shared/sed/commands";
-import type { BlockSpec } from "./blockSpec";
+import type { BlockSpec, ParamSpec } from "./blockSpec";
 import { blockSpecs } from "./blockSpecs";
+import { menuOptions } from "./fieldMenus";
+import { FLAGS_FIELD } from "./FlagsField";
 
 /** Blockly's own texts (context menu, trash can) by UI language. */
 const BLOCKLY_MSG: Record<Lang, unknown> = { cs: csMsg, en: enMsg };
@@ -26,6 +30,45 @@ const blockType = (command: Command) => `sed_${command}`;
 
 /** Label field showing command code on a block. */
 const codeLabel = (text: string) => ({ type: "field_label", text, class: CODE_CLASS });
+
+/** Field of the `:` block that holds its label (blockSpecs). */
+const LABEL_NAME = "name";
+
+/** Blockly field JSON of one param: a text input, the s flags popup or a menu (labels, files). */
+function paramField(name: string, p: ParamSpec, t: Texts) {
+	switch (p.field) {
+		case "flags":
+			return { type: FLAGS_FIELD, name, value: p.initial ?? "", texts: t.puzzle.flags };
+		case "label":
+			// Read on every opening: the labels of the `:` blocks on the block's canvas, the current one kept.
+			return {
+				type: "field_dropdown",
+				name,
+				options(this: Blockly.FieldDropdown) {
+					const labels = (this.getSourceBlock()?.workspace.getBlocksByType(blockType(":")) ?? []).map(
+						(b) => b.getFieldValue(LABEL_NAME) as string,
+					);
+					return [[t.puzzle.jumpToEnd, ""], ...menuOptions(labels, this.getValue() ?? "")];
+				},
+			};
+		case "file":
+			// The debugger's tabs (its start files when there are none), the current one kept.
+			return {
+				type: "field_dropdown",
+				name,
+				options(this: Blockly.FieldDropdown) {
+					const saved = loadFiles();
+					const files = saved?.length ? saved : t.startFiles;
+					return menuOptions(
+						files.map((f) => f.name),
+						this.getValue() ?? "",
+					);
+				},
+			};
+		default:
+			return { type: "field_input", name, text: p.initial ?? "", spellcheck: false };
+	}
+}
 
 /** Zoom of the block box (flyout) and the starting zoom of the canvas. */
 export const BLOCK_SCALE = 1.1;
@@ -151,12 +194,7 @@ export class SedBlocks {
 				codeLabel(command),
 				SEPARATOR,
 				{ type: "field_label", text: commandName(command, t), class: NAME_CLASS },
-				...params.map(([key, p]) => ({
-					type: "field_input",
-					name: key,
-					text: p.initial ?? "",
-					spellcheck: false,
-				})),
+				...params.map(([key, p]) => paramField(key, p, t)),
 			],
 			// A body block gets a slot for inner blocks and a closing } row.
 			...(spec.body && {

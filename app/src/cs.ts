@@ -381,6 +381,17 @@ export const cs = {
 		settings: "Nastavení dílku",
 		noSelection: "Vyber dílek na ploše a tady ho nastavíš.",
 		dropHere: "Sem zapadne dílek",
+		/** s flags in the flags popup of an s block. */
+		flags: {
+			g: "všechny výskyty na řádku",
+			i: "nerozlišovat velká a malá písmena",
+			p: "vypsat řádek, když se nahradilo",
+			m: "^ a $ i u řádků uvnitř",
+			e: "spustit výsledek jako příkaz",
+			nth: "jen N-tý výskyt",
+		},
+		/** Jump target (b, t, T) without a label. */
+		jumpToEnd: "na konec skriptu",
 		result: "Výsledný skript",
 		copy: "Kopírovat příkaz",
 		copied: "Zkopírováno",

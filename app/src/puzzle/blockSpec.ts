@@ -3,13 +3,21 @@ import type { Texts } from "../cs";
 /** Label of a block field, read from the texts of the current language (argLabels). */
 export type ParamLabel = (t: Texts) => string;
 
-/** One text field on a puzzle block. */
+/**
+ * How a param is edited on the block: free text, the s flags popup, a menu of the labels of the `:` blocks, or a
+ * menu of the debugger's files.
+ */
+export type ParamField = "text" | "flags" | "label" | "file";
+
+/** One field on a puzzle block; its value is always text. */
 export type ParamSpec = {
 	/** Label written on the block before the field. */
 	label: ParamLabel;
 	/** Text the field starts with; "" when omitted. */
 	initial?: string;
-	/** Cleans typed text; the returned text is what the field keeps. */
+	/** How the param is edited; "text" when omitted. */
+	field?: ParamField;
+	/** Cleans typed text of a "text" field; the returned text is what the field keeps. */
 	validate?: (text: string) => string;
 };
 
