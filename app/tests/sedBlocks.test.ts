@@ -38,6 +38,22 @@ describe("address blocks", () => {
 		expect(reload(block("last", {}, block("p", {}), block(":", { name: "x" })))).toBe("${:x};p");
 	});
 
+	it("keep a pattern valid when it holds backslashes", () => {
+		// a lone backslash at the end becomes a literal one; an escaped / stays as typed
+		expect(reload(block("pattern", { pattern: "a\\" }, undefined, block("p", {})))).toBe("/a\\\\/{p}");
+		expect(reload(block("pattern", { pattern: "\\/" }, undefined, block("p", {})))).toBe("/\\//{p}");
+		expect(reload(block("s", { pattern: "x\\\\/", replacement: "y\\", flags: "" }))).toBe("s/x\\\\\\//y\\\\/");
+	});
+
+	it("let the last character typed in the range end decide between a number and $", () => {
+		sedBlocks.setLanguage("cs");
+		const range = new Blockly.Workspace().newBlock("sed_range");
+		range.setFieldValue("$5", "to");
+		expect(range.getFieldValue("to")).toBe("5");
+		range.setFieldValue("2$", "to");
+		expect(range.getFieldValue("to")).toBe("$");
+	});
+
 	it("leave the address out when its field is empty", () => {
 		expect(reload(block("line", { n: "" }, undefined, inner))).toBe("{s/a/b/;p}");
 		expect(reload(block("range", { from: "", to: "4" }, undefined, inner))).toBe("{s/a/b/;p}");

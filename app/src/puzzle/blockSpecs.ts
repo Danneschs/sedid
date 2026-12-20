@@ -2,8 +2,12 @@ import type { Texts } from "../cs";
 import type { Command } from "../shared/sed/commands";
 import { defineBlock, type BlockSpec, type ParamField, type ParamLabel } from "./blockSpec";
 
-/** Escapes text for one part of an s command: the / delimiter and newlines (GNU sed reads \n as a newline). */
-const escapePart = (text: string) => text.replaceAll("/", "\\/").replaceAll("\n", "\\n");
+/**
+ * Escapes text for one part of an s command or a /regex/ address: an unescaped / delimiter, a lone backslash at the
+ * end (it would escape the closing /) and newlines (GNU sed reads \n as a newline). Escape pairs like \/ stay as typed.
+ */
+const escapePart = (text: string) =>
+	text.replace(/\\.|\/|\\$/gs, (m) => (m === "/" ? "\\/" : m === "\\" ? "\\\\" : m)).replaceAll("\n", "\\n");
 
 /** Escapes a y character set: its characters are literal, so a backslash is doubled too. */
 const escapeChars = (text: string) => escapePart(text.replaceAll("\\", "\\\\"));
@@ -14,8 +18,8 @@ const keepDigits = (text: string) => text.replace(/\D/g, "");
 /** Keeps a line number sed takes: digits without leading zeros (line 0 is an error). */
 const keepLine = (text: string) => keepDigits(text).replace(/^0+/, "");
 
-/** Keeps a line number, or $ (the last line) when typed. */
-const keepLineOrLast = (text: string) => (text.includes("$") ? "$" : keepLine(text));
+/** Keeps a line number, or $ (the last line) when typed last. */
+const keepLineOrLast = (text: string) => (text.endsWith("$") ? "$" : keepLine(text));
 
 /** Range `from,to`, or just `from` without an end. */
 const withEnd = (from: string, to: string) => (to ? `${from},${to}` : from);
