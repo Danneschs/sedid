@@ -17,19 +17,48 @@
 	max-height: 90vh;
 }
 
+/*
+ * Opening and closing are CSS transitions: @starting-style gives the state an opening starts from, and display and
+ * overlay switch only at the end (allow-discrete), so a closing dialog stays in the top layer until it has faded out.
+ * Without support for these the dialog just appears and disappears.
+ */
+.sheet {
+	opacity: 0;
+	transform: translateY(12px) scale(0.98);
+	transition:
+		opacity var(--t-sheet) ease-out,
+		transform var(--t-sheet) ease-out,
+		overlay var(--t-sheet) allow-discrete,
+		display var(--t-sheet) allow-discrete;
+}
+.sheet[open] {
+	opacity: 1;
+	transform: none;
+}
+@starting-style {
+	.sheet[open] {
+		opacity: 0;
+		transform: translateY(12px) scale(0.98);
+	}
+}
+
 .sheet::backdrop {
+	background: transparent;
+	backdrop-filter: blur(0);
+	transition:
+		background-color var(--t-sheet) ease-out,
+		backdrop-filter var(--t-sheet) ease-out,
+		overlay var(--t-sheet) allow-discrete,
+		display var(--t-sheet) allow-discrete;
+}
+.sheet[open]::backdrop {
 	background: var(--veil);
 	backdrop-filter: blur(4px);
 }
-
-.sheet[open] {
-	animation: rise var(--t-sheet) ease-out;
-}
-
-@keyframes rise {
-	from {
-		opacity: 0;
-		transform: translateY(12px);
+@starting-style {
+	.sheet[open]::backdrop {
+		background: transparent;
+		backdrop-filter: blur(0);
 	}
 }
 

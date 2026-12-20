@@ -71,7 +71,7 @@
 
 	/* Motion */
 	--t-fast: 120ms;
-	--t-sheet: 160ms;
+	--t-sheet: 200ms;
 
 	color-scheme: dark;
 	font: 400 var(--fs-base) / 1.5 var(--font-ui);
@@ -166,6 +166,14 @@ a {
 :focus-visible {
 	outline: 2px solid var(--signal);
 	outline-offset: 2px;
+}
+
+/* Color scheme switch (shared/colorScheme.ts): the new page is revealed by a clip-path animation from script, so the
+   default cross-fade of the view transition is turned off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

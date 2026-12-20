@@ -1,4 +1,13 @@
-import { lazy, Suspense, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+	lazy,
+	Suspense,
+	useState,
+	type AnchorHTMLAttributes,
+	type ButtonHTMLAttributes,
+	type MouseEvent,
+	type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
 import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
@@ -16,7 +25,9 @@ const loadPuzzle = () => import("./pages/PuzzleModal");
 /** The puzzle, loaded on first use; a failed download (offline) shows a notice instead of breaking the app. */
 const PuzzleModal = lazy(() =>
 	loadPuzzle().catch(() => ({
-		default: ({ onClose }: { open: boolean; onClose: () => void }) => <PuzzleNotice failed onClose={onClose} />,
+		default: ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+			<PuzzleNotice failed open={open} onClose={onClose} />
+		),
 	})),
 );
 
@@ -26,14 +37,19 @@ const PuzzleModal = lazy(() =>
  */
 export default function Grid() {
 	const [modal, setModal] = useState<ModalId | null>(null);
+	/** The puzzle was opened once: from then on it stays mounted, so its window can animate closing. */
+	const [puzzleUsed, setPuzzleUsed] = useState(false);
 	const close = () => setModal(null);
 	const t = useTexts();
 	const { lang, setLang } = useLang();
 	const [scheme, setSchemeState] = useState<ColorScheme>(currentScheme);
-	function toggleScheme() {
+	/** Switches the scheme; the new colors spread from the switch (from the middle of it for a keyboard click). */
+	function toggleScheme(e: MouseEvent<HTMLButtonElement>) {
 		const next = scheme === "dark" ? "light" : "dark";
-		setScheme(next);
-		setSchemeState(next);
+		const box = e.currentTarget.getBoundingClientRect();
+		const from = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		// flushSync: the icon must change inside the switch, so it is drawn in the new colors
+		setScheme(next, from, () => flushSync(() => setSchemeState(next)));
 	}
 
 	return (
@@ -50,7 +66,10 @@ export default function Grid() {
 						active={modal === "puzzle"}
 						onPointerEnter={() => void loadPuzzle().catch(() => {})}
 						onFocus={() => void loadPuzzle().catch(() => {})}
-						onClick={() => setModal("puzzle")}>
+						onClick={() => {
+							setPuzzleUsed(true);
+							setModal("puzzle");
+						}}>
 						{t.nav.puzzle}
 					</NavTab>
 				</nav>
@@ -76,10 +95,10 @@ export default function Grid() {
 				<Outlet />
 			</div>
 
-			{/* Mounted only while open (Sheet shows nothing when closed anyway), so the code loads on first use */}
-			{modal === "puzzle" && (
-				<Suspense fallback={<PuzzleNotice onClose={close} />}>
-					<PuzzleModal open onClose={close} />
+			{/* Mounted from the first opening on, so the code loads on first use (Sheet shows nothing when closed) */}
+			{puzzleUsed && (
+				<Suspense fallback={<PuzzleNotice open={modal === "puzzle"} onClose={close} />}>
+					<PuzzleModal open={modal === "puzzle"} onClose={close} />
 				</Suspense>
 			)}
 			<AboutModal open={modal === "about"} onClose={close} />
@@ -126,10 +145,10 @@ function NavTab({ active, children, ...rest }: NavTabProps) {
 }
 
 /** The puzzle's window with one line of text, while its code loads or when it failed to. */
-function PuzzleNotice({ failed, onClose }: { failed?: boolean; onClose: () => void }) {
+function PuzzleNotice({ failed, open, onClose }: { failed?: boolean; open: boolean; onClose: () => void }) {
 	const t = useTexts();
 	return (
-		<Sheet open label={t.puzzle.title} size="large" onClose={onClose}>
+		<Sheet open={open} label={t.puzzle.title} size="large" onClose={onClose}>
 			<SheetCard title={t.puzzle.title} closeLabel={t.puzzle.close} onClose={onClose}>
 				<p>{failed ? t.puzzle.loadFailed : t.puzzle.loading}</p>
 			</SheetCard>

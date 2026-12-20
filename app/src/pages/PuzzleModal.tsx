@@ -16,7 +16,7 @@ import s from "./PuzzleModal.module.css";
  * which can be copied or tried in the debugger on the debugger's saved tabs (its first tab is the input).
  */
 export default function PuzzleModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-	// Lives only while the modal is open: Sheet unmounts its content on close.
+	// Cleared on close: Sheet unmounts the workspace then, so the next opening starts with an empty canvas.
 	const [script, setScript] = useState("");
 	/** The browser refused the last copy. */
 	const [copyFailed, setCopyFailed] = useState(false);
@@ -26,6 +26,7 @@ export default function PuzzleModal({ open, onClose }: { open: boolean; onClose:
 	const command = shellCommand(script);
 
 	function close() {
+		setScript("");
 		setCopyFailed(false);
 		onClose();
 	}
