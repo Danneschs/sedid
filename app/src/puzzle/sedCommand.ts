@@ -6,14 +6,17 @@ export type PuzzleOptions = { quiet: boolean; extended: boolean };
 /** Why a command cannot go to the puzzle: an option it cannot set, no script, or a shell refusal (shell.ts). */
 export type CommandRefusal = "option" | "noScript" | Exclude<ShellError, "notSed" | "empty">;
 
-/** A command line taken apart for the puzzle; `option` names the refused option. */
+/** A command line taken apart for the puzzle; `option` names the refused option, `dropped` the options left out. */
 export type ParsedCommand =
-	| { script: string; options: PuzzleOptions }
+	| { script: string; options: PuzzleOptions; dropped?: string[] }
 	| { refusal: "option"; option: string }
 	| { refusal: Exclude<CommandRefusal, "option"> };
 
 /** Long options the puzzle can set, by the short option they stand for. */
 const LONG: Record<string, string> = { "--quiet": "n", "--silent": "n", "--regexp-extended": "E" };
+
+/** Options left out of the puzzle: they do not change what the script does to a line (-s only restarts the line numbers per file). */
+const DROPPED = new Set(["-s", "-u", "--separate", "--unbuffered", "--debug"]);
 
 /**
  * The script and options of a sed command line. File arguments are dropped: the puzzle runs on the debugger's tabs.
@@ -29,6 +32,7 @@ export function parseCommand(line: string): ParsedCommand {
 		return { refusal: split.error === "empty" || split.error === "notSed" ? "noScript" : split.error };
 	const options: PuzzleOptions = { quiet: false, extended: false };
 	const scripts: string[] = [];
+	const dropped: string[] = [];
 	let script: string | undefined;
 	const args = split.args;
 	for (let i = 0; i < args.length; i++) {
@@ -39,6 +43,7 @@ export function parseCommand(line: string): ParsedCommand {
 		}
 		if (arg.startsWith("--expression=")) scripts.push(arg.slice("--expression=".length));
 		else if (arg === "--expression") scripts.push(args[++i] ?? "");
+		else if (DROPPED.has(arg)) dropped.push(arg);
 		else if (arg.startsWith("--")) {
 			const short = LONG[arg];
 			if (!short) return { refusal: "option", option: arg };
@@ -48,7 +53,8 @@ export function parseCommand(line: string): ParsedCommand {
 			// A cluster of short options; e takes the rest of the cluster or the next argument as a script.
 			for (let j = 1; j < arg.length; j++) {
 				const c = arg[j];
-				if (c === "n") options.quiet = true;
+				if (DROPPED.has(`-${c}`)) dropped.push(`-${c}`);
+				else if (c === "n") options.quiet = true;
 				else if (c === "E" || c === "r") options.extended = true;
 				else if (c === "e") {
 					scripts.push(j + 1 < arg.length ? arg.slice(j + 1) : (args[++i] ?? ""));
@@ -57,6 +63,7 @@ export function parseCommand(line: string): ParsedCommand {
 			}
 		} else if (!scripts.length) script ??= arg;
 	}
-	if (scripts.length) return { script: scripts.join("\n"), options };
-	return script === undefined ? { refusal: "noScript" } : { script, options };
+	if (scripts.length) script = scripts.join("\n");
+	if (script === undefined) return { refusal: "noScript" };
+	return dropped.length ? { script, options, dropped } : { script, options };
 }

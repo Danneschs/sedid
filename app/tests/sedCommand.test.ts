@@ -28,6 +28,19 @@ describe("parseCommand", () => {
 		expect(parseCommand("  #n\np ")).toEqual({ script: "  #n\np ", options: plain });
 	});
 
+	it("leaves out -s, -u and --debug, which do not change the blocks, and names them", () => {
+		expect(parseCommand("sed -su --debug -n p f")).toEqual({
+			script: "p",
+			options: { quiet: true, extended: false },
+			dropped: ["-s", "-u", "--debug"],
+		});
+		expect(parseCommand("sed --separate --unbuffered -u p")).toEqual({
+			script: "p",
+			options: plain,
+			dropped: ["--separate", "--unbuffered", "-u"],
+		});
+	});
+
 	it("refuses options the puzzle cannot set, a missing script and what the shell would do differently", () => {
 		expect(parseCommand("sed -i s/a/b/ f")).toEqual({ refusal: "option", option: "-i" });
 		expect(parseCommand("sed -f script.sed f")).toEqual({ refusal: "option", option: "-f" });
