@@ -21,6 +21,10 @@
 	--rule-strong: var(--term-rule);
 	background: var(--term-bg);
 	color: var(--term-ink);
+	/* inset, so the outline takes no space */
+	box-shadow:
+		var(--shadow-zone),
+		inset 0 0 0 1px var(--term-edge);
 }
 
 .head {

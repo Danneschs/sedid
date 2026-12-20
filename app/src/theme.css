@@ -46,6 +46,7 @@
 	--term-out: #b8f0c6; /* sed's output */
 	--term-error: #ff9b8a; /* sed's error messages */
 	--term-rule: #2a2f38; /* dividers */
+	--term-edge: #343b47; /* outline of a dark panel: on the dark page it would blend in */
 
 	/* Puzzle block colors, one per command group (Group in shared/sed/commands.ts); white text on both schemes */
 	--g-edit: #b4531f;
@@ -111,6 +112,7 @@
 	--glass-rim: rgb(255 255 255 / 0.7);
 
 	--term-bg: #16191f;
+	--term-edge: transparent;
 
 	--shadow-zone: 0 1px 2px rgb(22 25 31 / 0.08);
 
