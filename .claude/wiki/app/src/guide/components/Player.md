@@ -15,7 +15,7 @@ Player of one lesson example: shows a frame of a real sed run and flies copies o
 | `failed: boolean` | show `cs.guide.player.failed` instead of the buttons and dots |
 | `frame: number` | index into `data.frames` |
 | `playing: boolean` | play button shows pause |
-| `onFirst`, `onPrev`, `onToggle`, `onNext`, `onTry` | optional callbacks of the buttons |
+| `onFirst`, `onPrev`, `onToggle`, `onNext`, `onTry`, `onPuzzle` | optional callbacks of the buttons (`onPuzzle`: open the example in the puzzle as blocks) |
 
 Layout (top to bottom), `f = data.frames[frame]`, `step = f.step`. Head, columns and caption sit in `.stage`, the controls below it.
 
@@ -28,7 +28,7 @@ Layout (top to bottom), `f = data.frames[frame]`, `step = f.step`. Head, columns
   - hold space: `step.hold` plain, same rendering, `changed` when `step.holdChanged`;
   - output: `f.output` split into lines (final newline dropped), one `<li>` each.
 - **Caption** (`aria-live="polite"`): frame 0 → `t.start`; `endCycle` → `t.endPrinted` when `f.added` is non-empty, else `t.endSilent`; otherwise [StepExplain](../../shared/components/StepExplain.md) with the step's event and changed flags.
-- **Controls:** [IconButton](../../shared/components/ui/IconButton.md)s `restart` (`t.first`), `stepBack` (`t.prev`), `play`/`pause` (`t.play`/`t.pause`, variant `primary`), `step` (`t.next`), the others variant `filled`; all disabled only while there is no data (on the first and last frame they stay enabled and do nothing, so keyboard focus is not lost; the hook clamps the frame). Dots (`aria-hidden`), one per frame, `on` up to the current one. When `failed`: the text `t.failed` replaces buttons and dots. Always on the right: [TryButton](../../shared/components/TryButton.md) (class `.try`) → `onTry`.
+- **Controls:** [IconButton](../../shared/components/ui/IconButton.md)s `restart` (`t.first`), `stepBack` (`t.prev`), `play`/`pause` (`t.play`/`t.pause`, variant `primary`), `step` (`t.next`), the others variant `filled`; all disabled only while there is no data (on the first and last frame they stay enabled and do nothing, so keyboard focus is not lost; the hook clamps the frame). Dots (`aria-hidden`), one per frame, `on` up to the current one. When `failed`: the text `t.failed` replaces buttons and dots. Always on the right: [PuzzleButton](../../shared/components/PuzzleButton.md) (class `.try`, pushed right) → `onPuzzle`, then [TryButton](../../shared/components/TryButton.md) → `onTry`.
 
 ## Flights (`useLayoutEffect` on `[data, frame]`)
 Only when `frame` is exactly one more than the frame shown before (a step back, a jump to the start or new data do not fly) and `prefers-reduced-motion: reduce` does not match:

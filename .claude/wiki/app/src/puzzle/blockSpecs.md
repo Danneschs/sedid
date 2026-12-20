@@ -1,6 +1,6 @@
 # src/puzzle/blockSpecs.ts
 
-The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md), plus the address blocks (`addressSpecs`). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) and [../en.md](../en.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Labels are [ParamLabel](blockSpec.md) functions `(t) => t.argLabels.…`, so blocks take the current language's texts. Types: [blockSpec.md](blockSpec.md).
+The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md), plus the extra blocks (`extraSpecs`: addresses and custom code). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) and [../en.md](../en.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Labels are [ParamLabel](blockSpec.md) functions `(t) => t.argLabels.…`, so blocks take the current language's texts. Types: [blockSpec.md](blockSpec.md).
 
 ## Private helpers
 | Helper | Behavior |
@@ -40,17 +40,18 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 | `#` | `text` | yes | `# text` — the space keeps `#n` on the first line from acting as `-n` |
 | `v` | `version` (keeps digits and `.`) | — | `v` / `v 4.2` |
 
-## Export `type AddressKind`
-`keyof Texts["puzzle"]["addresses"]` = `line | range | pattern | last`; the texts of each kind (name, tooltip, field labels) are `cs.puzzle.addresses[kind]`.
+## Export `type ExtraKind`
+`keyof Texts["puzzle"]["extras"]` = `line | range | pattern | last | raw`: blocks that are not one sed command; the texts of each kind (name, tooltip, field labels) are `cs.puzzle.extras[kind]`.
 
-## Export `addressSpecs`
-`{ … } satisfies Record<AddressKind, BlockSpec>`. Every entry has `body: true`: the blocks inside run only on the lines the address picks. An empty field leaves the address out (the block then only groups, like `{ }`).
+## Export `extraSpecs`
+`{ … } satisfies Record<ExtraKind, BlockSpec>`. The address blocks (`line`, `range`, `pattern`, `last`) have `body: true`: the blocks inside run only on the lines the address picks. An empty field leaves the address out (the block then only groups, like `{ }`). `raw` (custom code) holds a piece of script the blocks cannot express, written as it is ([fromScript.md](fromScript.md) makes it for such commands).
 
 | Kind | codeLabel | Params (key, initial, validate) | Code |
 |---|---|---|---|
-| `line` | `N` | `n` ← `addresses.line.number`, `"1"`, `keepLine` | `wrap(n, body)`, e.g. `3{s/a/b/;p}` |
-| `range` | `N,M` | `from` ← `addresses.range.from`, `"1"`, `keepLine`; `to` ← `addresses.range.to`, `"$"`, `keepLineOrLast` | `wrap(from && withEnd(from, to), body)`: `2,${q}`; no `from` → `{…}`; no `to` → `2{…}` |
-| `pattern` | `/…/` | `pattern` ← `addresses.pattern.pattern` | `wrap(pattern && /<escapePart(pattern)>/, body)`, e.g. `/a\/b/{d}` |
+| `line` | `N` | `n` ← `extras.line.number`, `"1"`, `keepLine` | `wrap(n, body)`, e.g. `3{s/a/b/;p}` |
+| `range` | `N,M` | `from` ← `extras.range.from`, `"1"`, `keepLine`; `to` ← `extras.range.to`, `"$"`, `keepLineOrLast` | `wrap(from && withEnd(from, to), body)`: `2,${q}`; no `from` → `{…}`; no `to` → `2{…}` |
+| `pattern` | `/…/` | `pattern` ← `extras.pattern.pattern` | `wrap(pattern && /<escapePart(pattern)>/, body)`, e.g. `/a\/b/{d}` |
 | `last` | `$` | none | `wrap("$", body)` |
+| `raw` | `…` | `code` ← `extras.raw.code`; `endsLine` (it may hold a command that reads to the end of the line, `a`, `r`, `w`…; a newline is a valid separator anyway) | the code as typed |
 
-Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs, addressSpecs)`).
+Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs, extraSpecs)`). [fromScript.md](fromScript.md) builds blocks with the same keys and field names.

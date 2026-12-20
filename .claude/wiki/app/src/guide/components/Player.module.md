@@ -28,7 +28,7 @@ Styles for [Player.md](Player.md). Tokens: [../../theme.md](../../theme.md).
 | `.controls` | wrapping row, gap 6, top border `--rule`, padding-top 10 |
 | `.dots` | wrapping row of 7px circles `--rule`; `.on` `--signal` |
 | `.failed` | `--graphite`, 14px |
-| `.try` | layout of the "Vyzkoušet" Button: pushed right (`margin-left: auto`) |
+| `.try` | layout of the "Do skládačky" PuzzleButton: pushed right (`margin-left: auto`), the "Vyzkoušet v debuggeru" TryButton follows it; the look is the soft Button's |
 | `.flight` | the flying copy (in `<body>`): fixed, z-index 50, padding 3×8, radius 6, `--signal-soft` + `--signal`, mono 500 13px, `white-space: pre`, no pointer events, blue shadow |
 
 - Up to 900px: `.cols` one column (input, pattern/hold, output under each other), `.arrow` rotated 90° (points down), `.lines` without min-height.

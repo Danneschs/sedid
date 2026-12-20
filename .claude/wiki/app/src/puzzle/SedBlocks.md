@@ -1,13 +1,13 @@
 # src/puzzle/SedBlocks.ts
 
-The only module that talks to Blockly (`blockly/core`, no library blocks). Turns [blockSpecs.md](blockSpecs.md) (commands and address blocks) into Blockly blocks, a code generator, a toolbox and a theme.
+The only module that talks to Blockly (`blockly/core`, no library blocks). Turns [blockSpecs.md](blockSpecs.md) (commands and extra blocks: addresses, custom code) into Blockly blocks, a code generator, a toolbox and a theme.
 
 ## Side effects on import
 - Creates `sedBlocks` (below), which registers the generator code of all blocks. The block definitions (`Blockly.Blocks`) and Blockly's locale are set later by `setLanguage`, because they carry texts.
 
 ## Imports
 - `blockly/msg/cs` and `blockly/msg/en`: Blockly's own texts (context menu, trash can), private `BLOCKLY_MSG: Record<Lang, unknown>`; these come from Blockly, not from [../cs.md](../cs.md) / [../en.md](../en.md).
-- `texts`, `type Lang` from [../shared/lang.md](../shared/lang.md); `loadFiles` from [../shared/session.md](../shared/session.md); `menuOptions` from [fieldMenus.md](fieldMenus.md); `FLAGS_FIELD` from [FlagsField.md](FlagsField.md) (the import registers the field).
+- `texts`, `type Lang` from [../shared/lang.md](../shared/lang.md); `blockType`, `BODY_INPUT` from [blockSpec.md](blockSpec.md); `type PuzzleOptions` from [sedCommand.md](sedCommand.md); `loadFiles` from [../shared/session.md](../shared/session.md); `menuOptions` from [fieldMenus.md](fieldMenus.md); `FLAGS_FIELD` from [FlagsField.md](FlagsField.md) (the import registers the field).
 
 ## Private
 - `PaletteFlyout extends Blockly.VerticalFlyout` — the block box:
@@ -19,10 +19,8 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `CODE_CLASS = 'sedCode'` — CSS class of the command code label; styled in [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md).
 - `NAME_CLASS = 'sedName'` — CSS class of the command name label; styled there too.
 - `SEPARATOR` — `field_label` JSON `│` with class `sedSeparator`, between the command code and the name.
-- `BODY_INPUT = 'BODY'` — name of the statement input of a `body` block.
-- `blockType(key)` = `` `sed_${key}` `` (key = command or address kind) — the only place block type names are made.
-- `ADDRESS_GROUP: Group = 'struct'` — palette group of the address blocks (they hold blocks like `{ }`: same color, listed right before `{`).
-- `type Entry` — one puzzle block: `key` (command or address kind), `spec`, `group`, `name(t)`, `explain(t)` (commands: `commandName`/`commandExplain`; addresses: `t.puzzle.addresses[kind].name/explain`).
+- `EXTRA_GROUP: Group = 'struct'` — palette group of the extra blocks (addresses hold blocks like `{ }`, custom code is script structure: same color, listed right before `{`).
+- `type Entry` — one puzzle block: `key` (command or extra kind), `spec`, `group`, `name(t)`, `explain(t)` (commands: `commandName`/`commandExplain`; extra blocks: `t.puzzle.extras[kind].name/explain`).
 - `codeLabel(text)` — `field_label` JSON with class `sedCode` (command code, closing `}`).
 - `MenuField extends Blockly.FieldDropdown` — dropdown that keeps any text value, also one missing from its menu: Blockly loads a stack (undo, paste, duplicate) from the top, so `b end` gets its value before the `:end` block below it exists (a plain dropdown would reject it and fall back to the first item).
   - `doClassValidation_(value)` — a string is accepted as is, anything else → `null`;
@@ -36,8 +34,8 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - `"file"`: `MENU_FIELD` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
 ## `class SedBlocks`
-- `constructor(specs: Partial<Record<Command, BlockSpec>>, addresses: Partial<Record<AddressKind, BlockSpec>> = {})`:
-  - private `blocks: Entry[]`: per group in `palette` order ([../shared/sed/commands.md](../shared/sed/commands.md)) the commands that have a spec, with the address entries first in `ADDRESS_GROUP`;
+- `constructor(specs: Partial<Record<Command, BlockSpec>>, extras: Partial<Record<ExtraKind, BlockSpec>> = {})`:
+  - private `blocks: Entry[]`: per group in `palette` order ([../shared/sed/commands.md](../shared/sed/commands.md)) the commands that have a spec, with the extra entries first in `EXTRA_GROUP`;
   - `registerCode` for each;
   - builds `toolbox`;
   - sets the generator's `scrub_`: appends the next block in the stack (unless `thisOnly`), separated by `;`, or by nothing when the code already ends with `\n` (an `endsLine` command). E.g. `s/a/b/;a text\np`.
@@ -58,11 +56,11 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - With `spec.body`: `message1` = `input_statement` `BODY`, `message2` = `codeLabel('}')` (closing row).
   - `Blockly.Blocks[type] = { init() { jsonInit(json); setValidator(p.validate) on each param that has one } }` (only text params have one).
 - private `registerCode(entry)` (no texts, once in the constructor):
-  - `generator.forBlock[type]` = reads every param field by key (`getFieldValue(key)`), body = `statementToCode(block, 'BODY')` (or `""`), returns `spec.code(values, body)` + `\n` when `spec.endsLine`.
+  - `generator.forBlock[type]` = reads every param field by key (`getFieldValue(key)`), body = `statementToCode(block, BODY_INPUT)` (or `""`), returns `spec.code(values, body)` + `\n` when `spec.endsLine`.
 
 ## Other exports
 - `BLOCK_SCALE = 1.1` — fixed zoom of the block box and starting zoom of the canvas.
-- `sedBlocks = new SedBlocks(blockSpecs, addressSpecs)` — the instance used by the app.
-- `shellCommand(script: string): string` — `sed '<script>'` with every `'` replaced by `'\''`.
+- `sedBlocks = new SedBlocks(blockSpecs, extraSpecs)` — the instance used by the app.
+- `shellCommand(script: string, options?: PuzzleOptions): string` — `sed [-n ][-E ]'<script>'` (`-n` when `options.quiet`, `-E` when `options.extended`) with every `'` replaced by `'\''`.
 
-Used by [BlocklyWorkspace.md](BlocklyWorkspace.md) (`BLOCK_SCALE`, `sedBlocks.setLanguage()`, `toolbox`, `plugins`, `grid()`, `theme()`, `script()`, `paletteWidth()`, `setPaletteWidth()`) and [../pages/PuzzleModal.md](../pages/PuzzleModal.md) (`shellCommand`).
+Used by [BlocklyWorkspace.md](BlocklyWorkspace.md) (`BLOCK_SCALE`, `sedBlocks.setLanguage()`, `toolbox`, `plugins`, `grid()`, `theme()`, `script()`, `paletteWidth()`, `setPaletteWidth()`) [../pages/PuzzleModal.md](../pages/PuzzleModal.md) (`shellCommand`) and the tests [fromScript.test](../../tests/fromScript.test.md) (`sedBlocks`, `shellCommand`), [sedBlocks.test](../../tests/sedBlocks.test.md).

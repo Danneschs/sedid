@@ -14,5 +14,5 @@ The UI language: which texts ([../cs.md](../cs.md) or [../en.md](../en.md)) the 
 | `useLang()` | `useContext(LangContext)`: current language and its setter (navbar switch, puzzle) |
 | `useTexts(): Texts` | `texts[lang]` of the context: the texts every component reads |
 
-- Users of `useTexts`: [Grid](../Grid.md), all pages in `pages/`, the debugger components, the guide components (`GuideMenu`, `LessonBody`, `Player`), [StepExplain](components/StepExplain.md), [TryButton](components/TryButton.md). Users of `useLang`: [Grid](../Grid.md), [PuzzleModal](../pages/PuzzleModal.md). `texts`/`Lang` also used by [SedBlocks](../puzzle/SedBlocks.md) and [BlocklyWorkspace](../puzzle/BlocklyWorkspace.md) (type).
+- Users of `useTexts`: [Grid](../Grid.md), all pages in `pages/`, the debugger components, the guide components (`GuideMenu`, `LessonBody`, `Player`), [StepExplain](components/StepExplain.md), [TryButton](components/TryButton.md), [PuzzleButton](components/PuzzleButton.md). Users of `useLang`: [Grid](../Grid.md), [PuzzleModal](../pages/PuzzleModal.md). `texts`/`Lang` also used by [SedBlocks](../puzzle/SedBlocks.md) and [BlocklyWorkspace](../puzzle/BlocklyWorkspace.md) (type).
 - Components still get no app state through props; reading texts via `useTexts()` is the one context they use.

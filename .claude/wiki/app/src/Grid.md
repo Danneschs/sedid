@@ -6,15 +6,17 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
 - State `modal: ModalId | null` ([routes.md](routes.md)) — at most one modal open; `close()` → `null`.
 - Texts from `useTexts()`, language from `useLang()` ([shared/lang.md](shared/lang.md)); `cs.x` below = key `x` of the current texts.
 - State `scheme: ColorScheme`, initially [currentScheme](shared/colorScheme.md)`()`; `toggleScheme(e)` switches dark ↔ light with `setScheme(next, from, update)`: `from` = the middle of the clicked switch (the new colors spread from it), `update` sets the state inside `flushSync`, so the switch's icon is drawn already in the new colors.
-- State `puzzleUsed` (initially `false`): set when "Skládačka" is clicked; from then on the puzzle stays mounted, so its window can animate closing.
+- State `puzzleUsed` (initially `false`): set when "Skládačka" is clicked or by `openPuzzle`; from then on the puzzle stays mounted, so its window can animate closing.
+- State `incoming: PuzzleIncoming | null` ([pages/PuzzleModal.md](pages/PuzzleModal.md)): the last command sent to the puzzle from a page; a new object makes the puzzle turn it into blocks.
+- `openPuzzle(command)`: sets `incoming = { command }` (a new object each call), `puzzleUsed = true` and `modal = 'puzzle'`. Provided to the pages through [OpenPuzzleContext](shared/openPuzzle.md).
 - Renders `.frame`:
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").
     - `<nav aria-label={cs.nav.label}>` (centered in the bar): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`; `pointerenter` and `focus` start `loadPuzzle()`, errors ignored, so the click usually finds the code loaded).
     - In `.end`, first the language switch: [Segmented](shared/components/ui/Segmented.md) with `label` `cs.lang.label` ("Jazyk"), options `LANGS` labelled `cs.lang.cs` / `cs.lang.en` ("CZ" / "EN"), `value` = current language, `onChange` = `setLang` (saved to localStorage, all texts switch at once).
     - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): color scheme switch (dark: `sun` "Světlý režim" = `cs.nav.toLight`; light: `moon` "Tmavý režim" = `cs.nav.toDark`; click → `toggleScheme`), `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
-  - `.page` > `<Outlet />` — the page of the current route.
-  - Modal sections, `onClose = close`: [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md) with `open={modal === id}`; [PuzzleModal](pages/PuzzleModal.md) mounted once `puzzleUsed` (with `open={modal === 'puzzle'}`), inside `<Suspense fallback={<PuzzleNotice open={modal === 'puzzle'} />}>` (loading text).
+  - `.page` > `<OpenPuzzleContext value={openPuzzle}>` > `<Outlet />` — the page of the current route.
+  - Modal sections, `onClose = close`: [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md) with `open={modal === id}`; [PuzzleModal](pages/PuzzleModal.md) mounted once `puzzleUsed` (with `open={modal === 'puzzle'}` and `incoming`), inside `<Suspense fallback={<PuzzleNotice open={modal === 'puzzle'} />}>` (loading text).
 
 ## Lazy puzzle
 The puzzle's code (Blockly with its Czech and English messages, ~810 kB minified) is a separate chunk, so the rest of the app loads without it ([../vite.config.md](../vite.config.md)).
