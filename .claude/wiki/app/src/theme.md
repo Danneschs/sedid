@@ -32,7 +32,7 @@ Global stylesheet: design tokens, fonts, reset. Imported once by [main.md](main.
 | accent | `--signal #1d4ea0` · `--signal-soft #e3ebf8` · `--stop #c8432c` |
 | guide (colors of the approved mockup) | `--out-bg #f1f8f3` · `--out-ink #1f5c36` · `--diff-removed #fde7a6` · `--diff-added #c9f0d3` · `--remember-bg #fff8e6` |
 | glass (white) | `--glass-from rgb(255 255 255 / 0.62)` · `--glass-to … / 0.38` · `--glass-edge … / 0.9` · `--glass-disc … / 0.55` · `--glass-rim … / 0.7` |
-| other | `--term-bg #16191f` · `--shadow-zone 0 1px 2px rgb(22 25 31 / 0.08)` · `color-scheme: light` |
+| other | `--term-bg #16191f` · `--term-edge transparent` · `--shadow-zone 0 1px 2px rgb(22 25 31 / 0.08)` · `color-scheme: light` |
 
 ## Global rules
 - `box-sizing: border-box` everywhere; `html, body, #root { height: 100% }`; `body { margin: 0; background: var(--paper) }`.
