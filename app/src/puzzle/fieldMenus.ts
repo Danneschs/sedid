@@ -1,5 +1,8 @@
-/** s flags the puzzle offers, in the order they are written (I and M are the same as i and m; w needs a file). */
-export const FLAGS = ["g", "i", "p", "m", "e"] as const;
+/**
+ * s flags the puzzle offers, in the order they are written: e before p, so p prints the command's output (I and M
+ * are the same as i and m; w needs a file).
+ */
+export const FLAGS = ["g", "i", "m", "e", "p"] as const;
 
 /** One s flag the puzzle offers. */
 export type Flag = (typeof FLAGS)[number];

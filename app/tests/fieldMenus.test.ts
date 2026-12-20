@@ -17,6 +17,10 @@ describe("formatFlags", () => {
 		expect(formatFlags([], "0")).toBe("");
 		expect(formatFlags(parseFlags("Mge3").flags, "3")).toBe("gme3");
 	});
+
+	it("writes e before p, so the line is printed after the command ran (as the sed manual advises)", () => {
+		expect(formatFlags(["p", "e"], "")).toBe("ep");
+	});
 });
 
 describe("menuOptions", () => {

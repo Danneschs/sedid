@@ -71,6 +71,8 @@ export class FlagsField extends Blockly.Field<string> {
 					number.value,
 				),
 			);
+			// The box shows the number as kept: 0 and leading zeros are dropped.
+			number.value = parseFlags(this.getValue() ?? "").nth;
 		});
 		return box;
 	}
@@ -85,4 +87,5 @@ function row(control: HTMLInputElement, code: string, text: string) {
 	return label;
 }
 
-Blockly.fieldRegistry.register(FLAGS_FIELD, FlagsField);
+// Overriding allowed: Vite's hot reload runs this module again.
+Blockly.registry.register(Blockly.registry.Type.FIELD, FLAGS_FIELD, FlagsField, true);
