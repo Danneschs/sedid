@@ -13,7 +13,7 @@ Takes a sed command line apart for the puzzle: the script and the two options th
   - arguments, left to right:
     - `--` → when no `-e` script was seen, the next argument is the script (if none yet); stops reading;
     - `--expression=X` / `--expression X` → script `X` (missing → `""`);
-    - an option in `DROPPED` (`-s`, `-u`, `--separate`, `--unbuffered`, `--debug`, also a letter `s`/`u` inside a cluster) → pushed to `dropped` and left out;
+    - an option in `DROPPED` (`-s`, `-u`, `--separate`, `--unbuffered`, `--debug`, also a letter `s`/`u` inside a cluster) → added to `dropped` once and left out;
     - other `--long`: `--quiet`, `--silent` → quiet; `--regexp-extended` → extended; anything else → `{ refusal: "option", option: <arg> }`;
     - `-xyz` (a cluster, length > 1): `n` → quiet, `E` or `r` → extended, `e` → the rest of the cluster, or the next argument, is a script (ends the cluster); any other letter → `{ refusal: "option", option: "-<letter>" }`;
     - any other argument (also a lone `-`): the first one is the script while no `-e` script was seen; the rest are files and are dropped (the puzzle runs on the debugger's tabs).
@@ -21,6 +21,6 @@ Takes a sed command line apart for the puzzle: the script and the two options th
 
 ## Private
 - `LONG: Record<string, string>` — `--quiet`/`--silent` → `n`, `--regexp-extended` → `E`.
-- `DROPPED: Set<string>` — `-s`, `-u`, `--separate`, `--unbuffered`, `--debug`: options that do not change what the script does to a line (`-s` only restarts line numbers per file), so the puzzle leaves them out and names them.
+- `DROPPED: Set<string>` — `-s`, `-u`, `--separate`, `--unbuffered`, `--debug`: options that do not change what the script does to a line (`-s` treats each file apart, its line numbers and `$`; the puzzle's command runs on one file), so the puzzle leaves them out and names them.
 
 Used by [../pages/PuzzleModal.md](../pages/PuzzleModal.md) (`toBlocks`) and [fromScript.test](../../tests/fromScript.test.md).
