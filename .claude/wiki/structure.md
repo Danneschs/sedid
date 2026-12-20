@@ -108,7 +108,7 @@ app/
     session.test.ts              localStorage and share link cases (Vitest)
     complete.test.ts             Tab completion cases (Vitest)
     fieldMenus.test.ts           parseFlags, formatFlags, menuOptions cases (Vitest)
-    sedBlocks.test.ts            select fields keep their values when a stack is loaded (headless Blockly, Vitest)
+    sedBlocks.test.ts            headless Blockly: address block code, select fields keep their values when a stack is loaded (Vitest)
   src/
     main.tsx                     bootstrap: theme.css + <LangProvider><HashRouter><App/> in StrictMode, share link decoding
     App.tsx                      all routes inside Grid
@@ -147,7 +147,7 @@ app/
         commands.ts              sed commands by group, Group/Command types, lookups
     puzzle/                      Skládačka section only
       blockSpec.ts               types of a block spec (params, code), defineBlock helper
-      blockSpecs.ts              the one table of puzzle commands (all 34)
+      blockSpecs.ts              the one table of puzzle commands (all 34) and the address blocks (line, range, pattern, last)
       fieldMenus.ts              s flags text (parseFlags, formatFlags) and dropdown options (menuOptions)
       FlagsField.ts / .module.css  Blockly field: s flags popup with checkboxes and the occurrence number
       SedBlocks.ts               class wrapping Blockly: registers generator + blocks per language (setLanguage), toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand

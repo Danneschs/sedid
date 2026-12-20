@@ -1,6 +1,6 @@
 # src/puzzle/blockSpecs.ts
 
-The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) and [../en.md](../en.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Labels are [ParamLabel](blockSpec.md) functions `(t) => t.argLabels.…`, so blocks take the current language's texts. Types: [blockSpec.md](blockSpec.md).
+The single table of commands the puzzle offers: all 34 commands of [../shared/sed/commands.md](../shared/sed/commands.md), plus the address blocks (`addressSpecs`). Adding a command = one entry here plus its texts in [../cs.md](../cs.md) and [../en.md](../en.md) (`commands`, `argLabels`, `guide.reference.syntax`; optionally `guide.reference.examples`). Labels are [ParamLabel](blockSpec.md) functions `(t) => t.argLabels.…`, so blocks take the current language's texts. Types: [blockSpec.md](blockSpec.md).
 
 ## Private helpers
 | Helper | Behavior |
@@ -8,6 +8,10 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 | `escapePart(text)` | `/` → `\/`, newline → `\n` (GNU sed reads `\n` as newline). Backslashes not escaped: the user writes regex syntax |
 | `escapeChars(text)` | for `y`: doubles `\` first (characters are literal), then `escapePart` |
 | `keepDigits(text)` | keeps only digits |
+| `keepLine(text)` | `keepDigits`, then leading zeros removed (line `0` is a sed error) |
+| `keepLineOrLast(text)` | `$` when the text holds a `$`, else `keepLine` |
+| `withEnd(from, to)` | `from,to`, or `from` when `to` is `""` |
+| `wrap(address, body)` | `<address>{<body>}`: braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
 | `keepLabel(text)` | removes whitespace and `;` (they end a label in GNU sed) |
 | `withArg(cmd, arg)` | `cmd arg`, or just `cmd` when `arg` is `""` |
 | `plain(cmd)` | spec without params, code = `cmd` |
@@ -32,8 +36,21 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 | `r` `R` | `file` (helper `file`, `"file"`: picked from the debugger's files) | yes | `r vstup.txt` |
 | `w` `W` | `file` (helper `file`, `"text"`: typed) | yes | `w out.txt` |
 | `e` | `command` | yes | `e` (runs the pattern space as a command) / `e date` |
-| `{` | none, `body: true` | — | `{<body>}`, e.g. `{s/a/b/;p}` |
+| `{` | none, `body: true` | — | `wrap("", body)` = `{<body>}`, e.g. `{s/a/b/;p}` |
 | `#` | `text` | yes | `# text` — the space keeps `#n` on the first line from acting as `-n` |
 | `v` | `version` (keeps digits and `.`) | — | `v` / `v 4.2` |
 
-Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs)`).
+## Export `type AddressKind`
+`keyof Texts["puzzle"]["addresses"]` = `line | range | pattern | last`; the texts of each kind (name, tooltip, field labels) are `cs.puzzle.addresses[kind]`.
+
+## Export `addressSpecs`
+`{ … } satisfies Record<AddressKind, BlockSpec>`. Every entry has `body: true`: the blocks inside run only on the lines the address picks. An empty field leaves the address out (the block then only groups, like `{ }`).
+
+| Kind | codeLabel | Params (key, initial, validate) | Code |
+|---|---|---|---|
+| `line` | `N` | `n` ← `addresses.line.number`, `"1"`, `keepLine` | `wrap(n, body)`, e.g. `3{s/a/b/;p}` |
+| `range` | `N,M` | `from` ← `addresses.range.from`, `"1"`, `keepLine`; `to` ← `addresses.range.to`, `"$"`, `keepLineOrLast` | `wrap(from && withEnd(from, to), body)`: `2,${q}`; no `from` → `{…}`; no `to` → `2{…}` |
+| `pattern` | `/…/` | `pattern` ← `addresses.pattern.pattern` | `wrap(pattern && /<escapePart(pattern)>/, body)`, e.g. `/a\/b/{d}` |
+| `last` | `$` | none | `wrap("$", body)` |
+
+Used by [SedBlocks.md](SedBlocks.md) (`sedBlocks = new SedBlocks(blockSpecs, addressSpecs)`).

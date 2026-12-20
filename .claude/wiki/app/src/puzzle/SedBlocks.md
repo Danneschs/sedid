@@ -1,6 +1,6 @@
 # src/puzzle/SedBlocks.ts
 
-The only module that talks to Blockly (`blockly/core`, no library blocks). Turns [blockSpecs.md](blockSpecs.md) into Blockly blocks, a code generator, a toolbox and a theme.
+The only module that talks to Blockly (`blockly/core`, no library blocks). Turns [blockSpecs.md](blockSpecs.md) (commands and address blocks) into Blockly blocks, a code generator, a toolbox and a theme.
 
 ## Side effects on import
 - Creates `sedBlocks` (below), which registers the generator code of all blocks. The block definitions (`Blockly.Blocks`) and Blockly's locale are set later by `setLanguage`, because they carry texts.
@@ -20,7 +20,9 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `NAME_CLASS = 'sedName'` — CSS class of the command name label; styled there too.
 - `SEPARATOR` — `field_label` JSON `│` with class `sedSeparator`, between the command code and the name.
 - `BODY_INPUT = 'BODY'` — name of the statement input of a `body` block.
-- `blockType(command)` = `` `sed_${command}` `` — the only place block type names are made.
+- `blockType(key)` = `` `sed_${key}` `` (key = command or address kind) — the only place block type names are made.
+- `ADDRESS_GROUP: Group = 'struct'` — palette group of the address blocks (they hold blocks like `{ }`: same color, listed right before `{`).
+- `type Entry` — one puzzle block: `key` (command or address kind), `spec`, `group`, `name(t)`, `explain(t)` (commands: `commandName`/`commandExplain`; addresses: `t.puzzle.addresses[kind].name/explain`).
 - `codeLabel(text)` — `field_label` JSON with class `sedCode` (command code, closing `}`).
 - `MenuField extends Blockly.FieldDropdown` — dropdown that keeps any text value, also one missing from its menu: Blockly loads a stack (undo, paste, duplicate) from the top, so `b end` gets its value before the `:end` block below it exists (a plain dropdown would reject it and fall back to the first item).
   - `doClassValidation_(value)` — a string is accepted as is, anything else → `null`;
@@ -34,33 +36,33 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - `"file"`: `MENU_FIELD` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
 ## `class SedBlocks`
-- `constructor(specs: Partial<Record<Command, BlockSpec>>)`:
-  - private `specs` (kept for `setLanguage`) and `commands`: commands that have a spec, in `palette` order ([../shared/sed/commands.md](../shared/sed/commands.md));
+- `constructor(specs: Partial<Record<Command, BlockSpec>>, addresses: Partial<Record<AddressKind, BlockSpec>> = {})`:
+  - private `blocks: Entry[]`: per group in `palette` order ([../shared/sed/commands.md](../shared/sed/commands.md)) the commands that have a spec, with the address entries first in `ADDRESS_GROUP`;
   - `registerCode` for each;
   - builds `toolbox`;
   - sets the generator's `scrub_`: appends the next block in the stack (unless `thisOnly`), separated by `;`, or by nothing when the code already ends with `\n` (an `endsLine` command). E.g. `s/a/b/;a text\np`.
   - sets `generator.INDENT = ''`: inner blocks of `{ }` are not indented.
-- `setLanguage(lang: Lang)` — does nothing when `lang` is the current one (private `lang`, initially unset); otherwise `Blockly.setLocale(BLOCKLY_MSG[lang])` and `defineBlock` for every command with `texts[lang]`. Must run before a workspace is injected ([BlocklyWorkspace.md](BlocklyWorkspace.md) does). Definitions are global in Blockly, so it affects blocks created afterwards only.
-- `readonly toolbox: ToolboxInfo` — `{ kind: 'flyoutToolbox', contents: [{ kind: 'block', type: blockType(cmd) }, …] }`.
+- `setLanguage(lang: Lang)` — does nothing when `lang` is the current one (private `lang`, initially unset); otherwise `Blockly.setLocale(BLOCKLY_MSG[lang])` and `defineBlock` for every entry with `texts[lang]`. Must run before a workspace is injected ([BlocklyWorkspace.md](BlocklyWorkspace.md) does). Definitions are global in Blockly, so it affects blocks created afterwards only.
+- `readonly toolbox: ToolboxInfo` — `{ kind: 'flyoutToolbox', contents: [{ kind: 'block', type: blockType(key) }, …] }` in `blocks` order.
 - `readonly plugins` — `{ flyoutsVerticalToolbox: PaletteFlyout }`, inject option `plugins`.
 - `paletteWidth(workspace: WorkspaceSvg): number` — current block box width in px.
 - `setPaletteWidth(workspace: WorkspaceSvg, width: number)` — sets `fixedWidth` and calls `reflow()`.
 - `grid()` — inject option `grid`: `{ spacing: 24, length: 3, colour: --rule-strong, snap: false }` (small crosses on the canvas only, not in the flyout); tokens read on each call.
 - `theme(): Blockly.Theme` — reads the tokens via `token()` on every call (each new workspace) and returns `Blockly.Theme.defineTheme('sedid', …)`, so the puzzle follows the current color scheme ([../shared/colorScheme.md](../shared/colorScheme.md)); not cached. The navbar switch is unreachable while the puzzle modal is open.
-  - `blockStyles`: one style per group that has blocks (style name = `Group`), `colourPrimary` = token `--g-<group>`. Only used groups, because Blockly rejects an empty color (a group without a token).
+  - `blockStyles`: one style per group that has blocks (from `blocks`) (style name = `Group`), `colourPrimary` = token `--g-<group>`. Only used groups, because Blockly rejects an empty color (a group without a token).
   - `componentStyles`: workspace bg `--surface`, flyout bg `--sunken` (opacity 1), scrollbar `--rule-strong` (all scrollbars are hidden by CSS in [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md)).
   - `fontStyle`: family `--font-ui`, weight 500, size 11.
 - `script(workspace: Blockly.Workspace): string` — `workspaceToCode(...).trim()`: top-level stacks on separate lines (Blockly joins them with `\n`), `""` for an empty workspace; disabled blocks skipped by Blockly.
-- private `defineBlock(command, spec, lang)` (`t = texts[lang]`):
-  - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(command)`, `SEPARATOR`, a `field_label` with `commandName(command, t)` and class `sedName`, then `paramField(key, p, t)` per param (`name` = param key) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `groupOf(command)`; `tooltip` = `<command>: <commandExplain(command, t)>`.
+- private `defineBlock(entry, lang)` (`t = texts[lang]`, `code = spec.codeLabel ?? key`):
+  - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(code)`, `SEPARATOR`, a `field_label` with `name(t)` and class `sedName`, then `paramField(key, p, t)` per param (`name` = param key) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `group`; `tooltip` = `<code>: <explain(t)>`.
   - With `spec.body`: `message1` = `input_statement` `BODY`, `message2` = `codeLabel('}')` (closing row).
   - `Blockly.Blocks[type] = { init() { jsonInit(json); setValidator(p.validate) on each param that has one } }` (only text params have one).
-- private `registerCode(command, spec)` (no texts, once in the constructor):
+- private `registerCode(entry)` (no texts, once in the constructor):
   - `generator.forBlock[type]` = reads every param field by key (`getFieldValue(key)`), body = `statementToCode(block, 'BODY')` (or `""`), returns `spec.code(values, body)` + `\n` when `spec.endsLine`.
 
 ## Other exports
 - `BLOCK_SCALE = 1.1` — fixed zoom of the block box and starting zoom of the canvas.
-- `sedBlocks = new SedBlocks(blockSpecs)` — the instance used by the app.
+- `sedBlocks = new SedBlocks(blockSpecs, addressSpecs)` — the instance used by the app.
 - `shellCommand(script: string): string` — `sed '<script>'` with every `'` replaced by `'\''`.
 
 Used by [BlocklyWorkspace.md](BlocklyWorkspace.md) (`BLOCK_SCALE`, `sedBlocks.setLanguage()`, `toolbox`, `plugins`, `grid()`, `theme()`, `script()`, `paletteWidth()`, `setPaletteWidth()`) and [../pages/PuzzleModal.md](../pages/PuzzleModal.md) (`shellCommand`).
