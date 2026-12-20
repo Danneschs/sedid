@@ -17,6 +17,8 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `paletteOf(workspace)` — `workspace.getFlyout()` cast to `PaletteFlyout`.
 - `token(name)` — current value of a CSS custom property on `document.documentElement` (trimmed); used by `theme()` and `grid()`.
 - `CODE_CLASS = 'sedCode'` — CSS class of the command code label; styled in [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md).
+- `NAME_CLASS = 'sedName'` — CSS class of the command name label; styled there too.
+- `SEPARATOR` — `field_label` JSON `│` with class `sedSeparator`, between the command code and the name.
 - `BODY_INPUT = 'BODY'` — name of the statement input of a `body` block.
 - `blockType(command)` = `` `sed_${command}` `` — the only place block type names are made.
 - `codeLabel(text)` — `field_label` JSON with class `sedCode` (command code, closing `}`).
@@ -40,7 +42,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - `fontStyle`: family `--font-ui`, weight 500, size 11.
 - `script(workspace: Blockly.Workspace): string` — `workspaceToCode(...).trim()`: top-level stacks on separate lines (Blockly joins them with `\n`), `""` for an empty workspace; disabled blocks skipped by Blockly.
 - private `defineBlock(command, spec, lang)` (`t = texts[lang]`):
-  - Block JSON generated from the spec: `message0` = `commandName(command, t) %1 <p.label(t)> %2 <p.label(t)> %3 …`; `args0` = `codeLabel(command)`, then one `field_input` per param (`name` = param key, `text` = `initial ?? ''`, spellcheck off); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `groupOf(command)`; `tooltip` = `<command>: <commandExplain(command, t)>`.
+  - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(command)`, `SEPARATOR`, a `field_label` with `commandName(command, t)` and class `sedName`, then one `field_input` per param (`name` = param key, `text` = `initial ?? ''`, spellcheck off) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `groupOf(command)`; `tooltip` = `<command>: <commandExplain(command, t)>`.
   - With `spec.body`: `message1` = `input_statement` `BODY`, `message2` = `codeLabel('}')` (closing row).
   - `Blockly.Blocks[type] = { init() { jsonInit(json); setValidator(p.validate) on each param that has one } }`.
 - private `registerCode(command, spec)` (no texts, once in the constructor):
