@@ -18,17 +18,29 @@ type FileTabsProps = {
 	onRemove?: (name: string) => void;
 	/** Renames a file; a returned error code is shown under the tab and the field stays open. */
 	onRename?: (name: string, next: string) => FileNameError | null;
+	/** Files picked on the computer ("Open"). */
+	onOpen?: (files: File[]) => void;
 };
 
 /** Lines as sed sees them: a final newline ends the last line, it does not start a new one. */
 const lineCount = (text: string) => (text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0));
 
 /**
- * Virtual files in tabs with an editor. A double click or Enter on a tab opens a field for its new name (Enter
+ * Virtual files in tabs with an editor; "Open" picks files on the computer for onOpen. A double click or Enter on a tab opens a field for its new name (Enter
  * confirms, Esc or leaving the field cancels); × removes the file. The editor is a plain textarea over an underlay
  * that draws line numbers and the highlighted line; both use the same font and line height, so they stay aligned.
  */
-export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, onRemove, onRename }: FileTabsProps) {
+export function FileTabs({
+	files,
+	active,
+	highlight,
+	onSelect,
+	onChange,
+	onAdd,
+	onRemove,
+	onRename,
+	onOpen,
+}: FileTabsProps) {
 	const t = useTexts();
 	const file = files.find((f) => f.name === active) ?? files.at(0);
 	const lines = file ? lineCount(file.text) : 0;
@@ -40,6 +52,7 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 	// Closing the field unmounts it; focus goes back to the tab (under its new name) instead of the page
 	const refocus = useRef<string | null>(null);
 	const errorId = useId();
+	const picker = useRef<HTMLInputElement>(null);
 
 	function close(name: string) {
 		refocus.current = name;
@@ -128,6 +141,20 @@ export function FileTabs({ files, active, highlight, onSelect, onChange, onAdd, 
 				<Button size="sm" icon="plus" title={t.input.addFile} onClick={onAdd}>
 					{t.files.add}
 				</Button>
+				<Button size="sm" icon="open" title={t.input.openFile} onClick={() => picker.current?.click()}>
+					{t.files.open}
+				</Button>
+				<input
+					ref={picker}
+					type="file"
+					multiple
+					hidden
+					onChange={(e) => {
+						onOpen?.([...(e.target.files ?? [])]);
+						// cleared, so picking the same file again fires a change too
+						e.target.value = "";
+					}}
+				/>
 				{file && <span className={s.meta}>{lines ? t.files.lines(lines) : t.files.empty}</span>}
 			</div>
 			{file ? (

@@ -1,5 +1,5 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
-import type { FileNameError } from "./debugger/types";
+import type { FileNameError, OpenRefusal } from "./debugger/types";
 import type { Lesson, RefExample, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
@@ -199,6 +199,7 @@ export const cs = {
 	files: {
 		label: "Soubory",
 		add: "Soubor",
+		open: "Otevřít",
 		lines: (n: number) => `${n} ${plural(n, "řádek", "řádky", "řádků")}`,
 		empty: "prázdný",
 		rename: "Nové jméno souboru",
@@ -208,6 +209,19 @@ export const cs = {
 			slash: "Jméno nesmí obsahovat / ani být . nebo ..",
 			taken: "Soubor s tímto jménem už existuje.",
 		} satisfies Record<FileNameError, string>,
+	},
+
+	// Files opened from the computer: what was not read, and whether to replace tabs of the same name
+	opening: {
+		title: "Otevřít soubory",
+		refused: "Tyto soubory se nenačetly:",
+		refusals: {
+			tooLarge: (mb: number) => `větší než ${mb} MB`,
+			unreadable: () => "prohlížeč je nedokázal přečíst",
+		} satisfies Record<OpenRefusal, (mb: number) => string>,
+		taken: "Soubory s těmito jmény už jsou otevřené. Nahradit jejich obsah?",
+		replace: "Nahradit",
+		keep: "Ponechat původní",
 	},
 
 	toolbar: {
@@ -248,6 +262,7 @@ export const cs = {
 	input: {
 		placeholder: "Napiš text, který má sed zpracovat.",
 		addFile: "Přidat soubor",
+		openFile: "Otevřít soubory z počítače",
 		removeFile: "Odebrat soubor",
 		noFiles: "Zatím tu není žádný soubor.",
 		size: (bytes: number) => `${bytes.toLocaleString("cs")} B`,

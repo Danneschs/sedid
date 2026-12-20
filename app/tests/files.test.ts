@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeFiles, nameError, newFileName } from "../src/debugger/files";
+import { mergeFiles, nameError, newFileName, readFiles } from "../src/debugger/files";
 
 const files = [
 	{ name: "a.txt", text: "" },
@@ -44,5 +44,29 @@ describe("mergeFiles", () => {
 			{ name: "a.txt", text: "edited\n" },
 			{ name: "c.txt", text: "C\n" },
 		]);
+	});
+});
+
+describe("readFiles", () => {
+	it("reads files as text up to the limit and refuses larger and unreadable ones", async () => {
+		const unreadable = new File(["x"], "bad.txt");
+		unreadable.text = () => Promise.reject(new Error("denied"));
+		const list = [
+			new File(["ahoj\n"], "a.txt"),
+			new File(["123456789"], "big.txt"),
+			unreadable,
+			new File(["tooLarge"], "code.txt"),
+		];
+		expect(await readFiles(list, 8)).toEqual({
+			// exactly at the limit is fine, and a text that looks like a refusal code is still a text
+			files: [
+				{ name: "a.txt", text: "ahoj\n" },
+				{ name: "code.txt", text: "tooLarge" },
+			],
+			refused: [
+				{ name: "big.txt", refusal: "tooLarge" },
+				{ name: "bad.txt", refusal: "unreadable" },
+			],
+		});
 	});
 });

@@ -53,6 +53,13 @@ const paths = {
 			<path d="M5 12h14" />
 		</>
 	),
+	open: (
+		<>
+			<path d="M12 15V4" />
+			<path d="M7.5 8.5L12 4l4.5 4.5" />
+			<path d="M5 14v5h14v-5" />
+		</>
+	),
 	copy: (
 		<>
 			<rect x="9" y="9" width="11" height="11" rx="2" />

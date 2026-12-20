@@ -6,6 +6,12 @@ import type { SedFile, Snapshot, Step } from "../shared/sed/types";
 /** Why a file name was refused: blank, not a plain name in /work (slash, "." or ".."), or used by another tab. Texts in cs.files.nameErrors. */
 export type FileNameError = "empty" | "slash" | "taken";
 
+/** Why a file opened from the computer was not read: over the size limit, or the browser could not read it. Texts in cs.opening.refusals. */
+export type OpenRefusal = "tooLarge" | "unreadable";
+
+/** Files opened from the computer that the user has to see: `taken` have names of existing tabs and wait for an answer. */
+export type Opening = { taken: SedFile[]; refused: { name: string; refusal: OpenRefusal }[] };
+
 /** A muted line under a run: the step limit or the output cap cut it, or it read no input line. Texts in cs.terminal.notices. */
 export type TerminalNotice = "limit" | "tooLarge" | "noInput";
 
@@ -56,4 +62,6 @@ export type DebuggerView = {
 	busy: boolean;
 	/** null = nothing has run yet. */
 	run: Run | null;
+	/** Files opened from the computer waiting for the user (replace taken names?); null = none. */
+	opening: Opening | null;
 };

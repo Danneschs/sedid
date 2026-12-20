@@ -113,6 +113,7 @@ export const en: Texts = {
 	files: {
 		label: "Files",
 		add: "File",
+		open: "Open",
 		lines: (n: number) => `${n} ${plural(n, "line", "lines")}`,
 		empty: "empty",
 		rename: "New file name",
@@ -121,6 +122,18 @@ export const en: Texts = {
 			slash: "The name must not contain / or be . or ..",
 			taken: "A file with this name already exists.",
 		},
+	},
+
+	opening: {
+		title: "Open files",
+		refused: "These files were not opened:",
+		refusals: {
+			tooLarge: (mb: number) => `larger than ${mb} MB`,
+			unreadable: () => "the browser could not read them",
+		},
+		taken: "Files with these names are already open. Replace their contents?",
+		replace: "Replace",
+		keep: "Keep the current ones",
 	},
 
 	toolbar: {
@@ -159,6 +172,7 @@ export const en: Texts = {
 	input: {
 		placeholder: "Type the text sed should process.",
 		addFile: "Add file",
+		openFile: "Open files from the computer",
 		removeFile: "Remove file",
 		noFiles: "There is no file here yet.",
 		size: (bytes: number) => `${bytes.toLocaleString("en")} B`,

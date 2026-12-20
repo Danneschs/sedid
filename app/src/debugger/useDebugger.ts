@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { record } from "../shared/sed/record";
 import type { Recording, SedFile, StepState } from "../shared/sed/types";
 import { complete } from "./complete";
-import { mergeFiles, nameError, newFileName } from "./files";
-import type { DebuggerView, TerminalEntry } from "./types";
+import { LINK_LIMIT_MB } from "../shared/session";
+import { mergeFiles, nameError, newFileName, readFiles } from "./files";
+import type { DebuggerView, Opening, TerminalEntry } from "./types";
 import { steppingEntry, terminalEntry, toRun } from "./view";
 
 /** Adds x to the list, or removes it when it is there. */
@@ -20,6 +21,7 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 	// --- Files ---
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFile, setActiveFile] = useState(initialFiles[0]?.name ?? "");
+	const [opening, setOpening] = useState<Opening | null>(null);
 
 	// --- Terminal ---
 	const [prompt, setPrompt] = useState("");
@@ -42,6 +44,22 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 	const recording = stepped?.recording;
 	const last = recording ? recording.steps.length - 1 : 0;
 	const run = recording ? toRun(recording, step, breakpoints, expanded) : null;
+
+	/** Adds files as tabs (a tab of the same name takes the new text) and shows the last one. */
+	function addTabs(list: SedFile[]) {
+		if (!list.length) return;
+		setFiles((tabs) => mergeFiles(tabs, [], list));
+		setActiveFile(list[list.length - 1].name);
+	}
+
+	/** Opens files from the computer as tabs; those with names of existing tabs wait in `opening` for onOpenAnswer. */
+	async function openFiles(list: File[]) {
+		// a larger file could not be shared by link or kept in localStorage, and would make the editor slow
+		const { files: opened, refused } = await readFiles(list, LINK_LIMIT_MB * 2 ** 20);
+		const taken = opened.filter((o) => files.some((f) => f.name === o.name));
+		addTabs(opened.filter((o) => !taken.includes(o)));
+		if (taken.length || refused.length) setOpening({ taken, refused });
+	}
 
 	/** Empties the terminal. The run being stepped stays, its entry moves to the top. */
 	function clearTerminal() {
@@ -166,6 +184,7 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 		playing,
 		busy,
 		run,
+		opening,
 	};
 
 	return {
@@ -214,6 +233,12 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 				if (activeFile === name) setActiveFile(next);
 				return null;
 			},
+			onOpen: (list: File[]) => void openFiles(list),
+		},
+		/** The answer to `opening`: replace the tabs of the taken names, or keep them as they are. */
+		onOpenAnswer: (replace: boolean) => {
+			if (replace) addTabs(opening?.taken ?? []);
+			setOpening(null);
 		},
 		onToggleBreakpoint: toggleBreakpoint,
 		onToggleCycle: (cycle: number) => setExpanded(toggle(expanded, cycle)),

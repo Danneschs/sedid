@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { useTexts } from "../shared/lang";
 import { ControlBar } from "../debugger/components/ControlBar";
 import { FileTabs } from "../debugger/components/FileTabs";
+import { OpenFilesDialog } from "../debugger/components/OpenFilesDialog";
 import { Panel } from "../shared/components/ui/Panel";
 import { Program } from "../debugger/components/Program";
 import { StepCard } from "../debugger/components/StepCard";
@@ -108,6 +109,7 @@ function Debugger() {
 					)}
 				</div>
 			</div>
+			<OpenFilesDialog opening={d.view.opening} limitMb={LINK_LIMIT_MB} onAnswer={d.onOpenAnswer} />
 		</div>
 	);
 }
