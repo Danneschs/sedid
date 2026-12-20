@@ -59,6 +59,7 @@ export const en: Texts = {
 
 	placeholder: "Coming soon.",
 	tryInDebugger: "Try in the debugger",
+	toPuzzle: "Open in the puzzle",
 
 	share: {
 		text: "The link opens the debugger with your files and runs your last command there. The data is in the link itself, nothing is sent to any server.",
@@ -296,7 +297,16 @@ export const en: Texts = {
 		copied: "Copied",
 		copyFailed: "The browser did not allow copying. Select the command and copy it by hand (Ctrl+C).",
 		invalid: "sed does not accept this script:",
-		addresses: {
+		options: { quiet: "do not print lines automatically", extended: "extended regular expressions" },
+		import: {
+			open: "From a sed command…",
+			label: "sed command or script",
+			submit: "Turn into blocks",
+			cancel: "Cancel",
+			option: (option: string) => `The puzzle cannot set the option ${option}.`,
+			noScript: "The command has no script.",
+		},
+		extras: {
 			line: {
 				name: "On line",
 				explain: "the blocks inside run only on the line with this number",
@@ -314,6 +324,11 @@ export const en: Texts = {
 				pattern: "Pattern",
 			},
 			last: { name: "On the last line", explain: "the blocks inside run only on the last line" },
+			raw: {
+				name: "Custom code",
+				explain: "a piece of the script that blocks cannot express; written as it is",
+				code: "Code",
+			},
 		},
 		up: "Up",
 		down: "Down",

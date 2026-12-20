@@ -141,6 +141,8 @@ export const cs = {
 	placeholder: "Připravujeme.",
 	/** The TryButton (guide examples, puzzle). */
 	tryInDebugger: "Vyzkoušet v debuggeru",
+	/** Opens a command (guide example, debugger run) in the puzzle as blocks. */
+	toPuzzle: "Do skládačky",
 
 	/** The share modal (navbar link icon). */
 	share: {
@@ -398,8 +400,20 @@ export const cs = {
 		copyFailed: "Prohlížeč kopírování nedovolil. Označ příkaz a zkopíruj ho ručně (Ctrl+C).",
 		/** Before sed's own message (English, from sed) when sed refuses the built script. */
 		invalid: "Tento skript sed nepřijme:",
-		/** Address blocks: name, what they do (tooltip) and their field labels. */
-		addresses: {
+		/** sed options the puzzle sets, after their code (-n, -E). */
+		options: { quiet: "nevypisovat řádky automaticky", extended: "rozšířené regulární výrazy" },
+		/** Turning a sed command into blocks. */
+		import: {
+			open: "Z příkazu sed…",
+			label: "Příkaz sed nebo skript",
+			submit: "Převést na bloky",
+			cancel: "Zrušit",
+			/** The command has an option the puzzle cannot set. */
+			option: (option: string) => `Volbu ${option} skládačka neumí.`,
+			noScript: "V příkazu chybí skript.",
+		},
+		/** Blocks that are not one sed command (addresses, custom code): name, what they do (tooltip), field labels. */
+		extras: {
 			line: { name: "Na řádku", explain: "bloky uvnitř se spustí jen na řádku s tímto číslem", number: "Číslo" },
 			range: {
 				name: "Na řádcích",
@@ -413,6 +427,7 @@ export const cs = {
 				pattern: "Vzor",
 			},
 			last: { name: "Na posledním řádku", explain: "bloky uvnitř se spustí jen na posledním řádku" },
+			raw: { name: "Vlastní kód", explain: "kus skriptu, který bloky neumí; zapíše se tak, jak je", code: "Kód" },
 		},
 		up: "Nahoru",
 		down: "Dolů",

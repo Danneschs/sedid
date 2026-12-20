@@ -5,9 +5,10 @@ import type { Texts } from "../cs";
 import { texts, type Lang } from "../shared/lang";
 import { loadFiles } from "../shared/session";
 import { commandExplain, commandName, groups, palette, type Command, type Group } from "../shared/sed/commands";
-import type { BlockSpec, ParamSpec } from "./blockSpec";
-import { addressSpecs, blockSpecs, type AddressKind } from "./blockSpecs";
+import { blockType, BODY_INPUT, type BlockSpec, type ParamSpec } from "./blockSpec";
+import { extraSpecs, blockSpecs, type ExtraKind } from "./blockSpecs";
 import { menuOptions } from "./fieldMenus";
+import type { PuzzleOptions } from "./sedCommand";
 import { FLAGS_FIELD } from "./FlagsField";
 
 /** Blockly's own texts (context menu, trash can) by UI language. */
@@ -22,16 +23,10 @@ const NAME_CLASS = "sedName";
 /** Label field that sets the command code at the start of a block apart from the command name. */
 const SEPARATOR = { type: "field_label", text: "│", class: "sedSeparator" };
 
-/** Name of the statement input that holds the inner blocks of a `body` block. */
-const BODY_INPUT = "BODY";
+/** Palette group of the extra blocks (addresses hold other blocks like { }, custom code is script structure): its color and place. */
+const EXTRA_GROUP: Group = "struct";
 
-/** Blockly block type of a sed command or an address kind. */
-const blockType = (key: string) => `sed_${key}`;
-
-/** Palette group of the address blocks: they hold other blocks like { }, so they share its color and place. */
-const ADDRESS_GROUP: Group = "struct";
-
-/** One puzzle block: a sed command or an address, with its spec and what the block says about itself. */
+/** One puzzle block: a sed command or an extra block (address, custom code), with its spec and what the block says about itself. */
 type Entry = {
 	/** Command or address kind; the block type is sed_<key>. */
 	key: string;
@@ -144,21 +139,21 @@ export class SedBlocks {
 	readonly toolbox: Blockly.utils.toolbox.ToolboxInfo;
 	/** Inject plugins: the block box with a fixed zoom. */
 	readonly plugins = { flyoutsVerticalToolbox: PaletteFlyout };
-	/** Every block in palette order; the address blocks come first in their group. */
+	/** Every block in palette order; the extra blocks come first in their group. */
 	private readonly blocks: Entry[];
 	private lang?: Lang;
 	private readonly generator = new Blockly.CodeGenerator("sed");
 
-	constructor(specs: Partial<Record<Command, BlockSpec>>, addresses: Partial<Record<AddressKind, BlockSpec>> = {}) {
-		const addressBlocks = Object.entries(addresses).map(([kind, spec]): Entry => ({
+	constructor(specs: Partial<Record<Command, BlockSpec>>, extras: Partial<Record<ExtraKind, BlockSpec>> = {}) {
+		const extraBlocks = Object.entries(extras).map(([kind, spec]): Entry => ({
 			key: kind,
 			spec,
-			group: ADDRESS_GROUP,
-			name: (t) => t.puzzle.addresses[kind as AddressKind].name,
-			explain: (t) => t.puzzle.addresses[kind as AddressKind].explain,
+			group: EXTRA_GROUP,
+			name: (t) => t.puzzle.extras[kind as ExtraKind].name,
+			explain: (t) => t.puzzle.extras[kind as ExtraKind].explain,
 		}));
 		this.blocks = groups.flatMap((g) => [
-			...(g === ADDRESS_GROUP ? addressBlocks : []),
+			...(g === EXTRA_GROUP ? extraBlocks : []),
 			...palette[g]
 				.filter((cmd) => specs[cmd])
 				.map((cmd): Entry => ({
@@ -283,8 +278,9 @@ export class SedBlocks {
 	}
 }
 
-/** Blocks of every command in blockSpecs and every address in addressSpecs. */
-export const sedBlocks = new SedBlocks(blockSpecs, addressSpecs);
+/** Blocks of every command in blockSpecs and every extra block in extraSpecs. */
+export const sedBlocks = new SedBlocks(blockSpecs, extraSpecs);
 
-/** Shell command running the script, with the script in single quotes (an inner ' becomes '\''). */
-export const shellCommand = (script: string) => `sed '${script.replaceAll("'", "'\\''")}'`;
+/** Shell command running the script with the puzzle's options, the script in single quotes (an inner ' becomes '\''). */
+export const shellCommand = (script: string, options?: PuzzleOptions) =>
+	`sed ${options?.quiet ? "-n " : ""}${options?.extended ? "-E " : ""}'${script.replaceAll("'", "'\\''")}'`;

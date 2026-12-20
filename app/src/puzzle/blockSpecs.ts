@@ -129,21 +129,24 @@ export const blockSpecs = {
 	}),
 } satisfies Record<Command, BlockSpec>;
 
-/** Kind of an address block; its texts are puzzle.addresses[kind]. */
-export type AddressKind = keyof Texts["puzzle"]["addresses"];
+/** Kind of a block that is not one sed command (an address or custom code); its texts are puzzle.extras[kind]. */
+export type ExtraKind = keyof Texts["puzzle"]["extras"];
 
-/** Address blocks: the blocks inside run only on the lines the address picks; an empty field leaves the address out. */
-export const addressSpecs = {
+/**
+ * Blocks that are not one sed command. Address blocks: the blocks inside run only on the lines the address picks; an
+ * empty field leaves the address out. raw: a piece of script the blocks cannot express, written as it is.
+ */
+export const extraSpecs = {
 	line: defineBlock({
-		params: { n: { label: (t) => t.puzzle.addresses.line.number, initial: "1", validate: keepLine } },
+		params: { n: { label: (t) => t.puzzle.extras.line.number, initial: "1", validate: keepLine } },
 		body: true,
 		codeLabel: "N",
 		code: (v, body) => wrap(v.n, body),
 	}),
 	range: defineBlock({
 		params: {
-			from: { label: (t) => t.puzzle.addresses.range.from, initial: "1", validate: keepLine },
-			to: { label: (t) => t.puzzle.addresses.range.to, initial: "$", validate: keepLineOrLast },
+			from: { label: (t) => t.puzzle.extras.range.from, initial: "1", validate: keepLine },
+			to: { label: (t) => t.puzzle.extras.range.to, initial: "$", validate: keepLineOrLast },
 		},
 		body: true,
 		codeLabel: "N,M",
@@ -151,10 +154,17 @@ export const addressSpecs = {
 		code: (v, body) => wrap(v.from && withEnd(v.from, v.to), body),
 	}),
 	pattern: defineBlock({
-		params: { pattern: { label: (t) => t.puzzle.addresses.pattern.pattern } },
+		params: { pattern: { label: (t) => t.puzzle.extras.pattern.pattern } },
 		body: true,
 		codeLabel: "/…/",
 		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern)}/`, body),
 	}),
 	last: defineBlock({ params: {}, body: true, codeLabel: "$", code: (_, body) => wrap("$", body) }),
-} satisfies Record<AddressKind, BlockSpec>;
+	// The code ends its line: it may hold a command that does (a, r, w…), and a newline is a valid separator anyway.
+	raw: defineBlock({
+		params: { code: { label: (t) => t.puzzle.extras.raw.code } },
+		endsLine: true,
+		codeLabel: "…",
+		code: (v) => v.code,
+	}),
+} satisfies Record<ExtraKind, BlockSpec>;

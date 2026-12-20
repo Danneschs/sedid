@@ -23,7 +23,7 @@ export type ParamSpec = {
 
 /**
  * Puzzle block of one sed command or address. Name, tooltip and color are not in the spec: a command takes them from
- * shared/sed/commands, an address block from puzzle.addresses in the texts and the { } group (SedBlocks).
+ * shared/sed/commands, an address block from puzzle.extras in the texts and the { } group (SedBlocks).
  */
 export type BlockSpec<P extends string = string> = {
 	/** Fields by key, in command-syntax order (the order they appear on the block). */
@@ -41,3 +41,9 @@ export type BlockSpec<P extends string = string> = {
 
 /** Identity helper: infers the param keys, so `code` gets typed values (v.pattern, not v["PATTERN"]). */
 export const defineBlock = <P extends string>(spec: BlockSpec<P>) => spec;
+
+/** Blockly block type of a sed command or an extra block kind (blockSpecs keys). */
+export const blockType = (key: string) => `sed_${key}`;
+
+/** Name of the statement input that holds the inner blocks of a `body` block. */
+export const BODY_INPUT = "BODY";
