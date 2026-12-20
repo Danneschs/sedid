@@ -52,6 +52,6 @@ Příkazy se spouští ve složce `app/`:
 © 2026 Daniel Sibolerski, Jan Gabriel Feřstek. SEDid je svobodný software pod licencí GNU General Public License verze 3 nebo novější (GPL-3.0-or-later) a je poskytován bez jakékoli záruky. Obsahuje upravený GNU sed 4.9 (© Free Software Foundation). Licence knihoven, fontů a plný text GPL jsou v souboru licenses.txt.
 
 - Plný text licence: [LICENSE](LICENSE).
-- Na webu aplikace: `/licenses.txt` (licence knihoven a fontů, plný text GPL) a `/source.tar.gz` (zdrojový kód nasazené verze).
+- Na webu aplikace, ve stejné složce jako aplikace: `licenses.txt` (licence knihoven a fontů, plný text GPL) a `source.tar.gz` (zdrojový kód nasazené verze).
 - Repozitář: https://github.com/Danneschs/sed-id
 - Jak vznikne upravený sed (`sed.wasm`, `sed.mjs`), viz [GNU sed ve WebAssembly](#gnu-sed-ve-webassembly-sed-wasm).

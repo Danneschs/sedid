@@ -16,7 +16,7 @@ Repo root files:
 
 | File | What |
 |---|---|
-| `README.md` | English readme (link to the Czech one): description, authors, folders, npm commands (incl. what `build` adds to `dist/`), sed-wasm build, license (the same notice as the About modal + links to `LICENSE`, `/licenses.txt`, `/source.tar.gz`, the repo) |
+| `README.md` | English readme (link to the Czech one): description, authors, folders, npm commands (incl. what `build` adds to `dist/`), sed-wasm build, license (the same notice as the About modal + links to `LICENSE`, `licenses.txt` and `source.tar.gz` next to the app, the repo) |
 | `README.cs.md` | the same readme in Czech (link to the English one) |
 | `LICENSE` | GNU GPL v3 text; the repo is GPL-3.0-or-later (required because `sed.wasm` is GPL GNU sed) |
 | `.gitignore` | the only one in the repo, sections: LaTeX build files (`*.aux`, `*.log`, …), app (`node_modules`, `dist`, `dist-ssr`, `*.local`, `npm-debug.log*`), `/sed-wasm/sed-4.9/`, `/.claude/settings.local.json`, editors/OS (`.vscode/*` except `extensions.json`, `.idea`, `.DS_Store`, `*.sw?`) |
@@ -36,7 +36,7 @@ Repo root files:
 | Item | Value |
 |---|---|
 | UI | React 19 (`react`, `react-dom` ^19.3), function components + hooks, `StrictMode` |
-| Routing | `react-router` ^8.5, `BrowserRouter` (real paths, e.g. `/debugger`; the server must answer unknown paths with `index.html`, Vite dev/preview do) |
+| Routing | `react-router` ^8.5, `HashRouter` (routes after `#`, e.g. `…/#/debugger`; the server only gets the app's folder, so no `index.html` fallback; with Vite `base: "./"` the build works in any folder) |
 | Language | TypeScript ~7.0 (`tsc -b`), `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions` |
 | Build/dev | Vite ^8.3 + `@vitejs/plugin-react` |
 | Lint | oxlint (plugins `react`, `typescript`, `oxc`; `react/rules-of-hooks` error, `react/only-export-components` warn); no ESLint. Respects the root `.gitignore` (so `node_modules`, `dist` are skipped) |
@@ -64,9 +64,9 @@ Repo root files:
 - `npm test` → `vitest run` (tests in `app/tests/`).
 - `npm run lint` → `oxlint`.
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
-- `npm run preview` → `vite preview` (serves the build, with `index.html` fallback for deep links).
-- Deploy: static files from `dist/` (incl. `licenses.txt` and `source.tar.gz`, linked from the About modal; GPL requires them next to the app); build from a clean commit so `source.tar.gz` matches the deployed code; the server needs an `index.html` fallback for unknown paths (e.g. nginx `try_files $uri /index.html`).
-- Runtime: `main` (decodes a share link in the hash first) → `LangProvider` → `BrowserRouter` → `App` → `Grid` (navbar with the language switch + `Outlet` + `PuzzleModal` (lazy: separate chunk with Blockly, loaded on first open)/`AboutModal`/`ShareModal`): `/guide/*` → `GuidePage`, `/debugger` → `DebuggerPage`, `*` → redirect to `/debugger`.
+- `npm run preview` → `vite preview` (serves the build).
+- Deploy: static files from `dist/` (incl. `licenses.txt` and `source.tar.gz`, linked from the About modal; GPL requires them next to the app); build from a clean commit so `source.tar.gz` matches the deployed code. Any folder of any static server works (relative asset URLs, routes in the hash); no rewrite rules needed.
+- Runtime: `main` (decodes a share link in the hash first, listens for pasted share links) → `LangProvider` → `HashRouter` → `App` → `Grid` (navbar with the language switch + `Outlet` + `PuzzleModal` (lazy: separate chunk with Blockly, loaded on first open)/`AboutModal`/`ShareModal`): `#/guide/*` → `GuidePage`, `#/debugger` → `DebuggerPage`, `*` → redirect to `#/debugger`.
 
 ### Config and data
 
@@ -82,7 +82,7 @@ Repo root files:
 | Design tokens | `app/src/theme.css` |
 | UI texts, sed command table | `app/src/cs.ts` (Czech, defines `Texts`), `app/src/en.ts` (English) |
 | Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs), `sed-id:command` (the command a share link runs) and `sed-id:lang` (UI language `cs`/`en`), all in [session](app/src/shared/session.md) |
-| Share link | `/debugger#s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
+| Share link | `<app URL>#/debugger?s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |
 
 ### Source tree
@@ -108,7 +108,7 @@ app/
     session.test.ts              localStorage and share link cases (Vitest)
     complete.test.ts             Tab completion cases (Vitest)
   src/
-    main.tsx                     bootstrap: theme.css + <LangProvider><BrowserRouter><App/> in StrictMode
+    main.tsx                     bootstrap: theme.css + <LangProvider><HashRouter><App/> in StrictMode, share link decoding
     App.tsx                      all routes inside Grid
     Grid.tsx / .module.css       app wrapper: navbar (brand, tabs, CZ/EN switch, icons), page (<Outlet/>), modals
     routes.ts                    URL paths of the routed sections, ModalId

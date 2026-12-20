@@ -1,6 +1,6 @@
 # src/shared/LangProvider.tsx
 
-Provider of the UI language for the whole app (separate file from [lang](lang.md) so a `.tsx` exports only a component, per the `only-export-components` lint rule). Mounted by [../main.md](../main.md) around `BrowserRouter`.
+Provider of the UI language for the whole app (separate file from [lang](lang.md) so a `.tsx` exports only a component, per the `only-export-components` lint rule). Mounted by [../main.md](../main.md) around `HashRouter`.
 
 ## `LangProvider({ children })`
 - State `lang`, initialised with [initialLang](lang.md) (saved choice → browser language → `cs`).

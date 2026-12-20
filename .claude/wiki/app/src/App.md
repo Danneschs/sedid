@@ -1,6 +1,6 @@
 # src/App.tsx
 
-All routes of the app. The router itself (`BrowserRouter`) is in [main.md](main.md).
+All routes of the app. The router itself (`HashRouter`: routes after `#`, e.g. `#/debugger`) is in [main.md](main.md).
 
 ## `export default function App()`
 - `<Routes>`, all inside the layout route `<Grid />` ([Grid.md](Grid.md): navbar + page + modals; paths from [routes.md](routes.md)):

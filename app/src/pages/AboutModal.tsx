@@ -2,10 +2,13 @@ import { ShortcutList } from "../shared/components/ui/ShortcutList";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { useTexts } from "../shared/lang";
 
-/** Files the build puts next to the app (postbuild) and the repository, linked from the licence notice. */
+/**
+ * Files the build puts next to the app (postbuild) and the repository, linked from the licence notice. The files
+ * are relative: under HashRouter the page URL is always the app's folder, wherever it is served.
+ */
 const LINKS = {
-	licenses: "/licenses.txt",
-	source: "/source.tar.gz",
+	licenses: "licenses.txt",
+	source: "source.tar.gz",
 	repo: "https://github.com/Danneschs/sed-id",
 };
 

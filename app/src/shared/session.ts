@@ -1,12 +1,13 @@
 // The debugger's work outside the page: kept in localStorage between visits and passed on by a share link.
+import { parsePath } from "react-router";
 import { routes, type DebuggerState } from "../routes";
 import type { SedFile } from "./sed/types";
 
 /** localStorage keys: the debugger's tabs, the command of its last run (for the share link), the UI language. */
 const KEYS = { files: "sed-id:files", command: "sed-id:command", lang: "sed-id:lang" };
 
-/** Hash of a share link before its data: /debugger#s=… */
-const LINK_PREFIX = "#s=";
+/** Route query of a share link before its data: #/debugger?s=… */
+const LINK_PREFIX = "?s=";
 
 /** Whether x is a tab list the debugger allows: names not blank, without a slash, not . or .., each once. */
 function isFiles(x: unknown): x is SedFile[] {
@@ -72,7 +73,7 @@ export const saveLang = (lang: string) => write(KEYS.lang, lang);
 export const LINK_LIMIT_MB = 1;
 const LINK_LIMIT = LINK_LIMIT_MB * 1024 * 1024;
 
-/** What a share link's hash gives: its state, "tooLarge" (over LINK_LIMIT_MB), or null (no link, broken or not valid). */
+/** What a share link gives: its state, "tooLarge" (over LINK_LIMIT_MB), or null (no link, broken or not valid). */
 export type SharedLink = DebuggerState | "tooLarge" | null;
 
 /** Compresses bytes with deflate-raw. */
@@ -98,28 +99,34 @@ async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<string | null> {
 	return text + decoder.decode();
 }
 
-/** Whether `hash` (location.hash) holds a share link, without decoding it. */
-export const isShareLink = (hash: string) => hash.startsWith(LINK_PREFIX);
+/**
+ * The route query in a page hash (window.location.hash), parsed as HashRouter parses it: `#/debugger?s=…#x` → `?s=…`;
+ * "" when there is none. For code that runs outside the router.
+ */
+export const hashSearch = (hash: string) => parsePath(hash.slice(1)).search ?? "";
+
+/** Whether `search` (the route query, location.search under HashRouter) holds a share link, without decoding it. */
+export const isShareLink = (search: string) => search.startsWith(LINK_PREFIX);
 
 /**
- * A link that opens the debugger at `origin` with these tabs and runs the command; null when the data passes
- * LINK_LIMIT_MB. The data goes into the hash, so it never reaches a server: [command, name, text, …] as JSON,
- * deflate-raw, base64url.
+ * A link that opens the debugger of the app at `appUrl` (origin + path of the page, without the hash) with these tabs
+ * and runs the command; null when the data passes LINK_LIMIT_MB. The data goes into the hash, so it never reaches a
+ * server: [command, name, text, …] as JSON, deflate-raw, base64url.
  */
-export async function shareLink({ command, files }: DebuggerState, origin: string): Promise<string | null> {
+export async function shareLink({ command, files }: DebuggerState, appUrl: string): Promise<string | null> {
 	const json = new TextEncoder().encode(JSON.stringify([command, ...files.flatMap((f) => [f.name, f.text])]));
 	if (json.length > LINK_LIMIT) return null;
 	let bytes = "";
 	for (const b of await deflate(json)) bytes += String.fromCharCode(b);
 	const data = btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-	return `${origin}${routes.debugger}${LINK_PREFIX}${data}`;
+	return `${appUrl}#${routes.debugger}${LINK_PREFIX}${data}`;
 }
 
-/** What a share link's hash carries (see SharedLink). */
-export async function readShareLink(hash: string): Promise<SharedLink> {
-	if (!isShareLink(hash)) return null;
+/** What a share link's route query carries (see SharedLink). */
+export async function readShareLink(search: string): Promise<SharedLink> {
+	if (!isShareLink(search)) return null;
 	try {
-		const base64 = hash.slice(LINK_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/");
+		const base64 = search.slice(LINK_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/");
 		const text = await inflate(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
 		if (text === null) return "tooLarge";
 		const list: unknown = JSON.parse(text);
@@ -134,13 +141,13 @@ export async function readShareLink(hash: string): Promise<SharedLink> {
 	}
 }
 
-/** The share link decoded at startup by openShareLink, with the hash it came from. */
-let opened: { hash: string; link: SharedLink } | null = null;
+/** The share link decoded at startup by openShareLink, with the route query it came from. */
+let opened: { search: string; link: SharedLink } | null = null;
 
-/** Decodes the share link in `hash` before the first render (decompression is async), for sharedLink. */
-export async function openShareLink(hash: string) {
-	opened = { hash, link: await readShareLink(hash) };
+/** Decodes the share link in `search` before the first render (decompression is async), for sharedLink. */
+export async function openShareLink(search: string) {
+	opened = { search, link: await readShareLink(search) };
 }
 
-/** What the share link in `hash` carries, when openShareLink decoded it; null otherwise. Synchronous, for the first render. */
-export const sharedLink = (hash: string): SharedLink => (opened?.hash === hash ? opened.link : null);
+/** What the share link in `search` carries, when openShareLink decoded it; null otherwise. Synchronous, for the first render. */
+export const sharedLink = (search: string): SharedLink => (opened?.search === search ? opened.link : null);

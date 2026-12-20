@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	LINK_LIMIT_MB,
+	hashSearch,
 	isShareLink,
 	loadCommand,
 	loadFiles,
@@ -69,26 +70,27 @@ describe("localStorage", () => {
 
 describe("share link", () => {
 	const state = { command: "sed 's/kočka/pes/' vstup.txt", files };
-	const hashOf = async (s: typeof state) => new URL((await shareLink(s, "https://x.cz"))!).hash;
+	const searchOf = async (s: typeof state) => hashSearch(new URL((await shareLink(s, "https://x.cz/"))!).hash);
 
 	it("opens the debugger and carries the tabs and command, Czech letters included", async () => {
-		const link = (await shareLink(state, "https://example.org"))!;
-		expect(link).toMatch(/^https:\/\/example\.org\/debugger#s=[\w-]+$/);
-		expect(isShareLink(new URL(link).hash)).toBe(true);
-		expect(await readShareLink(new URL(link).hash)).toEqual(state);
+		const link = (await shareLink(state, "https://example.org/~a/sedid/"))!;
+		expect(link).toMatch(/^https:\/\/example\.org\/~a\/sedid\/#\/debugger\?s=[\w-]+$/);
+		const search = hashSearch(new URL(link).hash);
+		expect(isShareLink(search)).toBe(true);
+		expect(await readShareLink(search)).toEqual(state);
 	});
 	it("is compressed: repeated lines take less room than the text itself", async () => {
 		const text = "kočka leží na okně\n".repeat(40);
-		const hash = await hashOf({ command: "sed p a.txt", files: [{ name: "a.txt", text }] });
-		expect(hash.length).toBeLessThan(text.length / 4);
+		const search = await searchOf({ command: "sed p a.txt", files: [{ name: "a.txt", text }] });
+		expect(search.length).toBeLessThan(text.length / 4);
 	});
-	it("gives null for other hashes, broken data and lists the tabs would not allow", async () => {
+	it("gives null for other queries, broken data and lists the tabs would not allow", async () => {
 		expect(await readShareLink("")).toBe(null);
-		expect(await readShareLink("#lekce")).toBe(null);
-		expect(await readShareLink("#s=!!!")).toBe(null);
-		expect(await readShareLink("#s=bm90IGRlZmxhdGU")).toBe(null);
-		expect(await readShareLink(await hashOf({ ...state, files: [{ name: "a/b", text: "" }] }))).toBe(null);
-		expect(await readShareLink(await hashOf({ ...state, files: [files[0], files[0]] }))).toBe(null);
+		expect(await readShareLink("?lekce")).toBe(null);
+		expect(await readShareLink("?s=!!!")).toBe(null);
+		expect(await readShareLink("?s=bm90IGRlZmxhdGU")).toBe(null);
+		expect(await readShareLink(await searchOf({ ...state, files: [{ name: "a/b", text: "" }] }))).toBe(null);
+		expect(await readShareLink(await searchOf({ ...state, files: [files[0], files[0]] }))).toBe(null);
 	});
 	it("refuses data over the limit: no link to build, tooLarge when a crafted link would unpack past it", async () => {
 		const big = "a".repeat(LINK_LIMIT_MB * 1024 * 1024);
@@ -98,18 +100,24 @@ describe("share link", () => {
 		const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));
 		let bytes = "";
 		for (const b of new Uint8Array(await new Response(stream).arrayBuffer())) bytes += String.fromCharCode(b);
-		const hash = "#s=" + btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-		expect(hash.length).toBeLessThan(5000);
-		expect(await readShareLink(hash)).toBe("tooLarge");
-		await openShareLink(hash);
-		expect(sharedLink(hash)).toBe("tooLarge");
+		const search = "?s=" + btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+		expect(search.length).toBeLessThan(5000);
+		expect(await readShareLink(search)).toBe("tooLarge");
+		await openShareLink(search);
+		expect(sharedLink(search)).toBe("tooLarge");
 	});
-	it("hands the link decoded at startup to the first render, only for its own hash", async () => {
-		const hash = await hashOf(state);
-		await openShareLink(hash);
-		expect(sharedLink(hash)).toEqual(state);
+	it("hands the link decoded at startup to the first render, only for its own query", async () => {
+		const search = await searchOf(state);
+		await openShareLink(search);
+		expect(sharedLink(search)).toEqual(state);
 		expect(sharedLink("")).toBe(null);
 		await openShareLink("");
-		expect(sharedLink(hash)).toBe(null);
+		expect(sharedLink(search)).toBe(null);
+	});
+	it("reads the route query from a page hash as HashRouter does", () => {
+		expect(hashSearch("#/debugger?s=abc")).toBe("?s=abc");
+		expect(hashSearch("#/guide/prirucka/prikazy?s=abc#cmd-s")).toBe("?s=abc");
+		expect(hashSearch("#/guide/prirucka/prikazy#cmd-s")).toBe("");
+		expect(hashSearch("")).toBe("");
 	});
 });
