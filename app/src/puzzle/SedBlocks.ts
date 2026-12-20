@@ -34,6 +34,28 @@ const codeLabel = (text: string) => ({ type: "field_label", text, class: CODE_CL
 /** Field of the `:` block that holds its label (blockSpecs). */
 const LABEL_NAME = "name";
 
+/**
+ * Dropdown that keeps any text value, also one missing from its menu: Blockly loads a stack (undo, paste, duplicate)
+ * from the top, so `b end` gets its value before the `:end` block below it exists.
+ */
+class MenuField extends Blockly.FieldDropdown {
+	protected override doClassValidation_(value?: unknown) {
+		return typeof value === "string" ? value : null;
+	}
+
+	// The menu is rebuilt with the new value in it (menuOptions keeps the current one), so the block shows its text.
+	protected override doValueUpdate_(value: string) {
+		this.value_ = value;
+		this.getOptions(false);
+		super.doValueUpdate_(value);
+	}
+}
+
+/** Field type of MenuField in block JSON. */
+const MENU_FIELD = "field_sed_menu";
+// Overriding allowed: Vite's hot reload runs this module again.
+Blockly.registry.register(Blockly.registry.Type.FIELD, MENU_FIELD, MenuField, true);
+
 /** Blockly field JSON of one param: a text input, the s flags popup or a menu (labels, files). */
 function paramField(name: string, p: ParamSpec, t: Texts) {
 	switch (p.field) {
@@ -42,7 +64,7 @@ function paramField(name: string, p: ParamSpec, t: Texts) {
 		case "label":
 			// Read on every opening: the labels of the `:` blocks on the block's canvas, the current one kept.
 			return {
-				type: "field_dropdown",
+				type: MENU_FIELD,
 				name,
 				options(this: Blockly.FieldDropdown) {
 					const labels = (this.getSourceBlock()?.workspace.getBlocksByType(blockType(":")) ?? []).map(
@@ -54,7 +76,7 @@ function paramField(name: string, p: ParamSpec, t: Texts) {
 		case "file":
 			// The debugger's tabs (its start files when there are none), the current one kept.
 			return {
-				type: "field_dropdown",
+				type: MENU_FIELD,
 				name,
 				options(this: Blockly.FieldDropdown) {
 					const saved = loadFiles();
