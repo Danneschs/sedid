@@ -150,9 +150,12 @@ export async function puzzleLink(command: string, appUrl: string): Promise<strin
 	return data && `${appUrl}#${routes.debugger}${PUZZLE_PREFIX}${data}`;
 }
 
+/** Whether `search` (the route query) holds a puzzle link, without decoding it. */
+export const isPuzzleLink = (search: string) => search.startsWith(PUZZLE_PREFIX);
+
 /** The command a puzzle link's route query carries; null for another query, broken data or data past the limit. */
 export async function readPuzzleLink(search: string): Promise<string | null> {
-	if (!search.startsWith(PUZZLE_PREFIX)) return null;
+	if (!isPuzzleLink(search)) return null;
 	try {
 		return await unpack(search.slice(PUZZLE_PREFIX.length));
 	} catch {

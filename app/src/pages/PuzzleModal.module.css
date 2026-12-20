@@ -71,3 +71,9 @@
 	flex-basis: 100%;
 	margin: 0;
 }
+/* Options the last import left out, next to the import button */
+.note {
+	margin: 0;
+	font-size: 13px;
+	color: var(--graphite);
+}

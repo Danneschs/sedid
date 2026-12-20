@@ -300,6 +300,7 @@ export const en: Texts = {
 		copyFailed: "The browser did not allow copying. Select the command and copy it by hand (Ctrl+C).",
 		copyLink: "Copy link",
 		copyLinkFailed: "The browser did not allow copying. Copy the link by hand:",
+		linkTooLarge: (mb: number) => `The command is too long for a link (over ${mb} MB).`,
 		invalid: "sed does not accept this script:",
 		options: { quiet: "do not print lines automatically", extended: "extended regular expressions" },
 		import: {
@@ -309,6 +310,9 @@ export const en: Texts = {
 			cancel: "Cancel",
 			option: (option: string) => `The puzzle cannot set the option ${option}.`,
 			noScript: "The command has no script.",
+			brokenLink: "The puzzle link is broken or too large.",
+			dropped: (options: string) =>
+				`Left out: ${options} (they do not change the blocks; add them to the command by hand).`,
 		},
 		extras: {
 			line: {

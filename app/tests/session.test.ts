@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	LINK_LIMIT_MB,
 	hashSearch,
+	isPuzzleLink,
 	isShareLink,
 	loadCommand,
 	loadFiles,
@@ -128,6 +129,8 @@ describe("puzzle link", () => {
 	it("opens the debugger with the puzzle over it and carries the command, Czech letters included", async () => {
 		const link = (await puzzleLink("sed -n 's/č/ř/;p'", "https://x.cz/"))!;
 		expect(link).toMatch(/^https:\/\/x\.cz\/#\/debugger\?p=[\w-]+$/);
+		expect(isPuzzleLink(link.slice(link.indexOf("?")))).toBe(true);
+		expect(isPuzzleLink("?s=abc")).toBe(false);
 		expect(await readPuzzleLink(hashSearch(new URL(link).hash))).toBe("sed -n 's/č/ř/;p'");
 	});
 

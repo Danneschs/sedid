@@ -404,6 +404,8 @@ export const cs = {
 		copyLink: "Kopírovat odkaz",
 		/** Before the link itself, shown for copying by hand. */
 		copyLinkFailed: "Prohlížeč kopírování nedovolil. Zkopíruj odkaz ručně:",
+		/** Why "Kopírovat odkaz" is off: the command does not fit in a link. */
+		linkTooLarge: (mb: number) => `Příkaz je na odkaz příliš dlouhý (víc než ${mb} MB).`,
 		/** Before sed's own message (English, from sed) when sed refuses the built script. */
 		invalid: "Tento skript sed nepřijme:",
 		/** sed options the puzzle sets, after their code (-n, -E). */
@@ -417,6 +419,10 @@ export const cs = {
 			/** The command has an option the puzzle cannot set. */
 			option: (option: string) => `Volbu ${option} skládačka neumí.`,
 			noScript: "V příkazu chybí skript.",
+			/** A puzzle link (?p=) whose data cannot be read. */
+			brokenLink: "Odkaz na skládačku je poškozený nebo příliš velký.",
+			/** After a command turned into blocks: the options left out (-s, -u, --debug), comma-separated. */
+			dropped: (options: string) => `Vynecháno: ${options} (na bloky nemají vliv, k příkazu je přidej ručně).`,
 		},
 		/** Blocks that are not one sed command (addresses, custom code): name, what they do (tooltip), field labels. */
 		extras: {

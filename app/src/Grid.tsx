@@ -17,7 +17,7 @@ import { routes, type ModalId } from "./routes";
 import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { LANGS, useLang, useTexts } from "./shared/lang";
 import { OpenPuzzleContext } from "./shared/openPuzzle";
-import { readPuzzleLink } from "./shared/session";
+import { isPuzzleLink, readPuzzleLink } from "./shared/session";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
@@ -45,22 +45,24 @@ export default function Grid() {
 	const [puzzleUsed, setPuzzleUsed] = useState(false);
 	/** The last command sent to the puzzle from a page; a new object makes the puzzle turn it into blocks. */
 	const [incoming, setIncoming] = useState<PuzzleIncoming | null>(null);
-	const openPuzzle = (command: string) => {
-		setIncoming({ command });
+	const showPuzzle = (incoming: PuzzleIncoming) => {
+		setIncoming(incoming);
 		setPuzzleUsed(true);
 		setModal("puzzle");
 	};
+	const openPuzzle = (command: string) => showPuzzle({ command });
 	const close = () => setModal(null);
 	const { pathname, search } = useLocation();
 	const navigate = useNavigate();
-	// A puzzle link (?p=) opens the puzzle with its command; the query goes, so a reload does not import it again.
+	// A puzzle link (?p=) opens the puzzle with its command, or says it is broken; the query goes, so a reload does
+	// not import it again.
 	useEffect(() => {
+		if (!isPuzzleLink(search)) return;
 		void readPuzzleLink(search).then((command) => {
-			if (command === null) return;
 			navigate(pathname, { replace: true });
-			openPuzzle(command);
+			showPuzzle(command === null ? { brokenLink: true } : { command });
 		});
-		// openPuzzle is left out: it is a new function on every render
+		// showPuzzle is left out: it is a new function on every render
 	}, [search, pathname, navigate]);
 	const t = useTexts();
 	const { lang, setLang } = useLang();

@@ -7,7 +7,7 @@ import { Button } from "../shared/components/ui/Button";
 import { Checkbox } from "../shared/components/ui/Checkbox";
 import { CopyButton } from "../shared/components/ui/CopyButton";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
-import { loadFiles, puzzleLink } from "../shared/session";
+import { LINK_LIMIT_MB, loadFiles, puzzleLink } from "../shared/session";
 import { quoteWord } from "../shared/sed/shell";
 import { BlocklyWorkspace } from "../puzzle/BlocklyWorkspace";
 import { blocksFromScript, type WorkspaceState } from "../puzzle/fromScript";
@@ -16,14 +16,14 @@ import { parseCommand, type ParsedCommand, type PuzzleOptions } from "../puzzle/
 import { shellCommand } from "../puzzle/SedBlocks";
 import s from "./PuzzleModal.module.css";
 
-/** A command sent to the puzzle from another section (guide example, debugger run). */
-export type PuzzleIncoming = { command: string };
+/** A command sent to the puzzle from another section (guide example, debugger run, puzzle link), or a puzzle link that could not be read. */
+export type PuzzleIncoming = { command: string } | { brokenLink: true };
 
-/** Why the command in the import row did not become blocks: parseCommand's refusal, or sed's own message. */
-type ImportError = Exclude<ParsedCommand, { script: string }> | { invalid: string };
+/** Why the command in the import row did not become blocks: parseCommand's refusal, sed's own message, or a broken link. */
+type ImportError = Exclude<ParsedCommand, { script: string }> | { invalid: string } | { brokenLink: true };
 
-/** A command turned into blocks and options, or why it could not be. */
-type Converted = { load: WorkspaceState; options: PuzzleOptions } | { error: ImportError };
+/** A command turned into blocks and options (`dropped`: options left out), or why it could not be. */
+type Converted = { load: WorkspaceState; options: PuzzleOptions; dropped?: string[] } | { error: ImportError };
 
 /** Turns a sed command (or a bare script) into blocks, after sed has parsed the script (blocksFromScript needs that). */
 async function toBlocks(text: string): Promise<Converted> {
@@ -31,7 +31,7 @@ async function toBlocks(text: string): Promise<Converted> {
 	if (!("script" in parsed)) return { error: parsed };
 	const message = await checkScript(parsed.script, parsed.options).catch(() => null);
 	if (message) return { error: { invalid: message } };
-	return { load: blocksFromScript(parsed.script), options: parsed.options };
+	return { load: blocksFromScript(parsed.script), options: parsed.options, dropped: parsed.dropped };
 }
 
 /** Options of a new puzzle: none. */
@@ -59,6 +59,8 @@ export default function PuzzleModal({
 	const [load, setLoad] = useState<WorkspaceState | null>(null);
 	/** The import row: its text and why it failed; null while the row is closed. */
 	const [importing, setImporting] = useState<{ text: string; error: ImportError | null } | null>(null);
+	/** Options the last import left out (-s, -u, --debug); shown under the import button. */
+	const [dropped, setDropped] = useState<string[]>([]);
 	/** What the browser refused to copy last time; null after a copy that worked. */
 	const [copyFailed, setCopyFailed] = useState<"command" | "link" | null>(null);
 	/** Puzzle link of a command (async); compared with the current command, so a stale link is never copied. */
@@ -70,6 +72,8 @@ export default function PuzzleModal({
 	/** sed's message when it refuses the script; the debugger can still be tried, to look at it there. */
 	const invalid = useScriptCheck(script, options);
 	const link = shared?.command === command ? shared.link : null;
+	/** The command is compressed and still does not fit in a link. */
+	const linkTooLarge = !!script && shared?.command === command && shared.link === null;
 
 	useEffect(() => {
 		if (script)
@@ -81,6 +85,7 @@ export default function PuzzleModal({
 
 	/** Shows the result of `toBlocks(text)`: the blocks and options, or the import row with why it failed. */
 	function show(text: string, result: Converted) {
+		setDropped("error" in result ? [] : (result.dropped ?? []));
 		if ("error" in result) return setImporting({ text, error: result.error });
 		setOptions(result.options);
 		setLoad(result.load);
@@ -88,13 +93,15 @@ export default function PuzzleModal({
 	}
 	/** Number of the last import; closing the modal or a newer import makes a pending result stale. */
 	const request = useRef(0);
-	function importCommand(text: string) {
+	function importCommand(incoming: PuzzleIncoming) {
 		const id = ++request.current;
-		void toBlocks(text).then((result) => id === request.current && show(text, result));
+		const text = "command" in incoming ? incoming.command : "";
+		const result = "command" in incoming ? toBlocks(text) : Promise.resolve({ error: incoming });
+		void result.then((result) => id === request.current && show(text, result));
 	}
 
 	useEffect(() => {
-		if (incoming) importCommand(incoming.command);
+		if (incoming) importCommand(incoming);
 		// only a new command imports; importCommand is a new function on every render
 	}, [incoming]);
 
@@ -104,6 +111,7 @@ export default function PuzzleModal({
 		setOptions(NO_OPTIONS);
 		setLoad(null);
 		setImporting(null);
+		setDropped([]);
 		setCopyFailed(null);
 		onClose();
 	}
@@ -127,7 +135,7 @@ export default function PuzzleModal({
 						className={s.import}
 						onSubmit={(e) => {
 							e.preventDefault();
-							importCommand(importing.text);
+							importCommand({ command: importing.text });
 						}}>
 						<input
 							aria-label={t.puzzle.import.label}
@@ -149,6 +157,8 @@ export default function PuzzleModal({
 									<>
 										{t.puzzle.invalid} <code lang="en">{error.invalid}</code>
 									</>
+								) : "brokenLink" in error ? (
+									t.puzzle.import.brokenLink
 								) : error.refusal === "option" ? (
 									t.puzzle.import.option(error.option)
 								) : error.refusal === "noScript" ? (
@@ -164,6 +174,7 @@ export default function PuzzleModal({
 						<Button variant="ghost" size="sm" onClick={() => setImporting({ text: "", error: null })}>
 							{t.puzzle.import.open}
 						</Button>
+						{dropped.length > 0 && <p className={s.note}>{t.puzzle.import.dropped(dropped.join(", "))}</p>}
 					</div>
 				)}
 				<div className={s.canvas}>
@@ -215,6 +226,7 @@ export default function PuzzleModal({
 							</>
 						)}
 					</p>
+					{linkTooLarge && <p className={s.failed}>{t.puzzle.linkTooLarge(LINK_LIMIT_MB)}</p>}
 					{copyFailed === "command" && <p className={s.failed}>{t.puzzle.copyFailed}</p>}
 					{copyFailed === "link" && (
 						<p className={s.failed}>
