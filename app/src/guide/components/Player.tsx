@@ -41,7 +41,7 @@ const plain = (text: string): Segment[] => (text ? [{ kind: "same", text }] : []
 /**
  * Lesson example player: command line and program chips, then input → pattern space (→ hold space) → output, the
  * step caption and controls. Stepping one frame forward flies copies of the moved text between the columns.
- * At the first frame and paused, everything above the controls lies under a frosted white glass veil with a play icon
+ * At the first frame and paused, everything above the controls lies under a frosted glass veil with a play icon
  * in a glass disc; on start the veil fades out and the disc grows away.
  */
 export function Player({

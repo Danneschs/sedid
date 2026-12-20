@@ -53,6 +53,8 @@ export const en: Texts = {
 		puzzle: "Puzzle",
 		share: "Share by link",
 		about: "About",
+		toLight: "Light mode",
+		toDark: "Dark mode",
 	},
 
 	placeholder: "Coming soon.",

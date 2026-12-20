@@ -36,7 +36,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `paletteWidth(workspace: WorkspaceSvg): number` — current block box width in px.
 - `setPaletteWidth(workspace: WorkspaceSvg, width: number)` — sets `fixedWidth` and calls `reflow()`.
 - `grid()` — inject option `grid`: `{ spacing: 24, length: 3, colour: --rule-strong, snap: false }` (small crosses on the canvas only, not in the flyout); tokens read on each call.
-- `theme(): Blockly.Theme` — on first call reads tokens via `token()` and calls `Blockly.Theme.defineTheme('sedid', …)`; cached afterwards.
+- `theme(): Blockly.Theme` — reads the tokens via `token()` on every call (each new workspace) and returns `Blockly.Theme.defineTheme('sedid', …)`, so the puzzle follows the current color scheme ([../shared/colorScheme.md](../shared/colorScheme.md)); not cached. The navbar switch is unreachable while the puzzle modal is open.
   - `blockStyles`: one style per group that has blocks (style name = `Group`), `colourPrimary` = token `--g-<group>`. Only used groups, because Blockly rejects an empty color (a group without a token).
   - `componentStyles`: workspace bg `--surface`, flyout bg `--sunken` (opacity 1), scrollbar `--rule-strong` (all scrollbars are hidden by CSS in [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md)).
   - `fontStyle`: family `--font-ui`, weight 500, size 11.

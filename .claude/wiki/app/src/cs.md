@@ -63,7 +63,7 @@ All Czech UI texts in one object, plus the sed command table (names, explanation
 |---|---|
 | `brand` | `{ mark: 'SED', rest: 'id' }` — brand "SEDid", `mark` in the accent box ([Grid.md](Grid.md)) |
 | `lang` | the navbar language switch ([Grid.md](Grid.md)): `label` "Jazyk" (group label), `cs` "CZ", `en` "EN" (option labels) |
-| `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu |
+| `nav` | `label` Sekce aplikace (nav landmark), `guide` Průvodce SEDem, `debugger` Debugger, `puzzle` Skládačka, `share` Sdílet odkazem, `about` O programu, `toLight` Světlý režim / `toDark` Tmavý režim (color scheme switch, names the scheme a click switches to) |
 | `placeholder` | `'Připravujeme.'` — text of sections that do not exist yet |
 | `share` | share modal: `text` 'Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.', `link` 'Odkaz ke sdílení' (field label), `copy` 'Kopírovat', `copied` 'Zkopírováno', `copyFailed` 'Prohlížeč kopírování nedovolil. Označ odkaz a zkopíruj ho ručně (Ctrl+C).', `tooLarge(mb)` → 'Soubory jsou na odkaz příliš velké: odkaz unese nejvýš {mb} MB textu. Zmenši je, nebo je pošli jinak.' (instead of the link), `opened.tooLargeTitle` 'Odkaz je příliš velký' and `opened.tooLarge(mb)` → 'Data v odkazu mají po rozbalení víc než {mb} MB, proto se neotevřela. Máš tu své uložené soubory.' (debugger idle panel) |
 | `tryInDebugger` | `'Vyzkoušet v debuggeru'` — label of the shared [TryButton](shared/components/TryButton.md) |

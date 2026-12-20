@@ -130,6 +130,9 @@ export const cs = {
 		puzzle: "Skládačka",
 		share: "Sdílet odkazem",
 		about: "O programu",
+		/** The color scheme button: names the scheme a click switches to. */
+		toLight: "Světlý režim",
+		toDark: "Tmavý režim",
 	},
 
 	placeholder: "Připravujeme.",

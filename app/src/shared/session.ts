@@ -3,8 +3,11 @@ import { parsePath } from "react-router";
 import { routes, type DebuggerState } from "../routes";
 import type { SedFile } from "./sed/types";
 
-/** localStorage keys: the debugger's tabs, the command of its last run (for the share link), the UI language. */
-const KEYS = { files: "sed-id:files", command: "sed-id:command", lang: "sed-id:lang" };
+/**
+ * localStorage keys: the debugger's tabs, the command of its last run (for the share link), the UI language, the color
+ * scheme (index.html reads that one too, before the first paint).
+ */
+const KEYS = { files: "sed-id:files", command: "sed-id:command", lang: "sed-id:lang", scheme: "sed-id:theme" };
 
 /** Route query of a share link before its data: #/debugger?s=… */
 const LINK_PREFIX = "?s=";
@@ -68,6 +71,9 @@ export const loadLang = () => read(KEYS.lang);
 
 /** Saves the UI language chosen in the navbar. */
 export const saveLang = (lang: string) => write(KEYS.lang, lang);
+
+/** Saves the color scheme chosen in the navbar. */
+export const saveScheme = (scheme: string) => write(KEYS.scheme, scheme);
 
 /** Most data a share link may carry, in MB before compression: keeps a crafted link from blowing up into a huge page. */
 export const LINK_LIMIT_MB = 1;

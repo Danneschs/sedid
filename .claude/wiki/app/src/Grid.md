@@ -5,12 +5,13 @@ Wrapper of the whole app, the same on every page: navbar on top, the page of the
 ## `export default function Grid()`
 - State `modal: ModalId | null` ([routes.md](routes.md)) — at most one modal open; `close()` → `null`.
 - Texts from `useTexts()`, language from `useLang()` ([shared/lang.md](shared/lang.md)); `cs.x` below = key `x` of the current texts.
+- State `scheme: ColorScheme`, initially [currentScheme](shared/colorScheme.md)`()`; `toggleScheme()` switches dark ↔ light with `setScheme` (page attribute + localStorage) and the state.
 - Renders `.frame`:
   - `<header class=bar>`:
     - Brand `<h1>`: `cs.brand.mark` ("SED") in mono on the accent, rotated −3°, then `cs.brand.rest` ("id").
     - `<nav aria-label={cs.nav.label}>` (centered in the bar): `RouteTab` `/guide` "Průvodce SEDem", `RouteTab` `/debugger` "Debugger", `NavTab` button "Skládačka" (active when `modal === 'puzzle'`, click → `'puzzle'`; `pointerenter` and `focus` start `loadPuzzle()`, errors ignored, so the click usually finds the code loaded).
     - In `.end`, first the language switch: [Segmented](shared/components/ui/Segmented.md) with `label` `cs.lang.label` ("Jazyk"), options `LANGS` labelled `cs.lang.cs` / `cs.lang.en` ("CZ" / "EN"), `value` = current language, `onChange` = `setLang` (saved to localStorage, all texts switch at once).
-    - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
+    - Round `IconButton`s ([shared/components/ui/IconButton.md](shared/components/ui/IconButton.md)): color scheme switch (dark: `sun` "Světlý režim" = `cs.nav.toLight`; light: `moon` "Tmavý režim" = `cs.nav.toDark`; click → `toggleScheme`), `link` "Sdílet odkazem" → `'share'`, `info` "O programu" → `'about'`.
   - `.page` > `<Outlet />` — the page of the current route.
   - Modal sections, `onClose = close`: [AboutModal](pages/AboutModal.md), [ShareModal](pages/ShareModal.md) with `open={modal === id}`; [PuzzleModal](pages/PuzzleModal.md) mounted only while `modal === 'puzzle'` (with `open`), inside `<Suspense fallback={<PuzzleNotice />}>` (loading text).
 

@@ -3,6 +3,7 @@ import { Outlet, useHref, useLinkClickHandler, useMatch } from "react-router";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
 import { routes, type ModalId } from "./routes";
+import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { LANGS, useLang, useTexts } from "./shared/lang";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
@@ -28,6 +29,12 @@ export default function Grid() {
 	const close = () => setModal(null);
 	const t = useTexts();
 	const { lang, setLang } = useLang();
+	const [scheme, setSchemeState] = useState<ColorScheme>(currentScheme);
+	function toggleScheme() {
+		const next = scheme === "dark" ? "light" : "dark";
+		setScheme(next);
+		setSchemeState(next);
+	}
 
 	return (
 		<div className={s.frame}>
@@ -53,6 +60,12 @@ export default function Grid() {
 						options={LANGS.map((l) => ({ value: l, label: t.lang[l] }))}
 						value={lang}
 						onChange={setLang}
+					/>
+					<IconButton
+						variant="round"
+						icon={scheme === "dark" ? "sun" : "moon"}
+						label={scheme === "dark" ? t.nav.toLight : t.nav.toDark}
+						onClick={toggleScheme}
 					/>
 					<IconButton variant="round" icon="link" label={t.nav.share} onClick={() => setModal("share")} />
 					<IconButton variant="round" icon="info" label={t.nav.about} onClick={() => setModal("about")} />

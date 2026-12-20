@@ -1,6 +1,6 @@
 # src/shared/session.ts
 
-The debugger's work outside the page and the UI language: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share) and [lang](lang.md) / [LangProvider](LangProvider.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
+The debugger's work outside the page, the UI language and the color scheme: kept in localStorage between visits and passed on by a share link. Shared because [DebuggerPage](../pages/DebuggerPage.md) (debugger), [ShareModal](../pages/ShareModal.md) (share) [lang](lang.md) / [LangProvider](LangProvider.md) and [colorScheme](colorScheme.md) (whole app) use it. Tests: [session.test](../../tests/session.test.md).
 
 | Export | Behavior |
 |---|---|
@@ -10,6 +10,7 @@ The debugger's work outside the page and the UI language: kept in localStorage b
 | `saveCommand(command): void` | writes `sed-id:command` |
 | `loadLang(): string \| null` | value of `sed-id:lang`, unchecked (validated by `isLang` in [lang](lang.md)); `null` when missing or storage is refused |
 | `saveLang(lang: string): void` | writes `sed-id:lang` |
+| `saveScheme(scheme: string): void` | writes `sed-id:theme` (read back only by the inline script in [index.html](../../index.md), before the first paint) |
 | `LINK_LIMIT_MB` | `1`: most data a share link may carry, in MB (×1024×1024 bytes) of the JSON before compression; protects against links that unpack into huge data |
 | `type SharedLink` | `DebuggerState \| "tooLarge" \| null`: a link's state, over the limit, or no/broken/invalid link |
 | `hashSearch(hash): string` | the route query of a page hash, parsed by react-router's `parsePath` as `HashRouter` does: `#/debugger?s=abc` → `?s=abc`, `#/guide/prirucka/prikazy?s=abc#cmd-s` → `?s=abc`; `""` without a query. For code outside the router ([main](../main.md)) |
@@ -23,4 +24,4 @@ The debugger's work outside the page and the UI language: kept in localStorage b
 - Storage errors: reads and writes go through private `read`/`write`, which catch every exception (storage refused, quota full); nothing is reported.
 - `DebuggerState` = `{ command, files }` from [routes](../routes.md); `routes.debugger` gives the link's path.
 
-Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string) and `sed-id:lang` (`cs` or `en`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).
+Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string), `sed-id:lang` (`cs` or `en`) and `sed-id:theme` (`light` or `dark`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).
