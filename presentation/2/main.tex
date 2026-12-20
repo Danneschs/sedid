@@ -78,27 +78,6 @@
     \end{figure}
 \end{frame}
 
-% ====== s hold space =======
-\section{Příklady}
-\begin{frame}[fragile]{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 1/3}
-    \SaveVerb{sedHold}"sed 'x;s/.*//;x;:a;t r;:r;s/\b\(pes\|kočka\)\b/\n&\n/;T z;s/\npes\n/\nkočka\n/;t s;s/\nkočka\n/\npes\n/;:s;H;x;s/\n[^\n]*$//;s/\n//g;x;s/^.*\n//;b a;:z;H;x;s/\n//'"
-    \begin{block}{SED příkaz}
-        \href{https://home.zcu.cz/~sibodan/sedid/#/debugger?p=PY1BCsJAEAS_Mgcxuof0ffsDPsCbY2CXBA-BUTI5hOAX_JUPk11MjtVV0D700ix0tAHgwpg4y8Q40aFZT6_B9T0-v58x6Vkz1I5q4FXWEljRBrV_YeAsXs2-bBGj88JypXbr1O7hAFQCHnXv2lCAWRLjusdA8wM}{\UseVerb[breaklines,breakanywhere]{sedHold}}
-    \end{block}
-\end{frame}
-
-\begin{frame}{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 2/3}
-    \begin{figure}
-        \includegraphics[width=\textwidth]{res/switch_cat_dog_hold.png}
-    \end{figure}
-\end{frame}
-
-\begin{frame}{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 3/3}
-    \begin{figure}
-        \includegraphics[width=\textwidth]{res/switch_cat_dog_hold_debugger.png}
-    \end{figure}
-\end{frame}
-
 % ====== bez hold space =======
 \begin{frame}[fragile]{Ukázka -- výměna slov \uv{kočka} a \uv{pes} bez použití hold space 1/3}
     \SaveVerb{sedNoHold}"sed 's/\bpes\b/\n/g;s/\bkočka\b/pes/g;s/\n/kočka/g'"
@@ -116,6 +95,33 @@
 \begin{frame}{Ukázka -- výměna slov \uv{kočka} a \uv{pes} bez použití hold space 3/3}
     \begin{figure}
         \includegraphics[width=\textwidth]{res/switch_cat_dog_no_hold_debugger.png}
+    \end{figure}
+\end{frame}
+
+
+% ====== s hold space =======
+\section{Příklady}
+\begin{frame}[fragile]{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 1/3}
+    \SaveVerb{sedHold}"sed 'x;s/.*//;x;:a;t r;:r;s/\b\(pes\|kočka\)\b/\n&\n/;T z;s/\npes\n/\nkočka\n/;t s;s/\nkočka\n/\npes\n/;:s;H;x;s/\n[^\n]*$//;s/\n//g;x;s/^.*\n//;b a;:z;H;x;s/\n//'"
+    \begin{block}{SED příkaz}
+        \href{https://home.zcu.cz/~sibodan/sedid/#/debugger?p=PY1BCsJAEAS_Mgcxuof0ffsDPsCbY2CXBA-BUTI5hOAX_JUPk11MjtVV0D700ix0tAHgwpg4y8Q40aFZT6_B9T0-v58x6Vkz1I5q4FXWEljRBrV_YeAsXs2-bBGj88JypXbr1O7hAFQCHnXv2lCAWRLjusdA8wM}{\UseVerb[breaklines,breakanywhere]{sedHold}}
+    \end{block}
+    \begin{enumerate}
+        \item Vyprázdnit hold space
+        \item Prohození slov
+        \item 
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 2/3}
+    \begin{figure}
+        \includegraphics[width=\textwidth]{res/switch_cat_dog_hold.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Ukázka -- výměna slov \uv{kočka} a \uv{pes} s použitím hold space 3/3}
+    \begin{figure}
+        \includegraphics[width=\textwidth]{res/switch_cat_dog_hold_debugger.png}
     \end{figure}
 \end{frame}
 
