@@ -64,4 +64,16 @@ describe("parseTrace", () => {
 	it("throws on a broken record in the middle", () => {
 		expect(() => parseTrace(run + '\x1e{"e":"cmd",\n' + rec({ e: "limit" }))).toThrow();
 	});
+	it("notes a shell record and keeps the output around it", () => {
+		const t = parseTrace(
+			code(0, "e", "e date\n") +
+				run +
+				rec({ e: "read", ...st(1) }) +
+				rec({ e: "shell" }) +
+				"$(date)\n" +
+				rec({ e: "cmd", i: 0, skip: false, ...st(1) }),
+		);
+		expect(t?.shell).toBe(true);
+		expect(t?.events.map((e) => e.out)).toEqual(["", "$(date)\n"]);
+	});
 });

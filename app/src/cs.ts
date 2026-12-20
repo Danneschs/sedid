@@ -48,7 +48,10 @@ const commands: Record<Command, [name: string, explain: string]> = {
 	R: ["Vložit řádek souboru", "na konci cyklu vypíše další řádek souboru."],
 	w: ["Zapsat do souboru", "zapíše pattern space do souboru."],
 	W: ["Zapsat první řádek", "zapíše do souboru pattern space do prvního konce řádku."],
-	e: ["Spustit příkaz", "spustí příkaz v simulovaném shellu a vloží jeho výstup."],
+	e: [
+		"Spustit příkaz",
+		"spustil by příkaz v shellu a vložil jeho výstup; SEDid shell nemá, vloží místo něj $(příkaz).",
+	],
 	"{": ["Blok příkazů", "provede příkazy uvnitř jen na vybraných řádcích."],
 	"#": ["Komentář", "poznámka pro lidi, sed ji přeskočí."],
 	v: ["Kontrola verze", "nic nedělá; skončí chybou, pokud sed nepodporuje rozšíření GNU."],
@@ -194,6 +197,8 @@ export const cs = {
 				`Sed zastaven po ${n.toLocaleString("cs")} ${plural(n, "kroku", "krocích", "krocích")}: vypsal příliš mnoho dat. Kroky do té doby si můžeš projít.`,
 			noInput: "Sed nenačetl žádný řádek vstupu, není co krokovat. Bez jména souboru dostane prázdný vstup.",
 		},
+		// Under a run with e commands or s///e
+		shell: "SEDid nemá shell: místo výstupu příkazů e je zástupný text $(příkaz).",
 	},
 
 	files: {

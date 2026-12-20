@@ -56,4 +56,12 @@ export type Snapshot = {
 export type StepState = Omit<Snapshot, "total"> & { output: number };
 
 /** A whole run: the state after every step, the steps grouped by cycle and the full output. */
-export type Recording = { program: string[]; steps: StepState[]; cycles: Cycle[]; output: string; limit: boolean };
+export type Recording = {
+	program: string[];
+	steps: StepState[];
+	cycles: Cycle[];
+	output: string;
+	limit: boolean;
+	/** An `e` command or `s///e` ran: the browser has no shell, their output is the placeholder $(command). */
+	shell: boolean;
+};

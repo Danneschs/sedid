@@ -15,6 +15,8 @@ export type Trace = {
 	events: TraceEvent[];
 	/** A "limit" record was seen. */
 	limit: boolean;
+	/** A "shell" record was seen: an `e` command or `s///e` printed the placeholder $(command), not a real output. */
+	shell: boolean;
 };
 
 /** sed's debug printer escapes each high regex byte as sign-extended octal (`\o37777777NNN`); turn the runs back into UTF-8 text. */
@@ -29,7 +31,7 @@ const decodeBytes = (s: string) =>
 export function parseTrace(stream: string): Trace | null {
 	// shortcut: a \x1e byte in the user's own data splits wrongly, rare in practice; upgrade if the patch ever escapes it.
 	const [pre, ...chunks] = stream.split("\x1e");
-	const t: Trace = { program: [], letters: [], events: [], limit: false };
+	const t: Trace = { program: [], letters: [], events: [], limit: false, shell: false };
 	let ran = false;
 	let pending = pre; // output waiting for the next step record
 	chunks.forEach((chunk, k) => {
@@ -43,6 +45,10 @@ export function parseTrace(stream: string): Trace | null {
 			t.letters.push(r.c);
 		} else if (r.e === "run") {
 			ran = true;
+			pending += rest;
+		} else if (r.e === "shell") {
+			// written in the middle of a step: the output goes on around it
+			t.shell = true;
 			pending += rest;
 		} else if (r.e === "limit") {
 			t.limit = true;

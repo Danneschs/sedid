@@ -108,6 +108,7 @@ export const en: Texts = {
 			noInput:
 				"sed read no input line, there is nothing to step through. Without a file name it gets empty input.",
 		},
+		shell: "SEDid has no shell: instead of the output of e commands there is a placeholder $(command).",
 	},
 
 	files: {
@@ -337,7 +338,10 @@ export const en: Texts = {
 		R: ["Read file line", "prints the file's next line at the end of the cycle."],
 		w: ["Write to file", "writes the pattern space to a file."],
 		W: ["Write first line", "writes the pattern space up to the first newline to a file."],
-		e: ["Execute", "runs a command in a simulated shell and inserts its output."],
+		e: [
+			"Execute",
+			"would run a command in a shell and insert its output; SEDid has no shell, it inserts $(command) instead.",
+		],
 		"{": ["Block", "runs the commands inside only on the selected lines."],
 		"#": ["Comment", "a note for people, sed skips it."],
 		v: ["Version check", "does nothing; fails if sed does not support GNU extensions."],

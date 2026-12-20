@@ -35,6 +35,7 @@ export function terminalEntry(command: string, result: Recorded): TerminalEntry 
 	// no recording (bad script, --help): sed's plain stdout
 	const entry: TerminalEntry = { command, output: recording?.output ?? sed.stream };
 	if (sed.stderr) entry.error = sed.stderr;
+	if (recording?.shell) entry.shell = true;
 	const steps = recording?.steps.length ?? 0;
 	if (sed.tooLarge) entry.notice = { kind: "tooLarge", steps };
 	else if (recording?.limit) entry.notice = { kind: "limit", steps };

@@ -29,6 +29,8 @@ export type TerminalEntry = {
 	failed?: string;
 	/** steps = how many steps the run recorded. */
 	notice?: { kind: TerminalNotice; steps: number };
+	/** The run printed placeholders $(command) for `e` commands, there is no shell (text in cs.terminal.shell). */
+	shell?: true;
 	/** Set on the entry whose run is being stepped through. */
 	stepping?: { step: number; total: number };
 };

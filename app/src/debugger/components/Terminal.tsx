@@ -43,6 +43,7 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 						: t.terminal.notices[entry.notice.kind](entry.notice.steps)}
 				</div>
 			)}
+			{entry.shell && <div className={s.dim}>{t.terminal.shell}</div>}
 			{entry.stepping && (
 				<div className={s.dim}>
 					({t.terminal.stepping(entry.stepping.step, entry.stepping.total)})
