@@ -20,8 +20,7 @@ All 34 commands of GNU sed 4.9. The closing `}` is not listed: it belongs to `{`
 
 - `type Command = (typeof palette)[Group][number]` — union of all 34 single-character commands above.
 - `groups: Group[]` = `Object.keys(palette)` (order above).
-- `groupOf(command): Group` — via a precomputed reverse map.
 - `commandName(command, t: Texts)` = `t.commands[command][0]` (short name in the language of `t`).
 - `commandExplain(command, t: Texts)` = `t.commands[command][1]` (lowercase explanation).
 
-Users: [../../cs.md](../../cs.md) imports the `Command` and `Group` types (type only). [../../puzzle/SedBlocks.md](../../puzzle/SedBlocks.md) uses `palette`, `groups`, `groupOf`, `commandName`, `commandExplain` (block order, style, labels, tooltip). [../../pages/GuidePage.md](../../pages/GuidePage.md) uses `groups`, `palette`, `commandName`, `commandExplain` (command reference) with the texts of `useTexts()`. Every group has its `--g-*` color token.
+Users: [../../cs.md](../../cs.md) imports the `Command` and `Group` types (type only). [../../puzzle/SedBlocks.md](../../puzzle/SedBlocks.md) uses `palette`, `groups`, `commandName`, `commandExplain` (block order and group, labels, tooltip). [../../pages/GuidePage.md](../../pages/GuidePage.md) uses `groups`, `palette`, `commandName`, `commandExplain` (command reference) with the texts of `useTexts()`. Every group has its `--g-*` color token.

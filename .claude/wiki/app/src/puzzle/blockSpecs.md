@@ -5,11 +5,11 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 ## Private helpers
 | Helper | Behavior |
 |---|---|
-| `escapePart(text)` | `/` → `\/`, newline → `\n` (GNU sed reads `\n` as newline). Backslashes not escaped: the user writes regex syntax |
+| `escapePart(text)` | for an s part or a `/regex/` address: an unescaped `/` → `\/`, a lone `\` at the end → `\\` (it would escape the closing `/`), newline → `\n` (GNU sed reads `\n` as newline). Escape pairs (`\/`, `\\`, `\.`) stay as typed: the user writes regex syntax. `a\` → `a\\`, `\/` → `\/`, `x\\/` → `x\\\/` |
 | `escapeChars(text)` | for `y`: doubles `\` first (characters are literal), then `escapePart` |
 | `keepDigits(text)` | keeps only digits |
 | `keepLine(text)` | `keepDigits`, then leading zeros removed (line `0` is a sed error) |
-| `keepLineOrLast(text)` | `$` when the text holds a `$`, else `keepLine` |
+| `keepLineOrLast(text)` | `$` when the text ends with `$` (the last character typed wins: `2$` → `$`, `$5` → `5`), else `keepLine` |
 | `withEnd(from, to)` | `from,to`, or `from` when `to` is `""` |
 | `wrap(address, body)` | `<address>{<body>}`: braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
 | `keepLabel(text)` | removes whitespace and `;` (they end a label in GNU sed) |

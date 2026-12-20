@@ -1,6 +1,6 @@
 # src/puzzle/blockSpec.ts
 
-Types describing one puzzle block (one sed command). No runtime code except the identity helper. The table of specs: [blockSpecs.md](blockSpecs.md); turned into Blockly blocks by [SedBlocks.md](SedBlocks.md).
+Types describing one puzzle block (one sed command or address block). No runtime code except the identity helper. The table of specs: [blockSpecs.md](blockSpecs.md); turned into Blockly blocks by [SedBlocks.md](SedBlocks.md).
 
 ## Exports
 - `type ParamLabel = (t: Texts) => string` — label of a block field, read from the texts of the current language (`t.argLabels…`, [../cs.md](../cs.md)); called by [SedBlocks](SedBlocks.md) when it defines the blocks for a language.
@@ -16,5 +16,5 @@ Types describing one puzzle block (one sed command). No runtime code except the 
   - `body?: boolean` — the block holds inner blocks (`{ }` and the address blocks); their code is passed to `code` as `body`.
   - `codeLabel?: string` — code label at the start of the block; the command itself when omitted (address blocks show their syntax, e.g. `N,M`).
   - `code(values: Record<P, string>, body: string): string` — sed code of the block from its field values; `body` is `""` without `body: true`. Declared with method syntax so a spec with concrete keys is assignable to `BlockSpec<string>` (method params are bivariant).
-  - Name, tooltip and color are not in the spec; they come from the command ([../shared/sed/commands.md](../shared/sed/commands.md)).
+  - Name, tooltip and color are not in the spec: a command takes them from [../shared/sed/commands.md](../shared/sed/commands.md), an address block from `cs.puzzle.addresses` and the `struct` group ([SedBlocks.md](SedBlocks.md)).
 - `defineBlock<P>(spec: BlockSpec<P>) => spec` — identity; infers `P` from `params`, so `code` gets typed values (`v.pattern`; a typo is a compile error).
