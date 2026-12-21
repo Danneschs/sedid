@@ -1,5 +1,5 @@
 import { blockType, BODY_INPUT } from "./blockSpec";
-import { bracketEnd } from "./regex";
+import { bracketEnd } from "../shared/sed/regex";
 
 /** Blockly JSON state of one block, as Blockly.serialization loads it. */
 export type BlockState = {
