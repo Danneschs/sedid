@@ -198,6 +198,8 @@ export const en: Texts = {
 			silent: "there is no next line, so sed ends the cycle without printing. The rest of the script is not run.",
 		},
 		endCycle: "End of cycle.",
+		/** Before what the current step printed (debugger step card). */
+		printed: "Printed to the output:",
 		changed: (pattern: boolean, hold: boolean) =>
 			pattern && hold
 				? " Both pattern space and hold space changed."

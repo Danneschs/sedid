@@ -16,7 +16,11 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 		program: recording.program,
 		breakpoints,
 		expanded: open,
-		current: { ...now, total: recording.steps.length },
+		current: {
+			...now,
+			total: recording.steps.length,
+			printed: recording.output.slice(recording.steps[step - 1]?.output ?? 0, now.output),
+		},
 		cycles: recording.cycles.map((c) => {
 			const size = c.steps.length;
 			if (!open.includes(c.n)) return { n: c.n, size, steps: [], hiddenBefore: 0, hiddenAfter: 0 };

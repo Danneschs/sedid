@@ -50,3 +50,16 @@
 	font-size: 14px;
 	font-style: italic;
 }
+
+.printed {
+	margin-top: 6px;
+	font-size: 14px;
+}
+
+/* a block beside the label, so its further lines start under its first one */
+.output {
+	display: inline-block;
+	vertical-align: top;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
