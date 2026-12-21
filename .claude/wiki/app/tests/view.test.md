@@ -3,6 +3,7 @@
 Vitest tests for [view](../src/debugger/view.md), against real sed via [record](../src/shared/sed/record.md) on `vstup.txt`. Cases:
 
 - programRows of `-E ':a;N;$!ba;s/\n/ /g;tx;s/^/-/;:x'`: as many rows as commands; label `a`, `N`, `b` → 0, `s`, `t` → 6, `s` (all nested), label `x`
+- programRows with `extended` of `-E 's/(a)/b/'`: the row's `detail.s.regex` starts with a group
 - programRows of `/a b/b;p`: the `b` is a command row, not nested, `jump` `"end"` (the regex space is no label)
 - programRows of `-n '/x/{:a;p};b a'`: the label inside the block is named `a` (sed prints it indented), the final `b` points at it (row 1)
 - programRows of `/b/b b;/a/T z;p;:b;:z`: the first jump points at label `b` (row 3), the `T` at label `z` (row 4)

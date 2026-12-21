@@ -19,4 +19,4 @@ Turns one program entry, as sed's debug printer wrote it, into data a sentence i
 - **y**: sed prints its slashes raw, so the text between `y/` and the final `/` is split in two halves of equal length around a `/`; otherwise no `y`.
 - Returns `null` when neither `address`, `s` nor `y` was found.
 
-Used by nothing yet in the app; tested by [describe.test](../../../tests/describe.test.md).
+Used by [recording.md](recording.md) (`detail` of command events) and the debugger's `programRows` ([../../debugger/view.md](../../debugger/view.md)); tested by [describe.test](../../../tests/describe.test.md).

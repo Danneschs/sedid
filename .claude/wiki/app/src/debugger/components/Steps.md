@@ -8,7 +8,7 @@ All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md
   - expanded: "Cyklus N";
   - collapsed: "Cyklus N · K kroků" (K = `size`);
   - followed by `▸`, turned down when expanded.
-- An expanded cycle (number in `expanded`) lists the steps of its row (`steps`, a window of the cycle) as buttons in an `<ol>` (`onJump(n)`; `aria-current="step"` on the current one). When the window leaves steps out, a muted `<li>` (class `more`) comes first with `cs.steps.hiddenBefore(hiddenBefore)` ("19801 dřívějších kroků není zobrazeno") and/or last with `cs.steps.hiddenAfter(hiddenAfter)` ("… dalších kroků není zobrazeno"). Each step button has:
+- An expanded cycle (number in `expanded`) lists the steps of its row (`steps`, a window of the cycle) as buttons in an `<ol>` (`onJump(n)`; `aria-current="step"` on the current one). When the window leaves steps out, a muted `<li>` (class `more`) comes first with `cs.steps.hiddenBefore(hiddenBefore)` ("19801 dřívějších kroků není zobrazeno") and/or last with `cs.steps.hiddenAfter(hiddenAfter)` ("… dalších kroků není zobrazeno"). Each step button has a `title` = `describeText(t, event.detail, event.command)` ([describeText](../../shared/describeText.md)) when it is a command step with a `detail`, and:
   - the step number;
   - a label (private `Label`): "Načten řádek L", the command's code, or "Konec cyklu";
   - on the right a [Tag](../../shared/components/ui/Tag.md) per step tag: `pattern` blue; `hold`, `output` ("výstup") and `skipped` ("přeskočen") grey.
