@@ -1,14 +1,31 @@
+/* a long command takes its own row above the explanation, a short one stays beside it */
 .what {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: baseline;
-	gap: 10px;
+	gap: 6px 10px;
 }
 
 .code {
 	flex: none;
+	max-width: 100%;
+	overflow-wrap: anywhere;
 	padding: 1px 8px;
 	border-radius: var(--r-chip);
 	background: var(--signal);
 	color: var(--surface);
 	font-size: 13.5px;
+}
+
+/* the sentence breaks after an address and before what s does with the match */
+.text {
+	flex: 1 1 22em;
+	white-space: pre-line;
+}
+
+.changed {
+	display: block;
+	margin-top: 2px;
+	color: var(--graphite);
+	font-size: 0.93em;
 }

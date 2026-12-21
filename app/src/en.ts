@@ -212,6 +212,18 @@ export const en: Texts = {
 			graph: "a visible character",
 			print: "a printable character",
 		} as Partial<Record<string, string>>,
+		escapes: {
+			"\\b": "a word boundary",
+			"\\B": "a place that is not a word boundary",
+			"\\<": "a word start",
+			"\\>": "a word end",
+			"\\w": "a word character",
+			"\\W": "a non-word character",
+			"\\s": "a whitespace character",
+			"\\S": "a non-whitespace character",
+			"\\`": "the start of the text",
+			"\\'": "the end of the text",
+		} as Partial<Record<string, string>>,
 		repeat: (what: string, min: number, max: number | null) =>
 			max === null
 				? min === 0
@@ -227,7 +239,7 @@ export const en: Texts = {
 		group: (n: number, inner: string) => `group ${n} (${inner})`,
 		backref: (n: number) => `the same as group ${n}`,
 		lastRegex: "a match of the last regex used",
-		subst: (what: string, change: string) => `${what} is ${change}`,
+		subst: (what: string, change: string) => `${what}\nis ${change}`,
 		remove: "deleted",
 		replaceText: (quoted: string) => `replaced with ${quoted}`,
 		replaceParts: (list: string) => `replaced with: ${list}`,

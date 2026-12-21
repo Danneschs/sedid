@@ -8,7 +8,8 @@ const quote = (t: Texts, text: string) => t.describe.quote(text.replaceAll("\n",
 
 /**
  * One sentence ending with a period for a described command (letter = its command letter): a lead clause for a regex
- * address, then what s or y does; an address alone leads into the command's own explanation.
+ * address, then what s or y does; an address alone leads into the command's own explanation. Lines break (\n) after
+ * the address and before what s does with the match, so a long regex stays readable.
  */
 export function describeText(t: Texts, detail: CommandDetail, letter: string): string {
 	const w = t.describe;
@@ -27,7 +28,7 @@ export function describeText(t: Texts, detail: CommandDetail, letter: string): s
 		const pairs = [...from].map((c, i) => `${c}→${[...to][i]}`).join(", ");
 		main = w.translate(quote(t, from), quote(t, to), pairs);
 	}
-	const sentence = lead ? `${lead}: ${main || (commandInfo(t, letter)?.[1] ?? "").replace(/\.$/, "")}` : main;
+	const sentence = lead ? `${lead}:\n${main || (commandInfo(t, letter)?.[1] ?? "").replace(/\.$/, "")}` : main;
 	return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }
 
@@ -88,7 +89,7 @@ function regex(t: Texts, re: RegexDesc): string {
 			case "backref":
 				return w.backref(p.n);
 			case "raw":
-				return quote(t, p.text);
+				return w.escapes[p.text] ?? quote(t, p.text);
 		}
 	};
 

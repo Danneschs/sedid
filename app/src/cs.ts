@@ -309,6 +309,19 @@ export const cs = {
 			graph: "viditelný znak",
 			print: "tisknutelný znak",
 		} as Partial<Record<string, string>>,
+		/** GNU escapes in a regex, keyed as written. */
+		escapes: {
+			"\\b": "hranice slova",
+			"\\B": "místo, kde není hranice slova",
+			"\\<": "začátek slova",
+			"\\>": "konec slova",
+			"\\w": "znak slova",
+			"\\W": "znak mimo slovo",
+			"\\s": "bílý znak",
+			"\\S": "jiný než bílý znak",
+			"\\`": "začátek textu",
+			"\\'": "konec textu",
+		} as Partial<Record<string, string>>,
 		repeat: (what: string, min: number, max: number | null) =>
 			max === null
 				? min === 0
@@ -324,7 +337,7 @@ export const cs = {
 		group: (n: number, inner: string) => `skupina ${n} (${inner})`,
 		backref: (n: number) => `totéž co skupina ${n}`,
 		lastRegex: "shoda posledního použitého vzoru",
-		subst: (what: string, change: string) => `${what} se ${change}`,
+		subst: (what: string, change: string) => `${what}\nse ${change}`,
 		remove: "smaže",
 		replaceText: (quoted: string) => `nahradí textem ${quoted}`,
 		replaceParts: (list: string) => `nahradí tímto: ${list}`,

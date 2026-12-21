@@ -34,8 +34,8 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 				<p className={s.printed}>
 					{t.hero.replaced}{" "}
 					<code className={s.output}>
-						<NewlineText text={t.describe.quote(change.removed)} /> →{" "}
-						<NewlineText text={t.describe.quote(change.added)} />
+						<NewlineText inline text={t.describe.quote(change.removed)} /> →{" "}
+						<NewlineText inline text={t.describe.quote(change.added)} />
 					</code>
 				</p>
 			)}

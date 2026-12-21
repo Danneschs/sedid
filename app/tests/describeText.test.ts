@@ -10,18 +10,18 @@ const say = (code: string, letter = "s", extended = false, t = cs) =>
 
 describe("describeText", () => {
 	it("says what a substitution does, and how many matches", () => {
-		expect(say("s/pes/kočka/")).toBe("Text „pes“ se nahradí textem „kočka“ (jen první výskyt na řádku).");
-		expect(say("s/pes/kočka/g")).toBe("Text „pes“ se nahradí textem „kočka“ (všechny výskyty).");
+		expect(say("s/pes/kočka/")).toBe("Text „pes“\nse nahradí textem „kočka“ (jen první výskyt na řádku).");
+		expect(say("s/pes/kočka/g")).toBe("Text „pes“\nse nahradí textem „kočka“ (všechny výskyty).");
 		expect(say("s/pes/kočka/2")).toContain("(jen 2. výskyt)");
 	});
 	it("names the first character and deletion; an anchored regex has one match", () => {
-		expect(say("s/^.//")).toBe("První znak řádku se smaže.");
-		expect(say("s/.$//")).toBe("Poslední znak řádku se smaže.");
+		expect(say("s/^.//")).toBe("První znak řádku\nse smaže.");
+		expect(say("s/.$//")).toBe("Poslední znak řádku\nse smaže.");
 	});
 	it("leads with a regex address, negated or not", () => {
-		expect(say("/pes/ d", "d")).toBe(`Na řádcích, kde je text „pes“: ${cs.commands.d[1]}`);
-		expect(say("/pes/! d", "d")).toMatch(/^Na řádcích, kde není text „pes“: /);
-		expect(say("/x/ s/a/b/", "s")).toMatch(/^Na řádcích, kde je znak „x“: znak „a“ se nahradí textem „b“/);
+		expect(say("/pes/ d", "d")).toBe(`Na řádcích, kde je text „pes“:\n${cs.commands.d[1]}`);
+		expect(say("/pes/! d", "d")).toMatch(/^Na řádcích, kde není text „pes“:\n/);
+		expect(say("/x/ s/a/b/", "s")).toMatch(/^Na řádcích, kde je znak „x“:\nznak „a“\nse nahradí textem „b“/);
 	});
 	it("lists what y rewrites", () => {
 		expect(say("y/abc/xyz/", "y")).toBe("Znaky „abc“ se přepíšou na „xyz“ (a→x, b→y, c→z).");
@@ -50,19 +50,21 @@ describe("describeText", () => {
 		expect(say("s/^/> /mg")).toContain("(všechny výskyty)");
 	});
 	it("says an address ignores case, and brackets alternatives of several parts", () => {
-		expect(say("/pes/I d", "d")).toMatch(/^Na řádcích, kde je text „pes“ bez ohledu na velikost písmen: /);
+		expect(say("/pes/I d", "d")).toMatch(/^Na řádcích, kde je text „pes“ bez ohledu na velikost písmen:\n/);
 		expect(say("s/a*b|c/X/", "s", true)).toContain(
 			"(znak „a“ (libovolněkrát, i vůbec), za ním znak „b“) nebo znak „c“",
 		);
 		expect(say("s/[[:xdigit:]]/x/")).toContain("šestnáctková číslice");
 	});
-	it("quotes what it cannot explain as written, so it never says anything false", () => {
-		expect(say("s/\\\\bx/y/")).toContain("„\\b“");
+	it("names GNU escapes and quotes what it cannot explain as written, so it never says anything false", () => {
+		expect(say("s/\\\\bpes\\\\b/x/")).toContain("Hranice slova, za ním text „pes“, za ním hranice slova");
+		expect(say("s/\\\\w\\\\+/x/")).toContain("Znak slova (jednou nebo víckrát)");
+		expect(say("s/\\\\cAx/y/")).toContain("„\\c“");
 	});
 	it("speaks English too", () => {
 		expect(say("s/pes/kočka/", "s", false, en)).toBe(
-			'The text "pes" is replaced with "kočka" (first match on the line only).',
+			'The text "pes"\nis replaced with "kočka" (first match on the line only).',
 		);
-		expect(say("/pes/! d", "d", false, en)).toMatch(/^On lines without the text "pes": /);
+		expect(say("/pes/! d", "d", false, en)).toMatch(/^On lines without the text "pes":\n/);
 	});
 });
