@@ -8,11 +8,37 @@ import type { ProgramRow, Run, TerminalEntry } from "./types";
 /** Most steps an expanded cycle lists at once: a loop (b, t) can run thousands of steps in one cycle. Even. */
 export const STEP_WINDOW = 50;
 
+/** What the s step at index i replaced in the pattern space, or null when it is no s step that changed it. */
+function replaced(recording: Recording, i: number) {
+	const st = recording.steps[i];
+	const ok = st?.event.kind === "command" && st.event.command === "s" && !st.event.skipped && st.patternChanged;
+	return ok && i > 0 ? diff(recording.steps[i - 1].pattern, st.pattern) : null;
+}
+
+/**
+ * The one span where two texts differ: common prefix and suffix cut off. With several replacements (s///g) it spans
+ * all of them; a replacement sharing characters with the match shrinks it (s/pes/pesík/ → "" → "ík").
+ */
+function diff(before: string, after: string) {
+	let p = 0;
+	while (p < before.length && p < after.length && before[p] === after[p]) p++;
+	let q = 0;
+	while (
+		q < before.length - p &&
+		q < after.length - p &&
+		before[before.length - 1 - q] === after[after.length - 1 - q]
+	)
+		q++;
+	return { at: p, removed: before.slice(p, before.length - q), added: after.slice(p, after.length - q) };
+}
+
 /** The run at step index `step` (0 = first step) as Program, Steps and StepCard show it. Needs at least one step. */
 export function toRun(recording: Recording, step: number, breakpoints: number[], expanded: number[]): Run {
 	const now = recording.steps[step];
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
+	const change = replaced(recording, step);
+	const next = replaced(recording, step + 1);
 	return {
 		program: programRows(recording.program, recording.letters, recording.extended),
 		breakpoints,
@@ -21,6 +47,8 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 			...now,
 			total: recording.steps.length,
 			printed: recording.output.slice(recording.steps[step - 1]?.output ?? 0, now.output),
+			...(change ? { change } : {}),
+			...(next?.removed ? { upcoming: { at: next.at, length: next.removed.length } } : {}),
 		},
 		cycles: recording.cycles.map((c) => {
 			const size = c.steps.length;

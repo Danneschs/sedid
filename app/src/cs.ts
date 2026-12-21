@@ -347,6 +347,7 @@ export const cs = {
 	},
 
 	hero: {
+		replaced: "Nahrazeno:",
 		stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
 		cycleOf: (cycle: number, total: number) => `cyklus ${cycle} z ${total}`,
 		line: (n: number) => `Řádek ${n}`,
@@ -387,6 +388,9 @@ export const cs = {
 		hold: "Hold space",
 		changed: "změněno",
 		empty: "prázdný",
+		/** Legends of the marks in the pattern space. */
+		added: "nový text",
+		upcoming: "tohle nahradí další krok",
 	},
 
 	output: {

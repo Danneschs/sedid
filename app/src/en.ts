@@ -249,6 +249,7 @@ export const en: Texts = {
 	},
 
 	hero: {
+		replaced: "Replaced:",
 		stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
 		cycleOf: (cycle: number, total: number) => `cycle ${cycle} of ${total}`,
 		line: (n: number) => `Line ${n}`,
@@ -288,6 +289,8 @@ export const en: Texts = {
 		hold: "Hold space",
 		changed: "changed",
 		empty: "empty",
+		added: "new text",
+		upcoming: "the next step replaces this",
 	},
 
 	output: {
