@@ -8,6 +8,7 @@ Turns a parsed trace ([trace](trace.md)) into the sed state after every step. Pu
 
 ## Rules
 
+- **Step rows**: `{ n, event, tags }` plus `command` = the trace index `i` for a `cmd` record.
 - **Event**: `read` → `{read, line}`; `cmd` → `{command, command: letters[i] if known else null, code: program[i], skipped, detail}` (`detail` = `describeCommand(program[i], letters[i], extended)` ([describe.md](describe.md)), computed once per program entry, left out when null); `end` → `endCycle`. Known letters: the palette commands plus `}` (`DebugCommand`). `command` index = `i`. An executed `n`/`N` whose `line` equals the previous record's `line` read no line (none was left: end of input, or of the file with `-s`/`-i`) and gets `noNextLine`: `"printed"` when the step printed something (`out` not empty: sed printed the pattern space), else `"silent"`.
 - **Cycles**: a new one starts at a `read` and at a `cmd` right after an executed (not skipped) `D`. A `D` followed by `end` leaves the `end` in its cycle.
 - **Pattern space**: `p` of the record, but `""` from an executed `d`, `c`, or `D` followed by `end`, until the next `read`. `hold` = `h`. `patternChanged`/`holdChanged` compare with the previous step (first step against `""`).
