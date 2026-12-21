@@ -10,7 +10,7 @@ Styles for [Panel.md](Panel.md). Tokens: [../../../theme.md](../../../theme.md).
 | `.head` | flex row, gap 10px, height 42px, padding 0 16px; `h2` 14px / 600 |
 | `.meta` | flex row (gap 10px, centred), pushed right (`margin-left: auto`), `--graphite`, 12.5px, no wrap |
 | `.body` | `flex: 1`, `min-height: 0`, flex column, padding `var(--pad)`, `overflow: auto` (long content scrolls inside the panel) |
-| `.toggle` | collapse toggle: `flex: none`, pushed right (`margin-left: auto`, 0 after `.meta`), -6px right margin; its `svg` turns with a 0.25s transition |
+| `.toggle` | collapse toggle: `flex: none`, pushed right (`margin-left: auto`, 0 after `.meta`), -6px right margin; its `svg` turns with a 0.25s transition (only with `prefers-reduced-motion: no-preference`) |
 | `.start` / `.end` | side of the toggle: `.start svg` and `.collapsed .end svg` rotated 180° (‹), `.collapsed .start svg` and `.end svg` unrotated (›) |
 | `.collapsed` | `container-type: inline-size`, so the strip look depends on the panel's own width |
 | `@container (max-width: 80px)` | `.head` a column (height auto, padding 10px 0), `h2` `writing-mode: vertical-rl`, `.meta` hidden, `.toggle` first (`order: -1`, no margins) |

@@ -9,3 +9,5 @@ Vitest cases for [describeText](../src/shared/describeText.md) with the Czech te
 - constructs named: any character, a set with a range, `_` and a class, a negated set, `+` (ERE), `\{2,3\}`, a group with alternation and a backreference, newline, `$`, `^…$`, `[&]` replacement, group reference, `i` and `p` flags, the empty regex
 - an unknown escape `\b` is quoted as written
 - English: `s/pes/kočka/` and a negated address
+- `s/a/b/g2` → "(od 2. výskytu dál)"; `s/x$/y/2` → "(jen 2. výskyt)" (count kept with nth); `s/^/> /mg` → "(všechny výskyty)" (kept with m)
+- `/pes/I d` → "Na řádcích, kde je text „pes“ bez ohledu na velikost písmen: …"; ERE `a*b|c` → "(znak „a“ (libovolněkrát, i vůbec), za ním znak „b“) nebo znak „c“"; `[[:xdigit:]]` → "šestnáctková číslice"

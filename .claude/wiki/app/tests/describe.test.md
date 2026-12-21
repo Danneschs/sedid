@@ -16,3 +16,7 @@ Vitest cases for [describeCommand](../src/shared/sed/describe.md). Codes are wri
 - `/a/,/b/ p`, `1,3 d`, `N` → `null`
 - `y/abc/xyz/`; `y/ab//xy|/` → `ab/` → `xy|`
 - real sed, `-E 's/\(ab\)+/[&]/2;/a\/b/!y/x/y/'`: in ERE `\(` is literal → text `(ab`, repeat of `)`; replacement `[`, match, `]`; second command = negated address `a/b` with y `x`→`y`
+- `0,/cats/ s/dog/cat/`, `1,/xs/ s/a/b/` (a range ending in a regex with `s/` in it) → s of `dog`→`cat` / `a`→`b`, no address; `1~2! s/a/b/` → s
+- `/pes/I d` → address with `icase: true` (also `/pes/I! d`)
+- ERE `a{,3}` → repeat 0..3; BRE `\+a` → text `+a`; BRE `^*` → start, text `*`; `s/^/> /mg` → `multiline`, `global`
+- `s/a/x\y/` → replacement text `x\y` (a literal backslash kept)
