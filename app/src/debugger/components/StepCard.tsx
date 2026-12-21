@@ -18,9 +18,10 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 			<StepExplain event={snapshot.event} patternChanged={patternChanged} holdChanged={holdChanged} />
 			{printed && (
 				<p className={s.printed}>
-					{t.hero.printed} {/* sed ends every printed line with a newline; only the ones inside show as ↵ */}
+					{/* sed ends every printed line with a newline: only the ones inside show as ↵, or a lone empty line */}
+					{t.hero.printed}{" "}
 					<code className={s.output}>
-						<NewlineText text={printed.replace(/\n$/, "")} />
+						<NewlineText text={printed === "\n" ? printed : printed.replace(/\n$/, "")} />
 					</code>
 				</p>
 			)}
