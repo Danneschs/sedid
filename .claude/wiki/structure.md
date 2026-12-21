@@ -104,7 +104,7 @@ app/
     recording.test.ts            buildRecording cases against real sed-wasm (Vitest)
     shell.test.ts                splitCommand accepted/refused tables (Vitest)
     trace.test.ts                parseTrace on synthetic streams (Vitest)
-    view.test.ts                 toRun (incl. printed), terminalEntry, steppingEntry, entryLines, terminalText, shareLog against real sed-wasm (Vitest)
+    view.test.ts                 programRows, toRun (incl. printed), terminalEntry, steppingEntry, entryLines, terminalText, shareLog against real sed-wasm (Vitest)
     viewTransition.test.ts       transition kind on <html> with stubbed View Transitions (Vitest)
     files.test.ts                nameError, newFileName, mergeFiles cases (Vitest)
     session.test.ts              localStorage and share link cases (Vitest)
