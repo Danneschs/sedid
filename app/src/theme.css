@@ -182,12 +182,13 @@ a {
 :root[data-transition="lang"]::view-transition-new(root) {
 	animation-duration: 400ms;
 }
-/* A section change: the old page lifts away, the new one rises into place (the navbar stays, Grid.module.css) */
+/* A section change: the old page lifts away, then the new one rises into place (the navbar stays, Grid.module.css).
+   The new page starts only when the old one is gone: both at once would show the texts of both pages over each other */
 :root[data-transition="page"]::view-transition-old(page) {
-	animation: 120ms ease-in both page-out;
+	animation: 100ms ease-in both page-out;
 }
 :root[data-transition="page"]::view-transition-new(page) {
-	animation: 220ms ease-out 60ms both page-in;
+	animation: 200ms ease-out 100ms both page-in;
 }
 @keyframes page-out {
 	to {
