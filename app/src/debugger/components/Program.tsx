@@ -1,11 +1,12 @@
 import { useTexts } from "../../shared/lang";
 import { PuzzleButton } from "../../shared/components/PuzzleButton";
 import { Panel } from "../../shared/components/ui/Panel";
+import type { ProgramRow } from "../types";
 import s from "./Program.module.css";
 
 type ProgramProps = {
 	/** Commands as sed parsed and printed them; a/i/c texts may span lines. */
-	program: string[];
+	program: ProgramRow[];
 	/** Index of the current command, if the current step is a command. */
 	current?: number;
 	/** Indexes with a breakpoint. */
@@ -31,7 +32,7 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 				</>
 			}>
 			<ol className={s.list}>
-				{program.map((code, i) => {
+				{program.map((row, i) => {
 					const on = breakpoints.includes(i);
 					const label = t.program.breakpoint(i + 1);
 					return (
@@ -48,7 +49,7 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 								title={`${label} (${t.program.breakpointKey})`}
 								onClick={() => onToggleBreakpoint?.(i)}
 							/>
-							<pre className={s.code}>{code}</pre>
+							<pre className={s.code}>{row.code}</pre>
 						</li>
 					);
 				})}
