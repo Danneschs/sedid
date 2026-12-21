@@ -16,7 +16,7 @@ The current step of the run: where sed is, what the step did in words and printe
    A command that is `null` (unknown letter) shows only the code chip, without name or explanation.
 
 3. When `printed` is not empty: "Vypsáno na výstup:" (`cs.hero.printed`) and the printed text as `<code>` (`.output`) through [NewlineText](../../shared/components/ui/NewlineText.md), its last newline dropped (sed ends every printed line with one), so only newlines inside show as `↵`; a lone empty line (`"\n"`) keeps it and shows as `↵`.
-4. With `change`: "Nahrazeno:" (`cs.hero.replaced`) and `„removed“ → „added“` (`cs.describe.quote`, through NewlineText) as `<code>` (`.output`).
+4. With `change`: "Nahrazeno:" (`cs.hero.replaced`) and `„removed“ → „added“` (`cs.describe.quote`, through NewlineText `inline`, so newlines show as `↵` and the line stays one) as `<code>` (`.output`).
 5. Two boxes side by side (private `Space`): Pattern space and Hold space.
    - A changed box has a blue border and a blue `Tag` "změněno".
    - Content is in a `<pre>` through [NewlineText](../../shared/components/ui/NewlineText.md): each newline shows as `↵` before the line break; spaces are kept.
