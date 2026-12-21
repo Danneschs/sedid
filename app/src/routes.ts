@@ -1,3 +1,4 @@
+import type { TerminalEntry } from "./debugger/types";
 import type { RefTopic } from "./guide/types";
 import type { SedFile } from "./shared/sed/types";
 
@@ -16,6 +17,6 @@ export type ModalId = "puzzle" | "about" | "share";
 
 /**
  * An example the debugger opens on start, sent by the guide as router state ("Vyzkoušet v debuggeru") or carried by
- * a share link: the files to open and the command to run.
+ * a share link: the files to open, the command to run and (share link) the terminal entries before it.
  */
-export type DebuggerState = { command: string; files: SedFile[] };
+export type DebuggerState = { command: string; files: SedFile[]; log?: TerminalEntry[] };

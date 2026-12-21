@@ -1,13 +1,21 @@
 // The debugger's work outside the page: kept in localStorage between visits and passed on by a share link.
 import { parsePath } from "react-router";
 import { routes, type DebuggerState } from "../routes";
+import type { TerminalEntry, TerminalNotice } from "../debugger/types";
+import { SHELL_ERRORS } from "./sed/shell";
 import type { SedFile } from "./sed/types";
 
 /**
- * localStorage keys: the debugger's tabs, the command of its last run (for the share link), the UI language, the color
- * scheme (index.html reads that one too, before the first paint).
+ * localStorage keys: the debugger's tabs, the command of its last run and the terminal entries before it (both for the
+ * share link), the UI language, the color scheme (index.html reads that one too, before the first paint).
  */
-const KEYS = { files: "sed-id:files", command: "sed-id:command", lang: "sed-id:lang", scheme: "sed-id:theme" };
+const KEYS = {
+	files: "sed-id:files",
+	command: "sed-id:command",
+	log: "sed-id:log",
+	lang: "sed-id:lang",
+	scheme: "sed-id:theme",
+};
 
 /** Route query of a share link before its data: #/debugger?s=… */
 const LINK_PREFIX = "?s=";
@@ -28,6 +36,31 @@ function isFiles(x: unknown): x is SedFile[] {
 				f.name !== "..",
 		) &&
 		new Set(x.map((f) => f.name)).size === x.length
+	);
+}
+
+const NOTICES: TerminalNotice[] = ["limit", "tooLarge", "noInput"];
+const optional = (x: unknown, test: (x: unknown) => boolean) => x === undefined || test(x);
+const isString = (x: unknown) => typeof x === "string";
+
+/** Whether x is a terminal log the terminal can show. A stepped entry is not one: the link runs that command again. */
+function isLog(x: unknown): x is TerminalEntry[] {
+	return (
+		Array.isArray(x) &&
+		x.every(
+			(e) =>
+				isString(e?.command) &&
+				isString(e.output) &&
+				optional(e.error, isString) &&
+				optional(e.failed, isString) &&
+				optional(e.refusal, (r) => (SHELL_ERRORS as readonly unknown[]).includes(r)) &&
+				optional(e.notice, (n) => {
+					const { kind, steps } = (n ?? {}) as { kind?: TerminalNotice; steps?: unknown };
+					return kind !== undefined && NOTICES.includes(kind) && typeof steps === "number";
+				}) &&
+				optional(e.shell, (v) => v === true) &&
+				e.stepping === undefined,
+		)
 	);
 }
 
@@ -67,6 +100,19 @@ export const loadCommand = () => read(KEYS.command) ?? "";
 
 /** Saves the command the share link runs. */
 export const saveCommand = (command: string) => write(KEYS.command, command);
+
+/** The terminal log saved by saveLog; [] when none is saved or it is not a valid log. */
+export function loadLog(): TerminalEntry[] {
+	try {
+		const log: unknown = JSON.parse(read(KEYS.log) ?? "[]");
+		return isLog(log) ? log : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Saves the terminal entries the share link shows before its command runs. */
+export const saveLog = (log: TerminalEntry[]) => write(KEYS.log, JSON.stringify(log));
 
 /** The UI language saved by saveLang, unchecked; null when none is. */
 export const loadLang = () => read(KEYS.lang);
@@ -118,11 +164,12 @@ export const isShareLink = (search: string) => search.startsWith(LINK_PREFIX);
 
 /**
  * A link that opens the debugger of the app at `appUrl` (origin + path of the page, without the hash) with these tabs
- * and runs the command; null when the data passes LINK_LIMIT_MB. The data goes into the hash, so it never reaches a
- * server: [command, name, text, …] as JSON, deflate-raw, base64url.
+ * and terminal log and runs the command; null when the data passes LINK_LIMIT_MB. The data goes into the hash, so it
+ * never reaches a server: { command, files: [name, text, …], log } as JSON, deflate-raw, base64url. Older links hold
+ * [command, name, text, …]; readShareLink reads both.
  */
-export async function shareLink({ command, files }: DebuggerState, appUrl: string): Promise<string | null> {
-	const data = await pack(JSON.stringify([command, ...files.flatMap((f) => [f.name, f.text])]));
+export async function shareLink({ command, files, log }: DebuggerState, appUrl: string): Promise<string | null> {
+	const data = await pack(JSON.stringify({ command, files: files.flatMap((f) => [f.name, f.text]), log }));
 	return data && `${appUrl}#${routes.debugger}${LINK_PREFIX}${data}`;
 }
 
@@ -169,13 +216,19 @@ export async function readShareLink(search: string): Promise<SharedLink> {
 	try {
 		const text = await unpack(search.slice(LINK_PREFIX.length));
 		if (text === null) return "tooLarge";
-		const list: unknown = JSON.parse(text);
-		if (!Array.isArray(list) || typeof list[0] !== "string" || list.length % 2 === 0) return null;
-		const files = Array.from({ length: (list.length - 1) / 2 }, (_, i) => ({
-			name: list[2 * i + 1],
-			text: list[2 * i + 2],
-		}));
-		return isFiles(files) ? { command: list[0], files } : null;
+		const data: unknown = JSON.parse(text);
+		// the older format: [command, name, text, …]
+		const {
+			command,
+			files: flat,
+			log,
+		} = Array.isArray(data)
+			? { command: data[0], files: data.slice(1), log: undefined }
+			: ((data ?? {}) as { command?: unknown; files?: unknown; log?: unknown });
+		if (typeof command !== "string" || !Array.isArray(flat) || flat.length % 2) return null;
+		const files = Array.from({ length: flat.length / 2 }, (_, i) => ({ name: flat[2 * i], text: flat[2 * i + 1] }));
+		if (!isFiles(files) || !optional(log, isLog)) return null;
+		return log === undefined ? { command, files } : { command, files, log: log as TerminalEntry[] };
 	} catch {
 		return null;
 	}

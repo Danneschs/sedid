@@ -1,6 +1,14 @@
-/** Why a command line was refused; texts in cs.terminal.refusals. */
-export type ShellError =
-	"empty" | "unclosedQuote" | "notSed" | "operator" | "variable" | "expansion" | "trailingBackslash";
+/** Why a command line was refused; texts in cs.terminal.refusals. A list too, to check a share link's log. */
+export const SHELL_ERRORS = [
+	"empty",
+	"unclosedQuote",
+	"notSed",
+	"operator",
+	"variable",
+	"expansion",
+	"trailingBackslash",
+] as const;
+export type ShellError = (typeof SHELL_ERRORS)[number];
 
 const OPERATORS = "|&;<>()`\n";
 const DOUBLE_ESCAPES = '"\\$`';

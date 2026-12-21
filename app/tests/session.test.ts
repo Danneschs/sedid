@@ -7,6 +7,7 @@ import {
 	loadCommand,
 	loadFiles,
 	loadLang,
+	loadLog,
 	openShareLink,
 	readPuzzleLink,
 	readShareLink,
@@ -14,9 +15,11 @@ import {
 	saveCommand,
 	saveFiles,
 	saveLang,
+	saveLog,
 	shareLink,
 	sharedLink,
 } from "../src/shared/session";
+import type { DebuggerState } from "../src/routes";
 
 const files = [
 	{ name: "vstup.txt", text: "kočka leží na okně\n" },
@@ -58,6 +61,16 @@ describe("localStorage", () => {
 			expect(loadFiles()).toBe(null);
 		}
 	});
+	it("gives back the saved terminal log; empty when none is saved or it is not a valid log", () => {
+		expect(loadLog()).toEqual([]);
+		const log = [{ command: "sed p vstup.txt", output: "a\na\n" }];
+		saveLog(log);
+		expect(loadLog()).toEqual(log);
+		store.set("sed-id:log", "{broken");
+		expect(loadLog()).toEqual([]);
+		store.set("sed-id:log", '[{"command":"a"}]');
+		expect(loadLog()).toEqual([]);
+	});
 	it("ignores a browser that refuses storage", () => {
 		const refuse = () => {
 			throw new Error("SecurityError");
@@ -73,7 +86,7 @@ describe("localStorage", () => {
 
 describe("share link", () => {
 	const state = { command: "sed 's/kočka/pes/' vstup.txt", files };
-	const searchOf = async (s: typeof state) => hashSearch(new URL((await shareLink(s, "https://x.cz/"))!).hash);
+	const searchOf = async (s: DebuggerState) => hashSearch(new URL((await shareLink(s, "https://x.cz/"))!).hash);
 
 	it("opens the debugger and carries the tabs and command, Czech letters included", async () => {
 		const link = (await shareLink(state, "https://example.org/~a/sedid/"))!;
@@ -116,6 +129,33 @@ describe("share link", () => {
 		expect(sharedLink("")).toBe(null);
 		await openShareLink("");
 		expect(sharedLink(search)).toBe(null);
+	});
+	it("carries the terminal log; a link without one has no log key", async () => {
+		const log = [
+			{ command: "sed p vstup.txt", output: "a\na\n" },
+			{ command: "ls", output: "", refusal: "notSed" as const },
+			{ command: "sed -n p", output: "", notice: { kind: "noInput" as const, steps: 0 }, shell: true as const },
+			{ command: "sed x", output: "", error: "sed: chyba\n", failed: "crash" },
+		];
+		expect(await readShareLink(await searchOf({ ...state, log }))).toEqual({ ...state, log });
+		expect(await readShareLink(await searchOf(state))).toEqual(state);
+	});
+	it("opens a link of the older format, a list without a log", async () => {
+		const link = (await puzzleLink(JSON.stringify(["sed p", "vstup.txt", "x"]), "https://x.cz/"))!;
+		const search = hashSearch(new URL(link).hash).replace("?p=", "?s=");
+		expect(await readShareLink(search)).toEqual({ command: "sed p", files: [{ name: "vstup.txt", text: "x" }] });
+	});
+	it("gives null for a log the terminal could not show", async () => {
+		for (const log of [
+			[{ command: "a", output: "", refusal: "x" }],
+			[{ command: "a", output: "", notice: { kind: "x", steps: 1 } }],
+			[{ command: "a", output: "", notice: { kind: "limit", steps: "1" } }],
+			[{ command: "a" }],
+			[{ command: "a", output: "", stepping: { step: 1, total: 1 } }],
+			[{ command: "a", output: "", shell: "yes" }],
+			"log",
+		])
+			expect(await readShareLink(await searchOf({ ...state, log } as never))).toBe(null);
 	});
 	it("reads the route query from a page hash as HashRouter does", () => {
 		expect(hashSearch("#/debugger?s=abc")).toBe("?s=abc");
