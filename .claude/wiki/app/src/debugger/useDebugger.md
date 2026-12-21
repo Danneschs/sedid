@@ -45,7 +45,7 @@ Every stepping callback stops playback; steps are kept inside the run. Playback:
 
 ### Keyboard (window `keydown`, skipped when the event's default was prevented)
 - Ctrl/⌘+Enter → `onRun` (in the terminal its own Enter handler runs first and prevents the default, so it runs once).
-- With a stepped run: F10 → `onStep`, Shift+F10 → `onStepBack`, F5 → `onToBreakpoint` (default prevented, so F5 does not reload); F9 → toggles the breakpoint on `run.current.command`, only on a command step (on read and end-of-cycle steps F9 is left to the browser).
+- With a stepped run: F10 → `onStep`, Shift+F10 → `onStepBack`, F5 → `onToBreakpoint` (default prevented, so F5 does not reload); F9 → toggles the breakpoint on `run.current.command`, only on a command step (on read and end-of-cycle steps F9 is left to the browser); on a label step (`run.program[i].kind === "label"`) F9 is taken (default prevented) but changes nothing, as labels have no breakpoint dot.
 
 ## Opening files from the computer
 `openFiles(list)` (private, behind `files.onOpen`): `readFiles(list, LINK_LIMIT_MB * 2^20)` ([files](files.md), limit from [session](../shared/session.md): a larger file could not be shared by link or kept in localStorage). Read files whose names no tab has are added at once; those with names of existing tabs (`taken`) are not. When anything is `taken` or `refused`, `opening = { taken, refused }` and [OpenFilesDialog](components/OpenFilesDialog.md) asks. Private `addTabs(list)` adds files with `mergeFiles(tabs, [], list)` (a tab of the same name takes the new text, others are appended) and makes the last one active; nothing for an empty list.
