@@ -7,8 +7,11 @@ const known = new Set<string>([...groups.flatMap((g) => palette[g]), "}"]);
 /** Number of lines of a file's text (a missing final newline still ends the last line). */
 const lineCount = (text: string) => (text === "" ? 0 : text.replace(/\n$/, "").split("\n").length);
 
-/** before = the tabs as sed read them; after = files after the run (a file the run changed gets source null). */
-export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]): Recording {
+/**
+ * before = the tabs as sed read them; after = files after the run (a file the run changed gets source null);
+ * extended = the run used -E, which sed's debug output does not show.
+ */
+export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[], extended = false): Recording {
 	const steps: StepState[] = [];
 	const cycles: Cycle[] = [];
 	let output = "";
@@ -88,6 +91,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 	return {
 		program: trace.program,
 		letters: trace.letters,
+		extended,
 		steps,
 		cycles,
 		output,

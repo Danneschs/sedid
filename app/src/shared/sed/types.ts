@@ -62,6 +62,8 @@ export type Recording = {
 	program: string[];
 	/** The command letter of each program entry (":" for a label), index-aligned with program. */
 	letters: string[];
+	/** The run used extended regexes (-E/-r); sed's debug output does not show it. */
+	extended: boolean;
 	steps: StepState[];
 	cycles: Cycle[];
 	output: string;
