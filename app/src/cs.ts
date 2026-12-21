@@ -277,6 +277,66 @@ export const cs = {
 		expand: (name: string) => `Rozbalit panel ${name}`,
 	},
 
+	/** Words of a command described in a sentence (shared/describeText composes them); a regex part is a noun phrase. */
+	describe: {
+		quote: (text: string) => `„${text}“`,
+		text: (quoted: string) => `text ${quoted}`,
+		char: (quoted: string) => `znak ${quoted}`,
+		empty: "prázdný text",
+		any: "libovolný znak",
+		newline: "nový řádek",
+		start: "začátek řádku",
+		end: "konec řádku",
+		atStart: " na začátku řádku",
+		atEnd: " na konci řádku",
+		wholeLine: " jako celý řádek",
+		firstChar: "první znak řádku",
+		lastChar: "poslední znak řádku",
+		then: ", za ním ",
+		or: " nebo ",
+		set: (items: string, negated: boolean) => (negated ? `jeden znak kromě ${items}` : `jeden ze znaků ${items}`),
+		classes: {
+			digit: "číslice",
+			alpha: "písmeno",
+			alnum: "písmeno nebo číslice",
+			upper: "velké písmeno",
+			lower: "malé písmeno",
+			space: "bílý znak",
+			blank: "mezera nebo tabulátor",
+			punct: "interpunkce",
+		} as Partial<Record<string, string>>,
+		repeat: (what: string, min: number, max: number | null) =>
+			max === null
+				? min === 0
+					? `${what} (libovolněkrát, i vůbec)`
+					: min === 1
+						? `${what} (jednou nebo víckrát)`
+						: `${what} (aspoň ${min}×)`
+				: min === 0 && max === 1
+					? `${what} (nepovinně)`
+					: min === max
+						? `${what} (${min}×)`
+						: `${what} (${min} až ${max}×)`,
+		group: (n: number, inner: string) => `skupina ${n} (${inner})`,
+		backref: (n: number) => `totéž co skupina ${n}`,
+		lastRegex: "shoda posledního použitého vzoru",
+		subst: (what: string, change: string) => `${what} se ${change}`,
+		remove: "smaže",
+		replaceText: (quoted: string) => `nahradí textem ${quoted}`,
+		replaceParts: (list: string) => `nahradí tímto: ${list}`,
+		plus: " + ",
+		match: "celá shoda",
+		groupRef: (n: number) => `skupina ${n}`,
+		icase: " bez ohledu na velikost písmen",
+		first: " (jen první výskyt na řádku)",
+		every: " (všechny výskyty)",
+		nth: (n: number) => ` (jen ${n}. výskyt)`,
+		print: " a řádek se pak vypíše",
+		address: (what: string, negated: boolean) =>
+			negated ? `Na řádcích, kde není ${what}` : `Na řádcích, kde je ${what}`,
+		translate: (from: string, to: string, pairs: string) => `Znaky ${from} se přepíšou na ${to} (${pairs})`,
+	},
+
 	input: {
 		placeholder: "Napiš text, který má sed zpracovat.",
 		addFile: "Přidat soubor",
