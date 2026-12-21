@@ -16,11 +16,12 @@ window.addEventListener("hashchange", () => {
 });
 
 // HashRouter keeps the route after "#", so the server only ever sees the app's own folder: the build works in any
-// folder (base "./" in vite.config.ts) and needs no fallback to index.html for deep links.
+// folder (base "./" in vite.config.ts) and needs no fallback to index.html for deep links. Without transitions a
+// navigation inside flushSync renders at once, as the page view transition of the navbar tabs needs (no lazy routes).
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
 		<LangProvider>
-			<HashRouter>
+			<HashRouter useTransitions={false}>
 				<App />
 			</HashRouter>
 		</LangProvider>

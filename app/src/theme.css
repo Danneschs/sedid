@@ -171,7 +171,8 @@ a {
 }
 
 /* Page transitions (shared/viewTransition.ts), by <html data-transition>. The color scheme switch reveals the new page
-   by a clip-path animation from script, so its default cross-fade is turned off; a language switch cross-fades slower. */
+   by a clip-path animation from script, so its default cross-fade is turned off; a language switch cross-fades slower;
+   a section change animates only the page. */
 :root[data-transition="scheme"]::view-transition-old(root),
 :root[data-transition="scheme"]::view-transition-new(root) {
 	animation: none;
@@ -180,6 +181,25 @@ a {
 :root[data-transition="lang"]::view-transition-old(root),
 :root[data-transition="lang"]::view-transition-new(root) {
 	animation-duration: 400ms;
+}
+/* A section change: the old page lifts away, the new one rises into place (the navbar stays, Grid.module.css) */
+:root[data-transition="page"]::view-transition-old(page) {
+	animation: 120ms ease-in both page-out;
+}
+:root[data-transition="page"]::view-transition-new(page) {
+	animation: 220ms ease-out 60ms both page-in;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

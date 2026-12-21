@@ -1,7 +1,7 @@
-// Animated changes of the whole page (color scheme, language) through the View Transitions API.
+// Animated changes of the whole page (color scheme, language, section) through the View Transitions API.
 
 /** What changes; theme.css animates each kind by <html data-transition>. */
-export type TransitionKind = "scheme" | "lang";
+export type TransitionKind = "scheme" | "lang" | "page";
 
 /**
  * Runs `update` (a DOM change, or a state change inside flushSync) as a view transition of the given kind; while it

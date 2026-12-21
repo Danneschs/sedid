@@ -103,3 +103,12 @@
 	display: flex;
 	flex-direction: column;
 }
+
+/* While a section changes (shared/viewTransition.ts, kind "page"), the navbar stays and only the page animates; the
+   names are not set otherwise, so the color scheme and language transitions keep animating the whole window */
+:global(:root[data-transition="page"]) .bar {
+	view-transition-name: navbar;
+}
+:global(:root[data-transition="page"]) .page {
+	view-transition-name: page;
+}

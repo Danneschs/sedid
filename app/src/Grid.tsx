@@ -17,6 +17,7 @@ import { routes, type ModalId } from "./routes";
 import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
 import { LANGS, useLang, useTexts } from "./shared/lang";
 import { OpenPuzzleContext } from "./shared/openPuzzle";
+import { transition } from "./shared/viewTransition";
 import { isPuzzleLink, readPuzzleLink } from "./shared/session";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
@@ -136,10 +137,19 @@ export default function Grid() {
 /** NavTab bound to a route: router link, active on its path and below it. */
 function RouteTab({ to, children }: { to: string; children: ReactNode }) {
 	const href = useHref(to);
-	const onClick = useLinkClickHandler(to);
+	const linkClick = useLinkClickHandler(to);
+	const navigate = useNavigate();
 	const active = useMatch({ path: to, end: false }) !== null;
 	return (
-		<NavTab href={href} active={active} onClick={onClick}>
+		<NavTab
+			href={href}
+			active={active}
+			onClick={(e) => {
+				// another section slides in; a click with a modifier key opens a new tab as links do
+				if (active || e.button !== 0 || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return linkClick(e);
+				e.preventDefault();
+				transition("page", () => flushSync(() => void navigate(to)));
+			}}>
 			{children}
 		</NavTab>
 	);
