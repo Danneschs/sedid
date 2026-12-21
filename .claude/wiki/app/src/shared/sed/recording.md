@@ -4,7 +4,7 @@ Turns a parsed trace ([trace](trace.md)) into the sed state after every step. Pu
 
 ## Exports
 
-- `buildRecording(trace, before: SedFile[], after: SedFile[]): Recording`: `before` = the tabs as sed read them, `after` = files after the run (`SedResult.files`). One `StepState` per trace event, `cycles` for the step list, `output` = all text sed printed, `limit` and `shell` copied from the trace, `program` = `trace.program`, `letters` = `trace.letters`. No events gives empty `steps` and `cycles`.
+- `buildRecording(trace, before: SedFile[], after: SedFile[], extended = false): Recording`: `extended` = the run used `-E` (sed's debug output does not show it), copied to the result; `before` = the tabs as sed read them, `after` = files after the run (`SedResult.files`). One `StepState` per trace event, `cycles` for the step list, `output` = all text sed printed, `limit` and `shell` copied from the trace, `program` = `trace.program`, `letters` = `trace.letters`. No events gives empty `steps` and `cycles`.
 
 ## Rules
 
