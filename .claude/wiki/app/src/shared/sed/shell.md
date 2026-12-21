@@ -4,7 +4,8 @@ Lexer for the debugger terminal (plus its inverse for one word): splits a typed 
 
 ## Exports
 
-- `type ShellError` = `"empty" | "unclosedQuote" | "notSed" | "operator" | "variable" | "expansion" | "trailingBackslash"`.
+- `SHELL_ERRORS`: the list `["empty", "unclosedQuote", "notSed", "operator", "variable", "expansion", "trailingBackslash"] as const`; [session](../session.md) checks the `refusal` of a share link's log against it.
+- `type ShellError` = `(typeof SHELL_ERRORS)[number]`: `"empty" | "unclosedQuote" | "notSed" | "operator" | "variable" | "expansion" | "trailingBackslash"`.
 - `splitCommand(line): { args: string[] } | { error: ShellError }`: `args` are the words after `sed`.
 - `quoteWord(word): string`: the inverse for one word: unchanged when it matches `^[\w./+,=:@%-]+$`, else in single quotes with each inner `'` written as `'\''` (`""` → `''`). Used by [PuzzleModal](../../pages/PuzzleModal.md) for the file name it appends.
 - `splitCommand` and `ShellError` are also used by the puzzle's [sedCommand](../../puzzle/sedCommand.md) (a command turned into blocks).

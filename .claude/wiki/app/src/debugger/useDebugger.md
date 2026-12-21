@@ -2,9 +2,9 @@
 
 The debugger's state and logic: runs terminal commands through sed ([record](../shared/sed/record.md)), holds the files, the terminal and the run being stepped. Used only by [../pages/DebuggerPage.md](../pages/DebuggerPage.md). Computations live in pure modules: [view](view.md) (what the components show) and [files](files.md) (tab helpers).
 
-## `useDebugger(initialFiles: SedFile[], startCommand?: string)`
+## `useDebugger(initialFiles: SedFile[], startCommand?: string, initialLog: TerminalEntry[] = [])`
 
-`startCommand` (an example opened with the page) runs through `runCommand` once, after the first render; a ref `started` keeps it to one run even when StrictMode mounts twice in development.
+`startCommand` (an example opened with the page) runs through `runCommand` once, after the first render; a ref `started` keeps it to one run even when StrictMode mounts twice in development. `initialLog` (the terminal of a share link) is the initial `entries`, so `startCommand` runs after it; the initial `history` is made of its commands as `runCommand` keeps it (no blank command, none twice in a row).
 
 State, in three groups:
 - files: `files`, `activeFile` (the first initial file), `opening: Opening | null` (opened files waiting for the user);

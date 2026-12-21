@@ -78,10 +78,10 @@ Repo root files:
 | Format config | `app/.prettierrc.json`, `app/.prettierignore` |
 | License file config | `app/.glf.json` (inputs `package.json`, output `dist/licenses.txt`, LF, appends `license-notice.txt` and `../LICENSE`), `app/license-notice.txt` (English notice: copyright, GPL-3.0-or-later, no warranty, modified GNU sed 4.9, source = `source.tar.gz`, repo, ftp.gnu.org) |
 | Vite config | `app/vite.config.ts` (React plugin, chunk size warning limit) |
-| Favicon | `app/public/favicon.svg` (the navbar brand mark: "SED" in IBM Plex Mono 500 as paths, white on `#1d4ea0` (`--signal`), rounded chip rotated −3°, viewBox 32×32) |
+| Favicon | `app/public/favicon.svg` (the navbar brand mark as a square: "S" in IBM Plex Mono 600 as paths, rounded square rotated −3°, viewBox 32×32; white on `#1d4ea0` (`--signal`), in a dark system scheme (`prefers-color-scheme`) `#1a1e25` on `#7fa6e8`) |
 | Design tokens | `app/src/theme.css` (dark in `:root`, light in `:root[data-theme="light"]`) |
 | UI texts, sed command table | `app/src/cs.ts` (Czech, defines `Texts`), `app/src/en.ts` (English) |
-| Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs), `sed-id:command` (the command a share link runs) `sed-id:lang` (UI language `cs`/`en`) and `sed-id:theme` (color scheme `light`/`dark`, also read by `index.html`), all in [session](app/src/shared/session.md) |
+| Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs), `sed-id:command` (the command a share link runs), `sed-id:log` (the terminal entries before it), `sed-id:lang` (UI language `cs`/`en`) and `sed-id:theme` (color scheme `light`/`dark`, also read by `index.html`), all in [session](app/src/shared/session.md) |
 | Puzzle link | `<app URL>#/debugger?p=<base64url of deflate-raw of the sed command>`, built by `puzzleLink`, read by `readPuzzleLink` in [session](app/src/shared/session.md); [Grid](app/src/Grid.md) opens the puzzle with the command and removes the query |
 | Share link | `<app URL>#/debugger?s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |

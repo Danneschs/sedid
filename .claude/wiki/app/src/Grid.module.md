@@ -12,4 +12,5 @@ Styles for [Grid.md](Grid.md). Tokens: [theme.md](theme.md).
 | `.tabs` | wrapping row gap 4, middle column; below 720px: own row under brand and icons (`grid-row: 2`, full width), centered |
 | `.tab` | relative inline-flex, height 40, padding 0 14, no border, `--r-control`, transparent, `--graphite`, inherited font 500, no underline, nowrap, pointer; hover `--ink` on `--sunken` |
 | `.active` | `--ink`; `::after` 2px `--signal` underline (inset 14 left/right, 4 from bottom) |
+| `:root[data-transition="page"] .bar` / `.page` | `view-transition-name: navbar` / `page`: set only while a section changes ([shared/viewTransition.md](shared/viewTransition.md), kind `"page"`), so the navbar stays and only the page animates; the color scheme and language transitions keep animating the whole window. Animations: [theme.md](theme.md) |
 | `.end` | row gap 8, `justify-self: end` (icon buttons on the right) |
