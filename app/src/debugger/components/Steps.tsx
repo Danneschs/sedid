@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTexts } from "../../shared/lang";
+import { describeText } from "../../shared/describeText";
 import type { Step } from "../../shared/sed/types";
 import type { CycleRows } from "../types";
 import { Panel } from "../../shared/components/ui/Panel";
@@ -71,6 +72,11 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle, collap
 												type="button"
 												className={`${s.step} ${step.n === current ? s.now : ""} ${isSkipped(step) ? s.skipped : ""}`}
 												aria-current={step.n === current ? "step" : undefined}
+												title={
+													step.event.kind === "command" && step.event.detail
+														? describeText(t, step.event.detail, step.event.command ?? "")
+														: undefined
+												}
 												onClick={() => onJump?.(step.n)}>
 												<span className={s.n}>{step.n}</span>
 												<Label step={step} />

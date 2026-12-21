@@ -1,6 +1,7 @@
 // Data the sed engine and its consumers share. Texts are not here: the UI composes them from cs.ts / en.ts.
 import type { cs } from "../../cs";
 import type { Command } from "./commands";
+import type { CommandDetail } from "./describe";
 
 /** Marker of a step in the step list. */
 export type StepTag = keyof typeof cs.steps.tags;
@@ -25,6 +26,8 @@ export type StepEvent =
 			command: DebugCommand | null;
 			code: string;
 			skipped: boolean;
+			/** What the command does with its arguments (s, y, a regex address), for a sentence; absent when nothing to say. */
+			detail?: CommandDetail;
 			noNextLine?: "printed" | "silent";
 	  }
 	| { kind: "endCycle" };

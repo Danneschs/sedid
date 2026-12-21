@@ -1,4 +1,5 @@
 import { groups, palette } from "./commands";
+import { describeCommand } from "./describe";
 import type { Trace } from "./trace";
 import type { Cycle, DebugCommand, Recording, SedFile, SourceLine, StepEvent, StepState, StepTag } from "./types";
 
@@ -28,6 +29,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 			{ lines: lineCount(f.text), changed: after.find((a) => a.name === f.name)?.text !== f.text },
 		]),
 	);
+	const details = trace.program.map((code, i) => describeCommand(code, trace.letters[i], extended));
 	trace.events.forEach((ev, k) => {
 		// A cmd/end record can already name the next file (a `$` check opens it), so only a record that
 		// consumed a line (read, or n/N moving `line`) is trusted; the others inherit the file.
@@ -52,6 +54,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 							command: known.has(letter) ? (letter as DebugCommand) : null,
 							code: trace.program[ev.i],
 							skipped: ev.skip,
+							...(details[ev.i] ? { detail: details[ev.i]! } : {}),
 							// n/N that read a line move `line`; one that did not found no next line and ended the cycle
 							...(executed && (letter === "n" || letter === "N") && ev.line === prev?.line
 								? { noNextLine: ev.out === "" ? ("silent" as const) : ("printed" as const) }

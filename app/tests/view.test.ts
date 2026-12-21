@@ -44,6 +44,11 @@ describe("programRows", () => {
 		expect(rows[1]).toMatchObject({ kind: "label", name: "a" });
 		expect(rows.at(-1)).toMatchObject({ letter: "b", jump: 1 });
 	});
+	it("describes a command row, with the run's regex dialect", async () => {
+		const r = await rec("sed -E 's/(a)/b/' vstup.txt", "A\n");
+		const row = programRows(r.program, r.letters, r.extended)[0];
+		expect(row.kind === "command" && row.detail?.s?.regex?.[0].kind).toBe("group");
+	});
 	it("finds a label named like a command letter and T with an address", async () => {
 		const r = await rec("sed '/b/b b;/a/T z;p;:b;:z' vstup.txt", "A\n");
 		const rows = programRows(r.program, r.letters);

@@ -1,9 +1,13 @@
 import { useTexts } from "../lang";
 import type { StepEvent } from "../sed/types";
 import { commandInfo } from "../commandInfo";
+import { describeText } from "../describeText";
 import s from "./StepExplain.module.css";
 
-/** What a step did, in words: a read, the end of a cycle, or a command with its code, name and effect (n/N with no next line get their own). */
+/**
+ * What a step did, in words: a read, the end of a cycle, or a command with its code, name and effect (n/N with no next
+ * line get their own); a command with a detail (s, y, a regex address) says it with its own arguments.
+ */
 export function StepExplain({
 	event,
 	patternChanged,
@@ -25,8 +29,11 @@ export function StepExplain({
 					<b>{info[0]}:</b>{" "}
 					{event.skipped
 						? t.hero.skipped
-						: (event.noNextLine ? t.hero.noNextLine[event.noNextLine] : info[1]) +
-							t.hero.changed(patternChanged, holdChanged)}
+						: (event.noNextLine
+								? t.hero.noNextLine[event.noNextLine]
+								: event.detail
+									? describeText(t, event.detail, event.command ?? "")
+									: info[1]) + t.hero.changed(patternChanged, holdChanged)}
 				</span>
 			)}
 		</p>

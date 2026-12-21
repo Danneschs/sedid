@@ -1,5 +1,6 @@
 // What the debugger components show, computed from a sed run. Pure functions, used by useDebugger.
 import type { Recorded } from "../shared/sed/record";
+import { describeCommand } from "../shared/sed/describe";
 import type { Recording } from "../shared/sed/types";
 import type { Texts } from "../cs";
 import type { ProgramRow, Run, TerminalEntry } from "./types";
@@ -13,7 +14,7 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
 	return {
-		program: programRows(recording.program, recording.letters),
+		program: programRows(recording.program, recording.letters, recording.extended),
 		breakpoints,
 		expanded: open,
 		current: {
@@ -37,13 +38,20 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
  * sed's program as rows: labels apart from commands, commands after a label nested, jumps pointing at their label.
  * A jump's target is matched against the known label names, not parsed, so a regex address like /a b/ is no label.
  */
-export function programRows(program: string[], letters: string[]): ProgramRow[] {
+export function programRows(program: string[], letters: string[], extended = false): ProgramRow[] {
 	// sed indents the commands of a { block, labels too
 	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.trim().slice(1) }] : []));
 	return program.map((code, i): ProgramRow => {
 		const letter = letters[i];
 		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name };
-		const row: ProgramRow = { kind: "command", code, letter, nested: labels.some((l) => l.i < i) };
+		const detail = describeCommand(code, letter, extended);
+		const row: ProgramRow = {
+			kind: "command",
+			code,
+			letter,
+			nested: labels.some((l) => l.i < i),
+			...(detail ? { detail } : {}),
+		};
 		if ("btT".includes(letter)) {
 			const end = (name: string) => code === `${letter} ${name}` || code.endsWith(` ${letter} ${name}`);
 			row.jump = labels.find((l) => end(l.name))?.i ?? "end";

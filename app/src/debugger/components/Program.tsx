@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useTexts } from "../../shared/lang";
 import { PuzzleButton } from "../../shared/components/PuzzleButton";
 import { commandInfo } from "../../shared/commandInfo";
+import { describeText } from "../../shared/describeText";
 import { Panel } from "../../shared/components/ui/Panel";
 import type { ProgramRow } from "../types";
+import type { Texts } from "../../cs";
 import s from "./Program.module.css";
 
 type ProgramProps = {
@@ -90,7 +92,7 @@ export function Program({
 							key={i}
 							className={`${s.row} ${now}`}
 							aria-current={i === current ? "step" : undefined}
-							title={commandInfo(t, row.letter)?.join(": ")}
+							title={rowTitle(t, row)}
 							{...hover}>
 							<button
 								type="button"
@@ -118,4 +120,11 @@ export function Program({
 const labelName = (program: ProgramRow[], i: number) => {
 	const row = program[i];
 	return row.kind === "label" ? row.name : "";
+};
+
+/** Tooltip of a command row: its name, then what it does with its own arguments, or its general effect. */
+const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => {
+	const info = commandInfo(t, row.letter);
+	if (!info) return row.detail && describeText(t, row.detail, row.letter);
+	return `${info[0]}: ${row.detail ? describeText(t, row.detail, row.letter) : info[1]}`;
 };
