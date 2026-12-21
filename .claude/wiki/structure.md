@@ -83,7 +83,7 @@ Repo root files:
 | UI texts, sed command table | `app/src/cs.ts` (Czech, defines `Texts`), `app/src/en.ts` (English) |
 | Browser storage | `localStorage` keys `sed-id:files` (the debugger's file tabs), `sed-id:command` (the command a share link runs), `sed-id:log` (the terminal entries before it), `sed-id:lang` (UI language `cs`/`en`) and `sed-id:theme` (color scheme `light`/`dark`, also read by `index.html`), all in [session](app/src/shared/session.md) |
 | Puzzle link | `<app URL>#/debugger?p=<base64url of deflate-raw of the sed command>`, built by `puzzleLink`, read by `readPuzzleLink` in [session](app/src/shared/session.md); [Grid](app/src/Grid.md) opens the puzzle with the command and removes the query |
-| Share link | `<app URL>#/debugger?s=<base64url of deflate-raw of JSON [command, name, text, …]>`, built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
+| Share link | `<app URL>#/debugger?s=<base64url of deflate-raw of JSON { command, files: [name, text, …], log? }>` (the older JSON [command, name, text, …] is still read), built and read by [session](app/src/shared/session.md); the data stays in the hash, at most 1 MB unpacked |
 | Env vars | none |
 
 ### Source tree
@@ -104,7 +104,7 @@ app/
     recording.test.ts            buildRecording cases against real sed-wasm (Vitest)
     shell.test.ts                splitCommand accepted/refused tables (Vitest)
     trace.test.ts                parseTrace on synthetic streams (Vitest)
-    view.test.ts                 toRun, terminalEntry, steppingEntry against real sed-wasm (Vitest)
+    view.test.ts                 toRun (incl. printed), terminalEntry, steppingEntry, entryLines, terminalText, shareLog against real sed-wasm (Vitest)
     viewTransition.test.ts       transition kind on <html> with stubbed View Transitions (Vitest)
     files.test.ts                nameError, newFileName, mergeFiles cases (Vitest)
     session.test.ts              localStorage and share link cases (Vitest)
