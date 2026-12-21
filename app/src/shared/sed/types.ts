@@ -33,7 +33,13 @@ export type StepEvent =
 	| { kind: "endCycle" };
 
 /** One row of the step list. n counts from 1 over the whole run. */
-export type Step = { n: number; event: StepEvent; tags: StepTag[] };
+export type Step = {
+	n: number;
+	event: StepEvent;
+	tags: StepTag[];
+	/** Index into the program of this step's command (command steps only). */
+	command?: number;
+};
 /** Steps of one sed cycle. */
 export type Cycle = { n: number; steps: Step[] };
 

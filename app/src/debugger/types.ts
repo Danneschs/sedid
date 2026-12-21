@@ -41,15 +41,17 @@ export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: 
 
 /**
  * One entry of the program as the Program panel shows it, index-aligned with sed's program. nested = a label comes
- * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script.
+ * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script;
+ * section = how many labels come at or before this row (0 = before the first label), for its colour.
  */
 export type ProgramRow =
-	| { kind: "label"; code: string; name: string }
+	| { kind: "label"; code: string; name: string; section: number }
 	| {
 			kind: "command";
 			code: string;
 			letter: string;
 			nested: boolean;
+			section: number;
 			jump?: number | "end";
 			detail?: CommandDetail;
 	  };

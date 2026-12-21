@@ -63,7 +63,7 @@ export function Program({
 						return (
 							<li
 								key={i}
-								className={`${s.row} ${s.label} ${now} ${targets.includes(i) ? s.target : ""}`}
+								className={`${s.row} ${s.label} ${sec(row.section)} ${now} ${targets.includes(i) ? s.target : ""}`}
 								aria-current={i === current ? "step" : undefined}
 								title={commandInfo(t, ":")?.join(": ")}>
 								<span />
@@ -90,7 +90,7 @@ export function Program({
 					return (
 						<li
 							key={i}
-							className={`${s.row} ${now}`}
+							className={`${s.row} ${sec(row.section)} ${now}`}
 							aria-current={i === current ? "step" : undefined}
 							title={rowTitle(t, row)}
 							{...hover}>
@@ -104,7 +104,9 @@ export function Program({
 							/>
 							<pre className={`${s.code} ${row.nested ? s.nested : ""}`}>{row.code}</pre>
 							{target !== null && (
-								<span className={s.jump} aria-label={t.program.jump(target)}>
+								<span
+									className={`${s.jump} ${typeof row.jump === "number" ? sec(program[row.jump].section) : ""}`}
+									aria-label={t.program.jump(target)}>
 									↩ {target}
 								</span>
 							)}
@@ -128,3 +130,6 @@ const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => {
 	if (!info) return row.detail && describeText(t, row.detail, row.letter);
 	return `${info[0]}: ${row.detail ? describeText(t, row.detail, row.letter) : info[1]}`;
 };
+
+/** Class of a section's colour; none before the first label. */
+const sec = (section: number) => (section ? s[`sec${((section - 1) % 4) + 1}`] : "");

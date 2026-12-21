@@ -86,7 +86,12 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 		if (ev.out !== "") tags.push("output");
 		if (ev.e === "cmd" && ev.skip) tags.push("skipped");
 		if (cycles[cycles.length - 1]?.n !== cycle) cycles.push({ n: cycle, steps: [] });
-		cycles[cycles.length - 1].steps.push({ n: state.step, event, tags });
+		cycles[cycles.length - 1].steps.push({
+			n: state.step,
+			event,
+			tags,
+			...(ev.e === "cmd" ? { command: ev.i } : {}),
+		});
 		steps.push(state);
 		prev = ev;
 		prevState = state;

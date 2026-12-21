@@ -71,13 +71,15 @@ export function programRows(program: string[], letters: string[], extended = fal
 	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.trim().slice(1) }] : []));
 	return program.map((code, i): ProgramRow => {
 		const letter = letters[i];
-		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name };
+		const section = labels.filter((l) => l.i <= i).length;
+		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name, section };
 		const detail = describeCommand(code, letter, extended);
 		const row: ProgramRow = {
 			kind: "command",
 			code,
 			letter,
 			nested: labels.some((l) => l.i < i),
+			section,
 			...(detail ? { detail } : {}),
 		};
 		if ("btT".includes(letter)) {

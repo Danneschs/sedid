@@ -34,6 +34,7 @@
 	list-style: none;
 }
 
+/* A command step carries the colour of its program section as a stripe on the left */
 .step {
 	display: flex;
 	align-items: center;
@@ -41,8 +42,9 @@
 	width: 100%;
 	padding: 3px 8px;
 	border: 0;
-	border-radius: 6px;
+	border-radius: 0 6px 6px 0; /* square on the left, so the stripe runs on */
 	background: transparent;
+	box-shadow: inset 3px 0 0 var(--sec, transparent);
 	font-size: 13px;
 	text-align: left;
 }
@@ -83,4 +85,18 @@
 	display: flex;
 	gap: 4px;
 	margin-left: auto;
+}
+
+/* Colour of a program section between labels (--sec-1…4, repeating); used by the stripe and the label name */
+.sec1 {
+	--sec: var(--sec-1);
+}
+.sec2 {
+	--sec: var(--sec-2);
+}
+.sec3 {
+	--sec: var(--sec-3);
+}
+.sec4 {
+	--sec: var(--sec-4);
 }

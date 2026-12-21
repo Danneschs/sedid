@@ -49,6 +49,14 @@ describe("programRows", () => {
 		const row = programRows(r.program, r.letters, r.extended)[0];
 		expect(row.kind === "command" && row.detail?.s?.regex?.[0].kind).toBe("group");
 	});
+	it("numbers the sections a label starts", async () => {
+		const sections = async (cmd: string) => {
+			const r = await rec(`sed '${cmd}' vstup.txt`, "A\n");
+			return programRows(r.program, r.letters).map((row) => row.section);
+		};
+		expect(await sections(":a;N;$!ba;s/x/y/;tx;s/^//;:x")).toEqual([1, 1, 1, 1, 1, 1, 2]);
+		expect(await sections("p;:a;p")).toEqual([0, 1, 1]);
+	});
 	it("finds a label named like a command letter and T with an address", async () => {
 		const r = await rec("sed '/b/b b;/a/T z;p;:b;:z' vstup.txt", "A\n");
 		const rows = programRows(r.program, r.letters);
