@@ -73,12 +73,23 @@ function read(key: string): string | null {
 	}
 }
 
-/** Writes a localStorage value. A refused or full storage is ignored: the app works, nothing is kept. */
+/** Writes a localStorage value; false when refused. A refused or full storage is ignored: the app works, nothing is kept. */
 function write(key: string, value: string) {
 	try {
 		localStorage.setItem(key, value);
+		return true;
 	} catch {
 		// storage is a convenience, not the source of truth
+		return false;
+	}
+}
+
+/** Removes a localStorage value; a refused storage is ignored. */
+function remove(key: string) {
+	try {
+		localStorage.removeItem(key);
+	} catch {
+		// nothing kept, nothing to remove
 	}
 }
 
@@ -93,35 +104,42 @@ export function loadFiles(): SedFile[] | null {
 }
 
 /** Saves the tabs for the next visit and for the share link. */
-export const saveFiles = (files: SedFile[]) => write(KEYS.files, JSON.stringify(files));
+export const saveFiles = (files: SedFile[]) => void write(KEYS.files, JSON.stringify(files));
 
 /** The command saved by saveCommand; "" when none is. */
 export const loadCommand = () => read(KEYS.command) ?? "";
 
 /** Saves the command the share link runs. */
-export const saveCommand = (command: string) => write(KEYS.command, command);
+export const saveCommand = (command: string) => void write(KEYS.command, command);
 
-/** The terminal log saved by saveLog; [] when none is saved or it is not a valid log. */
-export function loadLog(): TerminalEntry[] {
+/** The terminal log saved by saveLog: "tooLarge" when it was left out; [] when none is saved or it is not valid. */
+export function loadLog(): TerminalEntry[] | "tooLarge" {
 	try {
 		const log: unknown = JSON.parse(read(KEYS.log) ?? "[]");
-		return isLog(log) ? log : [];
+		return log === "tooLarge" || isLog(log) ? log : [];
 	} catch {
 		return [];
 	}
 }
 
-/** Saves the terminal entries the share link shows before its command runs. */
-export const saveLog = (log: TerminalEntry[]) => write(KEYS.log, JSON.stringify(log));
+/**
+ * Saves the terminal entries the share link shows before its command runs. A log over LINK_LIMIT_MB (it could never
+ * go into a link) is kept only as "tooLarge", so it does not crowd the tabs out of localStorage; a log storage refuses
+ * removes the older one, so the link never carries a stale log.
+ */
+export function saveLog(log: TerminalEntry[]) {
+	const text = JSON.stringify(log);
+	if (!write(KEYS.log, text.length > LINK_LIMIT ? '"tooLarge"' : text)) remove(KEYS.log);
+}
 
 /** The UI language saved by saveLang, unchecked; null when none is. */
 export const loadLang = () => read(KEYS.lang);
 
 /** Saves the UI language chosen in the navbar. */
-export const saveLang = (lang: string) => write(KEYS.lang, lang);
+export const saveLang = (lang: string) => void write(KEYS.lang, lang);
 
 /** Saves the color scheme chosen in the navbar. */
-export const saveScheme = (scheme: string) => write(KEYS.scheme, scheme);
+export const saveScheme = (scheme: string) => void write(KEYS.scheme, scheme);
 
 /** Most data a share link may carry, in MB before compression: keeps a crafted link from blowing up into a huge page. */
 export const LINK_LIMIT_MB = 1;

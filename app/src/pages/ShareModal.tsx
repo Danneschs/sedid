@@ -24,15 +24,19 @@ export default function ShareModal({ open, onClose }: { open: boolean; onClose: 
 		const appUrl = window.location.origin + window.location.pathname;
 		const state = { files: loadFiles() ?? [], command: loadCommand() };
 		const log = loadLog();
+		let closed = false;
 		void (async () => {
-			let link = await shareLink(log.length ? { ...state, log } : state, appUrl);
+			let link = log !== "tooLarge" && log.length ? await shareLink({ ...state, log }, appUrl) : null;
 			// a long log should not keep the tabs from being shared
-			if (link === null && log.length) {
-				link = await shareLink(state, appUrl);
-				setWithoutLog(link !== null);
-			}
+			const without = link === null && log.length > 0;
+			if (link === null) link = await shareLink(state, appUrl);
+			if (closed) return;
+			setWithoutLog(without && link !== null);
 			setLink(link);
 		})();
+		return () => {
+			closed = true;
+		};
 	}, [open]);
 
 	function close() {

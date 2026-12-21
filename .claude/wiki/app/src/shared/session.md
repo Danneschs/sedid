@@ -8,8 +8,8 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 | `saveFiles(files): void` | writes `JSON.stringify(files)` to `sed-id:files` |
 | `loadCommand(): string` | value of `sed-id:command`; `""` when missing or storage is refused |
 | `saveCommand(command): void` | writes `sed-id:command` |
-| `loadLog(): TerminalEntry[]` | terminal entries saved under `sed-id:log`; `[]` when nothing is saved, the JSON does not parse, it is not a valid log (private `isLog`, below) or storage is refused |
-| `saveLog(log): void` | writes `JSON.stringify(log)` to `sed-id:log` |
+| `loadLog(): TerminalEntry[] \| "tooLarge"` | terminal entries saved under `sed-id:log`; `"tooLarge"` when saveLog left the log out; `[]` when nothing is saved, the JSON does not parse, it is not a valid log (private `isLog`, below) or storage is refused |
+| `saveLog(log): void` | writes `JSON.stringify(log)` to `sed-id:log`; a log whose JSON is longer than `LINK_LIMIT` (could never go into a link) is written as `"tooLarge"` instead, so it does not crowd the tabs out of storage; when the write is refused (quota full) the key is removed, so no stale log is shared |
 | `loadLang(): string \| null` | value of `sed-id:lang`, unchecked (validated by `isLang` in [lang](lang.md)); `null` when missing or storage is refused |
 | `saveLang(lang: string): void` | writes `sed-id:lang` |
 | `saveScheme(scheme: string): void` | writes `sed-id:theme` (read back only by the inline script in [index.html](../../index.md), before the first paint) |
@@ -28,7 +28,7 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 - Private: `PUZZLE_PREFIX = "?p="` (next to `LINK_PREFIX = "?s="`); `pack(text)` (UTF-8 → limit check → deflate-raw → base64url; `null` past the limit) and `unpack(data)` (base64url → inflate; `null` past the limit, throws on data that is not base64url deflate). `shareLink`/`puzzleLink` use `pack`, `readShareLink`/`readPuzzleLink` use `unpack`.
 - Valid tab list (private `isFiles`): an array of `{ name: string, text: string }`; names not blank after trim, without `/`, not `.` or `..`, no name twice (the rules of [nameError](../debugger/files.md)). Used for both storage and links, which are untrusted input.
 - Valid log (private `isLog`): an array of entries with string `command` and `output`; optional string `error` and `failed`, `refusal` one of `SHELL_ERRORS` ([shell](sed/shell.md)), `notice` = `{ kind: "limit" | "tooLarge" | "noInput", steps: number }`, `shell` `true`; `stepping` must be absent (a stepped entry is not shared: the link runs that command again). Used for storage and links, which are untrusted input.
-- Storage errors: reads and writes go through private `read`/`write`, which catch every exception (storage refused, quota full); nothing is reported.
+- Storage errors: reads, writes and removals go through private `read`/`write`/`remove`, which catch every exception (storage refused, quota full); nothing is reported. `write` returns `false` when refused (used by `saveLog`); the exported `save*` functions return nothing.
 - `DebuggerState` = `{ command, files, log? }` from [routes](../routes.md); `routes.debugger` gives the link's path.
 
 Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string), `sed-id:log` (JSON array of `TerminalEntry`: the entries before the command), `sed-id:lang` (`cs` or `en`) and `sed-id:theme` (`light` or `dark`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).

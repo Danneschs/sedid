@@ -9,6 +9,7 @@ Vitest tests for [session](../src/shared/session.md). `localStorage` is stubbed 
 - shareLink (async) of `https://example.org/~a/sedid/` → `https://example.org/~a/sedid/#/debugger?s=…` (base64url characters only), `isShareLink` true for its route query (`hashSearch` of its hash); readShareLink of it gives the same tabs and command (Czech letters included)
 - compression: a file of 40 repeated lines gives a query shorter than a quarter of its text
 - loadLog `[]` with nothing saved; after saveLog it gives the log back; `[]` for broken JSON and for entries without `output`
+- saveLog keeps a log over the link limit only as `"tooLarge"` (under 100 characters); a log storage refuses removes the older one, loadLog then gives `[]`
 - shareLink carries a terminal log (entries with refusal, notice and shell, error and failed): readShareLink gives the same state; a state without `log` reads back without one
 - readShareLink opens a link of the older format, a list `[command, name, text]` (made by `puzzleLink` of the JSON and its query renamed to `?s=`), as `{ command, files }`
 - readShareLink `null` for a log the terminal could not show: unknown `refusal`, unknown notice kind, notice `steps` not a number, entry without `output`, stepped entry, `shell` not `true`, a log that is not a list

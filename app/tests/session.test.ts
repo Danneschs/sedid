@@ -71,6 +71,23 @@ describe("localStorage", () => {
 		store.set("sed-id:log", '[{"command":"a"}]');
 		expect(loadLog()).toEqual([]);
 	});
+	it("keeps no log too large for a link, only a mark that it was left out", () => {
+		saveLog([{ command: "sed p", output: "a".repeat(LINK_LIMIT_MB * 1024 * 1024) }]);
+		expect(store.get("sed-id:log")!.length).toBeLessThan(100);
+		expect(loadLog()).toBe("tooLarge");
+	});
+	it("drops the saved log when a newer one does not fit in storage, so no stale log is shared", () => {
+		saveLog([{ command: "sed p", output: "a\n" }]);
+		vi.stubGlobal("localStorage", {
+			getItem: (key: string) => store.get(key) ?? null,
+			setItem: () => {
+				throw new Error("QuotaExceededError");
+			},
+			removeItem: (key: string) => store.delete(key),
+		});
+		saveLog([{ command: "sed p", output: "b\n" }]);
+		expect(loadLog()).toEqual([]);
+	});
 	it("ignores a browser that refuses storage", () => {
 		const refuse = () => {
 			throw new Error("SecurityError");
