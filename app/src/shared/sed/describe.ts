@@ -26,9 +26,18 @@ export type ReplPart =
 
 /** What a command does with its arguments: a single regex address, and an s or y command. */
 export type CommandDetail = {
-	address?: { regex: RegexDesc; negated: boolean };
-	/** nth = replace only the n-th match. */
-	s?: { regex: RegexDesc; replacement: ReplPart[]; global: boolean; nth?: number; icase: boolean; print: boolean };
+	/** icase = the I flag. */
+	address?: { regex: RegexDesc; negated: boolean; icase?: boolean };
+	/** nth = replace the n-th match (with global: it and every later one); multiline = the m flag. */
+	s?: {
+		regex: RegexDesc;
+		replacement: ReplPart[];
+		global: boolean;
+		nth?: number;
+		icase: boolean;
+		print: boolean;
+		multiline?: boolean;
+	};
 	y?: { from: string; to: string };
 };
 
@@ -39,17 +48,18 @@ export type CommandDetail = {
 export function describeCommand(code: string, letter: string, extended: boolean): CommandDetail | null {
 	const detail: CommandDetail = {};
 	let rest = code.trimStart(); // commands in a { block are indented
-	if (rest.startsWith("/")) {
+	// address: addr1[,addr2][!]; only a single regex address is described, any other is skipped before s or y
+	const first = addressEnd(rest, 0);
+	const range = first > 0 && rest[first] === ",";
+	const last = range ? addressEnd(rest, first + 1) : first;
+	const negated = rest[last] === "!";
+	if (first > 0 && !range && rest.startsWith("/")) {
 		const end = regexEnd(rest, 1);
-		let k = end + 1;
-		while (rest[k] === "I" || rest[k] === "M") k++;
-		if (rest[k] === ",") return null; // a range: not described
-		const negated = rest[k] === "!";
-		if (negated) k++;
-		detail.address = { regex: parseRegex(unescape(rest.slice(1, end)), extended), negated };
-		rest = rest.slice(k).trimStart();
-	} else if (/^[0-9$]/.test(rest) && letter !== "s" && letter !== "y") return null;
-	else rest = rest.replace(/^[^sy]*?(?=[sy]\/)/, ""); // a line-number address before s or y: skipped
+		const icase = rest.slice(end + 1, first).includes("I");
+		const regex = parseRegex(unescape(rest.slice(1, end)), extended);
+		detail.address = { regex, negated, ...(icase ? { icase } : {}) };
+	} else if (first > 0 && letter !== "s" && letter !== "y") return null;
+	rest = rest.slice(last + (negated ? 1 : 0)).trimStart();
 
 	if (letter === "s" && rest.startsWith("s/")) {
 		const end = regexEnd(rest, 2);
@@ -63,6 +73,7 @@ export function describeCommand(code: string, letter: string, extended: boolean)
 		if (cut < 0) return Object.keys(detail).length ? detail : null;
 		const flags = tail.slice(cut + 1).replace(/w.*$/, "");
 		const nth = flags.match(/[0-9]+/);
+		const multiline = /[mM]/.test(flags);
 		detail.s = {
 			regex: parseRegex(unescape(rest.slice(2, end)), extended),
 			replacement: parseReplacement(tail.slice(0, cut)),
@@ -70,6 +81,7 @@ export function describeCommand(code: string, letter: string, extended: boolean)
 			...(nth ? { nth: Number(nth[0]) } : {}),
 			icase: /[iI]/.test(flags),
 			print: flags.includes("p"),
+			...(multiline ? { multiline } : {}),
 		};
 	} else if (letter === "y" && rest.startsWith("y/") && rest.endsWith("/")) {
 		// sed prints the slashes of y raw; both halves have the same length
@@ -79,6 +91,17 @@ export function describeCommand(code: string, letter: string, extended: boolean)
 			detail.y = { from: inner.slice(0, half), to: inner.slice(half + 1) };
 	}
 	return detail.address || detail.s || detail.y ? detail : null;
+}
+
+/** Index just past the address starting at k (a printed regex with its I/M flags, a number, n~m, $, +n, ~n), or k. */
+function addressEnd(code: string, k: number): number {
+	if (code[k] === "/") {
+		let j = regexEnd(code, k + 1) + 1;
+		while (code[j] === "I" || code[j] === "M") j++;
+		return j;
+	}
+	const m = code.slice(k).match(/^(\d+~\d+|\d+|\$|[+~]\d+)/);
+	return m ? k + m[0].length : k;
 }
 
 /** Index of the "/" closing a printed regex that starts at i: a real backslash is printed doubled, "/" as \/. */
@@ -144,8 +167,15 @@ class RegexReader {
 		const start = this.i;
 		while (this.i < this.src.length && !this.at(this.bar) && !this.at(this.close)) {
 			const atStart = this.i === start;
-			const quant = this.quantifier(atStart);
-			if (quant && parts.length) {
+			const before = this.i;
+			// a BRE star right after ^ is literal too
+			const quant = this.quantifier(atStart || parts[parts.length - 1]?.kind === "start");
+			if (quant && !parts.length) {
+				// nothing to repeat: sed reads the quantifier as plain text
+				parts.push({ kind: "text", text: this.src.slice(before, this.i).replace(/^\\/, "") });
+				continue;
+			}
+			if (quant) {
 				const last = parts.pop()!;
 				// a quantifier repeats only the last character of a text run
 				if (last.kind === "text" && last.text.length > 1) {
@@ -172,10 +202,11 @@ class RegexReader {
 		if (this.at(open)) {
 			const close = ere ? "}" : "\\}";
 			const end = src.indexOf(close, this.i);
-			const m = end < 0 ? null : src.slice(this.i + open.length, end).match(/^(\d+)(,(\d*))?$/);
-			if (m) {
+			const m = end < 0 ? null : src.slice(this.i + open.length, end).match(/^(\d*)(,(\d*))?$/);
+			if (m && (m[1] || m[2])) {
 				this.i = end + close.length;
-				return { kind: "repeat", min: Number(m[1]), max: m[2] ? (m[3] ? Number(m[3]) : null) : Number(m[1]) };
+				const min = Number(m[1] || 0); // GNU reads {,n} as {0,n}
+				return { kind: "repeat", min, max: m[2] ? (m[3] ? Number(m[3]) : null) : min };
 			}
 		}
 		return null;
@@ -241,7 +272,8 @@ class RegexReader {
 	}
 }
 
-// shortcut: a literal & or \N in the replacement reads as a reference (sed prints the replacement raw); upgrade by
+// shortcut: a literal & or \N in the replacement reads as a reference, and a literal \ before n as a newline (sed
+// prints the replacement raw); upgrade by
 // printing it escaped in sed-wasm/trace.patch.
 /** Parts of a printed s replacement: \N = group, & = whole match, \n = newline, \U \L \u \l \E kept raw. */
 function parseReplacement(printed: string): ReplPart[] {
@@ -258,7 +290,8 @@ function parseReplacement(printed: string): ReplPart[] {
 			const e = printed[++k];
 			if (/[0-9]/.test(e)) push({ kind: "group", n: Number(e) });
 			else if (/[ULulE]/.test(e)) push({ kind: "raw", text: `\\${e}` });
-			else push({ kind: "text", text: e === "n" ? "\n" : e });
+			// any other backslash was a literal one, which sed prints raw
+			else push({ kind: "text", text: e === "n" ? "\n" : `\\${e}` });
 		} else push({ kind: "text", text: c });
 	}
 	return parts;

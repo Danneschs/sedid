@@ -44,6 +44,18 @@ describe("describeText", () => {
 		expect(say("s/x/y/p")).toContain("a řádek se pak vypíše");
 		expect(say("s//y/")).toContain("Shoda posledního použitého vzoru");
 	});
+	it("says the right count for Ng, an anchored regex with N and M", () => {
+		expect(say("s/a/b/g2")).toContain("(od 2. výskytu dál)");
+		expect(say("s/x$/y/2")).toContain("(jen 2. výskyt)");
+		expect(say("s/^/> /mg")).toContain("(všechny výskyty)");
+	});
+	it("says an address ignores case, and brackets alternatives of several parts", () => {
+		expect(say("/pes/I d", "d")).toMatch(/^Na řádcích, kde je text „pes“ bez ohledu na velikost písmen: /);
+		expect(say("s/a*b|c/X/", "s", true)).toContain(
+			"(znak „a“ (libovolněkrát, i vůbec), za ním znak „b“) nebo znak „c“",
+		);
+		expect(say("s/[[:xdigit:]]/x/")).toContain("šestnáctková číslice");
+	});
 	it("quotes what it cannot explain as written, so it never says anything false", () => {
 		expect(say("s/\\\\bx/y/")).toContain("„\\b“");
 	});

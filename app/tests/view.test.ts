@@ -83,6 +83,11 @@ describe("toRun", () => {
 		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 3, removed: "", added: "ík" });
 		expect(toRun(r, 0, [], []).current.upcoming).toBeUndefined();
 	});
+	it("marks the leftmost of equal characters, as sed replaces the leftmost match", async () => {
+		const r = await rec("sed 's/l//' vstup.txt", "hello\n");
+		expect(toRun(r, 0, [], []).current.upcoming).toEqual({ at: 2, length: 1 });
+		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 2, removed: "l", added: "" });
+	});
 	it("covers all matches of s///g with one span", async () => {
 		const r = await rec("sed 's/a/b/g' vstup.txt", "a-a\n");
 		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 0, removed: "a-a", added: "b-b" });

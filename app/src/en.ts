@@ -207,6 +207,10 @@ export const en: Texts = {
 			space: "a whitespace character",
 			blank: "a space or tab",
 			punct: "punctuation",
+			xdigit: "a hex digit",
+			cntrl: "a control character",
+			graph: "a visible character",
+			print: "a printable character",
 		} as Partial<Record<string, string>>,
 		repeat: (what: string, min: number, max: number | null) =>
 			max === null
@@ -234,6 +238,7 @@ export const en: Texts = {
 		first: " (first match on the line only)",
 		every: " (every match)",
 		nth: (n: number) => ` (match ${n} only)`,
+		nthOnward: (n: number) => ` (match ${n} and every later one)`,
 		print: ", then the line is printed",
 		address: (what: string, negated: boolean) => (negated ? `On lines without ${what}` : `On lines with ${what}`),
 		translate: (from: string, to: string, pairs: string) => `The characters ${from} become ${to} (${pairs})`,

@@ -12,13 +12,15 @@ const quote = (t: Texts, text: string) => t.describe.quote(text.replaceAll("\n",
  */
 export function describeText(t: Texts, detail: CommandDetail, letter: string): string {
 	const w = t.describe;
-	const lead = detail.address && w.address(regex(t, detail.address.regex), detail.address.negated);
+	const address = detail.address;
+	const lead = address && w.address(regex(t, address.regex) + (address.icase ? w.icase : ""), address.negated);
 	let main = "";
 	if (detail.s) {
-		const { regex: re, replacement, global, nth, icase, print } = detail.s;
-		// an anchored regex matches once per line: saying "first match only" would only confuse
-		const anchored = re !== null && (re[0]?.kind === "start" || re[re.length - 1]?.kind === "end");
-		const count = anchored ? "" : nth ? w.nth(nth) : global ? w.every : w.first;
+		const { regex: re, replacement, global, nth, icase, print, multiline } = detail.s;
+		// an anchored regex matches once per line (not with M): saying "first match only" would only confuse
+		const anchored =
+			!nth && !multiline && re !== null && (re[0]?.kind === "start" || re[re.length - 1]?.kind === "end");
+		const count = anchored ? "" : nth ? (global ? w.nthOnward(nth) : w.nth(nth)) : global ? w.every : w.first;
 		main = w.subst(regex(t, re), change(t, replacement)) + (icase ? w.icase : "") + count + (print ? w.print : "");
 	} else if (detail.y) {
 		const { from, to } = detail.y;
@@ -81,7 +83,8 @@ function regex(t: Texts, re: RegexDesc): string {
 				return w.group(n, sequence(p.parts));
 			}
 			case "or":
-				return p.options.map(sequence).join(w.or);
+				// an option of several parts is bracketed, so "a*b|c" does not read as a* followed by (b or c)
+				return p.options.map((o) => (o.length > 1 ? `(${sequence(o)})` : sequence(o))).join(w.or);
 			case "backref":
 				return w.backref(p.n);
 			case "raw":

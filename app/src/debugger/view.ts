@@ -16,19 +16,15 @@ function replaced(recording: Recording, i: number) {
 }
 
 /**
- * The one span where two texts differ: common prefix and suffix cut off. With several replacements (s///g) it spans
+ * The one span where two texts differ: common suffix and prefix cut off. With several replacements (s///g) it spans
  * all of them; a replacement sharing characters with the match shrinks it (s/pes/pesík/ → "" → "ík").
  */
 function diff(before: string, after: string) {
-	let p = 0;
-	while (p < before.length && p < after.length && before[p] === after[p]) p++;
+	// the suffix first: inside a run of equal characters the span lands leftmost, where sed replaces
 	let q = 0;
-	while (
-		q < before.length - p &&
-		q < after.length - p &&
-		before[before.length - 1 - q] === after[after.length - 1 - q]
-	)
-		q++;
+	while (q < before.length && q < after.length && before[before.length - 1 - q] === after[after.length - 1 - q]) q++;
+	let p = 0;
+	while (p < before.length - q && p < after.length - q && before[p] === after[p]) p++;
 	return { at: p, removed: before.slice(p, before.length - q), added: after.slice(p, after.length - q) };
 }
 

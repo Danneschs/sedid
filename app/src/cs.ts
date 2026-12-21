@@ -304,6 +304,10 @@ export const cs = {
 			space: "bílý znak",
 			blank: "mezera nebo tabulátor",
 			punct: "interpunkce",
+			xdigit: "šestnáctková číslice",
+			cntrl: "řídicí znak",
+			graph: "viditelný znak",
+			print: "tisknutelný znak",
 		} as Partial<Record<string, string>>,
 		repeat: (what: string, min: number, max: number | null) =>
 			max === null
@@ -331,6 +335,7 @@ export const cs = {
 		first: " (jen první výskyt na řádku)",
 		every: " (všechny výskyty)",
 		nth: (n: number) => ` (jen ${n}. výskyt)`,
+		nthOnward: (n: number) => ` (od ${n}. výskytu dál)`,
 		print: " a řádek se pak vypíše",
 		address: (what: string, negated: boolean) =>
 			negated ? `Na řádcích, kde není ${what}` : `Na řádcích, kde je ${what}`,

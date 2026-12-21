@@ -63,7 +63,9 @@ describe("describeCommand", () => {
 		expect(s("s/\\\\bx/y/")?.regex).toEqual([{ kind: "raw", text: "\\b" }, text("x")]);
 	});
 	it("reads a single regex address, negated, before any command", () => {
-		expect(describeCommand("/pes/I! d", "d", false)).toEqual({ address: { regex: [text("pes")], negated: true } });
+		expect(describeCommand("/pes/I! d", "d", false)).toEqual({
+			address: { regex: [text("pes")], negated: true, icase: true },
+		});
 		expect(describeCommand("  /x/ s/a/b/gp", "s", false)).toMatchObject({
 			address: { regex: [text("x")], negated: false },
 			s: { global: true, print: true },
@@ -74,6 +76,26 @@ describe("describeCommand", () => {
 		expect(describeCommand("/a/,/b/ p", "p", false)).toBeNull();
 		expect(describeCommand("1,3 d", "d", false)).toBeNull();
 		expect(describeCommand("N", "N", false)).toBeNull();
+	});
+	it("describes s after a line range, even one ending in a regex with s/ in it", () => {
+		expect(s("0,/cats/ s/dog/cat/")).toMatchObject({ regex: [text("dog")], replacement: [text("cat")] });
+		expect(s("1,/xs/ s/a/b/")).toMatchObject({ regex: [text("a")], replacement: [text("b")] });
+		expect(describeCommand("0,/cats/ s/dog/cat/", "s", false)?.address).toBeUndefined();
+		expect(s("1~2! s/a/b/")?.regex).toEqual([text("a")]);
+	});
+	it("keeps the I flag of an address", () => {
+		expect(describeCommand("/pes/I d", "d", false)).toEqual({
+			address: { regex: [text("pes")], negated: false, icase: true },
+		});
+	});
+	it("reads rarer basic and extended spellings as sed does", () => {
+		expect(s("s/a{,3}/x/", true)?.regex).toEqual([{ kind: "repeat", part: text("a"), min: 0, max: 3 }]);
+		expect(s("s/\\\\+a//")?.regex).toEqual([text("+a")]);
+		expect(s("s/^*//")?.regex).toEqual([{ kind: "start" }, text("*")]);
+		expect(s("s/^/> /mg")).toMatchObject({ multiline: true, global: true });
+	});
+	it("keeps a literal backslash of the replacement", () => {
+		expect(s("s/a/x\\y/")?.replacement).toEqual([text("x\\y")]);
 	});
 	it("splits y in halves of equal length, as sed prints its slash raw", () => {
 		expect(describeCommand("y/abc/xyz/", "y", false)).toEqual({ y: { from: "abc", to: "xyz" } });
