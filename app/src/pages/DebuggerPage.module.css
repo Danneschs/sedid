@@ -44,6 +44,13 @@
 	grid-template-columns: 1fr 1fr;
 	gap: 16px;
 }
+/* A collapsed Program or Steps is a strip; the other panel takes the width */
+.pair.program {
+	grid-template-columns: 42px 1fr;
+}
+.pair.steps {
+	grid-template-columns: 1fr 42px;
+}
 
 /* Before the first run one card fills the right column */
 .right > .idle {
@@ -75,12 +82,19 @@
 	.right {
 		min-height: auto;
 	}
-	.pair {
+	.pair,
+	.pair.program,
+	.pair.steps {
 		grid-template-columns: 1fr;
 	}
 	.left > *,
 	.right > *,
 	.pair > * {
 		min-height: 320px;
+	}
+	/* a collapsed panel is just its header */
+	.program > :first-child,
+	.steps > :last-child {
+		min-height: auto;
 	}
 }

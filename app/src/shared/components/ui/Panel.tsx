@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useTexts } from "../../lang";
+import { IconButton } from "./IconButton";
 import s from "./Panel.module.css";
 
 type PanelProps = {
@@ -10,20 +12,36 @@ type PanelProps = {
 	dark?: boolean;
 	/** Extra class of the panel; it may set --pad, the padding of the body. */
 	className?: string;
+	/** Only the header shows; squeezed to a narrow column it turns into a vertical strip. */
+	collapsed?: boolean;
+	/** Adds a collapse toggle to the header. */
+	onToggle?: () => void;
 	children: ReactNode;
 };
 
-/** Card of the debugger window: optional header (title + meta) and a body that scrolls by itself. */
-export function Panel({ title, meta, dark, className, children }: PanelProps) {
+/** Card of the debugger window: optional header (title + meta, optional collapse toggle) and a body that scrolls by itself. */
+export function Panel({ title, meta, dark, className, collapsed, onToggle, children }: PanelProps) {
+	const t = useTexts();
 	return (
-		<section className={`${s.panel} ${dark ? s.dark : ""} ${title ? "" : s.headless} ${className ?? ""}`}>
+		<section
+			className={`${s.panel} ${dark ? s.dark : ""} ${title ? "" : s.headless} ${collapsed ? s.collapsed : ""} ${className ?? ""}`}>
 			{title && (
 				<header className={s.head}>
 					<h2>{title}</h2>
 					{meta && <span className={s.meta}>{meta}</span>}
+					{onToggle && (
+						<IconButton
+							icon="chevron"
+							size="sm"
+							label={collapsed ? t.panel.expand : t.panel.collapse}
+							aria-expanded={!collapsed}
+							className={s.toggle}
+							onClick={onToggle}
+						/>
+					)}
 				</header>
 			)}
-			<div className={s.body}>{children}</div>
+			{!collapsed && <div className={s.body}>{children}</div>}
 		</section>
 	);
 }

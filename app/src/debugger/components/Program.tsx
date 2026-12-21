@@ -16,6 +16,9 @@ type ProgramProps = {
 	onToggleBreakpoint?: (index: number) => void;
 	/** Opens the command of the run in the puzzle as blocks; no button without it. */
 	onPuzzle?: () => void;
+	/** Only the header shows (see Panel). */
+	collapsed?: boolean;
+	onToggle?: () => void;
 };
 
 /**
@@ -23,7 +26,15 @@ type ProgramProps = {
  * a breakpoint toggle and its explanation as a tooltip. A jump shows its target; the target label lights up while the
  * jump is hovered, focused or current. Breakpoints belong to commands, not to script lines: 1!G;h;$!d is three.
  */
-export function Program({ program, current, breakpoints, onToggleBreakpoint, onPuzzle }: ProgramProps) {
+export function Program({
+	program,
+	current,
+	breakpoints,
+	onToggleBreakpoint,
+	onPuzzle,
+	collapsed,
+	onToggle,
+}: ProgramProps) {
 	const t = useTexts();
 	const [hovered, setHovered] = useState<number | null>(null);
 	const jumpOf = (i: number | null | undefined) => {
@@ -35,6 +46,8 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 	return (
 		<Panel
 			title={t.program.title}
+			collapsed={collapsed}
+			onToggle={onToggle}
 			meta={
 				<>
 					{t.program.subtitle}
