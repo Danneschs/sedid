@@ -9,8 +9,8 @@ Styles for [DebuggerPage.md](DebuggerPage.md). Tokens: [../theme.md](../theme.md
 | `.left`, `.right` | flex columns, gap 16px, `min-width: 0`, `min-height: 0` |
 | `.left > :nth-child(1)` / `(2)` | `flex: 1.15 1 0` / `flex: 1 1 0` (top and bottom part of the left column) |
 | `.right > *` | `flex: none` (the step card keeps its own height; `.pair` and `.idle` override it) |
-| `.pair` | `flex: 1`, `min-height: 0`, grid of two equal columns, gap 16px |
-| `.pair.program` / `.pair.steps` | Program / Steps collapsed: columns `42px 1fr` / `1fr 42px` (the collapsed panel is a strip) |
+| `.pair` | `flex: 1`, `min-height: 0`, two equal columns `calc(50% - 8px)` (lengths, not `fr`, so the columns can animate), gap 16px; with `prefers-reduced-motion: no-preference` `grid-template-columns` transitions in 0.25s ease |
+| `.pair.program` / `.pair.steps` | Program / Steps collapsed: columns `42px calc(100% - 58px)` / `calc(100% - 58px) 42px` (the collapsed panel is a strip) |
 | `.right > .idle` | `flex: 1`, `--pad: 24px` (card before the first run fills the column) |
 | `.idleText` | `margin: auto` (centered), max width 360px, `--graphite`, centered text |
 | `.idleTitle` | `--ink`, 600, 4px below |
