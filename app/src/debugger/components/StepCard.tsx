@@ -6,16 +6,24 @@ import { Panel } from "../../shared/components/ui/Panel";
 import { Tag } from "../../shared/components/ui/Tag";
 import s from "./StepCard.module.css";
 
-/** The current step: where sed is, what the step did in words, and pattern and hold space after it. */
+/** The current step: where sed is, what the step did in words and printed, and pattern and hold space after it. */
 export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 	const t = useTexts();
-	const { step, total, cycle, line, pattern, hold, patternChanged, holdChanged } = snapshot;
+	const { step, total, cycle, line, pattern, hold, patternChanged, holdChanged, printed } = snapshot;
 	return (
 		<Panel>
 			<p className={s.where}>
 				{[t.hero.stepOf(step, total), t.steps.cycle(cycle), t.hero.line(line)].join(" · ")}
 			</p>
 			<StepExplain event={snapshot.event} patternChanged={patternChanged} holdChanged={holdChanged} />
+			{printed && (
+				<p className={s.printed}>
+					{t.hero.printed} {/* sed ends every printed line with a newline; only the ones inside show as ↵ */}
+					<code className={s.output}>
+						<NewlineText text={printed.replace(/\n$/, "")} />
+					</code>
+				</p>
+			)}
 			<div className={s.spaces}>
 				<Space label={t.state.pattern} text={pattern} changed={patternChanged} />
 				<Space label={t.state.hold} text={hold} changed={holdChanged} />

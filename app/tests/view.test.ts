@@ -11,6 +11,12 @@ async function rec(command: string, text: string) {
 }
 
 describe("toRun", () => {
+	it("gives what the current step printed", async () => {
+		const recording = await rec("sed p vstup.txt", "A\nB\n");
+		const printed = recording.steps.map((_, i) => toRun(recording, i, [], []).current.printed);
+		// read, p, end of cycle, for each line
+		expect(printed).toEqual(["", "A\n", "A\n", "", "B\n", "B\n"]);
+	});
 	it("opens the current cycle and collapses the others", async () => {
 		const r = toRun(await rec("sed '1!G;h;$!d' vstup.txt", "A\nB\nC\n"), 6, [1], []);
 		expect(r.current).toMatchObject({ step: 7, total: 15, cycle: 2 });

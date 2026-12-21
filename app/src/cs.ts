@@ -289,6 +289,8 @@ export const cs = {
 			silent: "další řádek už není, sed proto ukončí cyklus bez výpisu. Zbytek skriptu se neprovede.",
 		},
 		endCycle: "Konec cyklu.",
+		/** Before what the current step printed (debugger step card). */
+		printed: "Vypsáno na výstup:",
 		changed: (pattern: boolean, hold: boolean): string =>
 			pattern && hold
 				? " Pattern space i hold space se změnily."
