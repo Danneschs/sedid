@@ -2,8 +2,8 @@
 
 All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md](Steps.module.md). Texts: `cs.zones.steps`, `cs.steps` ([../../cs.md](../../cs.md)).
 
-`Steps({ cycles: CycleRows[], current: number, expanded: number[], onJump?, onToggleCycle? })` (`CycleRows` from [../types.md](../types.md); `Step` from [../../shared/sed/types.md](../../shared/sed/types.md)):
-- [Panel](../../shared/components/ui/Panel.md) titled "Kroky", meta = total step count, the sum of the rows' `size` ("15 kroků").
+`Steps({ cycles: CycleRows[], current: number, expanded: number[], onJump?, onToggleCycle?, collapsed?, onToggle? })` (`CycleRows` from [../types.md](../types.md); `Step` from [../../shared/sed/types.md](../../shared/sed/types.md)):
+- [Panel](../../shared/components/ui/Panel.md) titled "Kroky", meta = total step count, the sum of the rows' `size` ("15 kroků"); `collapsed` and `onToggle` go to the Panel (collapse toggle).
 - Per cycle, a header button (`aria-expanded`, `onToggleCycle(n)`):
   - expanded: "Cyklus N";
   - collapsed: "Cyklus N · K kroků" (K = `size`);

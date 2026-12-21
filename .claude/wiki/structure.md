@@ -147,7 +147,7 @@ app/
           Icon.tsx               inline SVG icons
           ShortcutList.tsx / .module.css  key → action list
           Sheet.tsx / .module.css  modal <dialog> and SheetCard
-          Panel.tsx / .module.css  card with an optional header, body scrolls by itself
+          Panel.tsx / .module.css  card with an optional header and collapse toggle, body scrolls by itself
           Tag.tsx / .module.css    small grey or blue label
           NewlineText.tsx / .module.css  text with newlines drawn as ↵
           Segmented.tsx / .module.css  pill with mutually exclusive choices (CZ | EN)

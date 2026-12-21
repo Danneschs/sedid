@@ -2,9 +2,10 @@
 
 The program as sed parsed it: labels as headings, commands under a label indented, one command per row with a breakpoint toggle and its explanation as a tooltip; a jump shows its target and the target label lights up. Visual only. Styles: [Program.module.md](Program.module.md). Texts: `cs.program` ([../../cs.md](../../cs.md)); tooltips from [commandInfo](../../shared/commandInfo.md).
 
-`Program({ program: ProgramRow[], current?: number, breakpoints: number[], onToggleBreakpoint?, onPuzzle? })`:
+`Program({ program: ProgramRow[], current?: number, breakpoints: number[], onToggleBreakpoint?, onPuzzle?, collapsed?, onToggle? })`:
 - `program`: rows from `programRows` ([../view.md](../view.md)), commands as sed printed them; `a`/`i`/`c` texts may span lines and are shown whole.
 - `current`: index of the current row; `breakpoints`: indexes with a breakpoint.
+- `collapsed`, `onToggle`: passed to the Panel (collapse toggle).
 - `onPuzzle`: opens the command of the run in the puzzle as blocks; without it there is no button.
 - Renders [Panel](../../shared/components/ui/Panel.md) titled "Program" with meta "jak ho rozebral sed" followed by a [PuzzleButton](../../shared/components/PuzzleButton.md) ("Do skládačky" → `onPuzzle`, only when `onPuzzle` is given), body `<ol>`. No line numbers. Rows (`<li>`, `aria-current="step"` when current, `title` = `name: explanation` from `commandInfo(t, letter)`, none when it has no text):
   - label row: an empty cell (no breakpoint) and `name:` in a `<pre>`;

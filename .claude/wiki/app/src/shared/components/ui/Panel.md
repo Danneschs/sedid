@@ -1,9 +1,11 @@
 # src/shared/components/ui/Panel.tsx
 
-Card of the debugger window. Visual only. Styles: [Panel.module.md](Panel.module.md).
+Card of the debugger window, optionally collapsible. Visual only; reads `cs.panel` via `useTexts()`. Styles: [Panel.module.md](Panel.module.md).
 
-- `Panel({ title?, meta?, dark?, className?, children })` → `<section>`:
+- `Panel({ title?, meta?, dark?, className?, collapsed?, onToggle?, children })` → `<section>`:
   - with `title`: `<header>` with `<h2>{title}</h2>` and `meta` (any node) on the right;
+  - `onToggle` (with `title`): the header ends with an [IconButton](IconButton.md) `chevron`, size `sm`, ghost, `aria-expanded` = not `collapsed`, label `cs.panel.expand` "Rozbalit" when collapsed, else `cs.panel.collapse` "Sbalit"; click calls `onToggle`;
+  - `collapsed`: the body is not rendered, only the header; squeezed into a column at most 80px wide the header turns into a vertical strip (CSS container query), in a wide column it stays a row;
   - without `title`: no header, the body gets padding on all sides;
   - body `<div>` holds `children` and scrolls by itself;
   - `dark`: terminal look (`--term-*` tokens);

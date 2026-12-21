@@ -3,9 +3,9 @@
 Inline SVG icon set: 24×24 viewBox, 2 px round stroke, color from `currentColor`. No CSS module.
 
 - `paths` (private): JSX fragments per icon name.
-- `type IconName` = `close | link | info | restart | stepBack | step | skipCycle | toBreakpoint | play | pause | plus | open | copy | check | sun | moon`:
+- `type IconName` = `close | link | info | restart | stepBack | step | chevron | skipCycle | toBreakpoint | play | pause | plus | open | copy | check | sun | moon`:
   - close = ×, link = chain links, info = "i" in a circle;
-  - debugger controls: restart = bar + left triangle, stepBack = `<`, step = `>`, skipCycle = `>>`, toBreakpoint = arrow to a small circle, play = triangle, pause = two bars, plus = +;
+  - debugger controls: restart = bar + left triangle, stepBack = `<`, step = `>`, chevron = `>` (same path; the collapse toggle of [Panel](Panel.md) rotates it), skipCycle = `>>`, toBreakpoint = arrow to a small circle, play = triangle, pause = two bars, plus = +;
   - open = arrow up out of a tray (open files from the computer);
   - copy = two overlapping rounded squares, check = tick (the two states of [CopyButton](CopyButton.md));
   - sun = circle with 8 rays, moon = crescent, outer circle r 8.5 cut by a circle r 7 toward the top right (the navbar color scheme switch in [Grid](../../../Grid.md)).
