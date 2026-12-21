@@ -176,7 +176,10 @@ export const en: Texts = {
 
 	zones: { script: "Script", input: "Input", debugger: "Debugger", steps: "Steps" },
 
-	panel: { collapse: "Collapse", expand: "Expand" },
+	panel: {
+		collapse: (name: string) => `Collapse the ${name} panel`,
+		expand: (name: string) => `Expand the ${name} panel`,
+	},
 
 	input: {
 		placeholder: "Type the text sed should process.",

@@ -16,11 +16,13 @@ type PanelProps = {
 	collapsed?: boolean;
 	/** Adds a collapse toggle to the header. */
 	onToggle?: () => void;
+	/** The edge the panel collapses towards; the toggle's arrow points there while open, back while collapsed. */
+	side?: "start" | "end";
 	children: ReactNode;
 };
 
 /** Card of the debugger window: optional header (title + meta, optional collapse toggle) and a body that scrolls by itself. */
-export function Panel({ title, meta, dark, className, collapsed, onToggle, children }: PanelProps) {
+export function Panel({ title, meta, dark, className, collapsed, onToggle, side = "start", children }: PanelProps) {
 	const t = useTexts();
 	return (
 		<section
@@ -33,9 +35,9 @@ export function Panel({ title, meta, dark, className, collapsed, onToggle, child
 						<IconButton
 							icon="chevron"
 							size="sm"
-							label={collapsed ? t.panel.expand : t.panel.collapse}
+							label={(collapsed ? t.panel.expand : t.panel.collapse)(title)}
 							aria-expanded={!collapsed}
-							className={s.toggle}
+							className={`${s.toggle} ${s[side]}`}
 							onClick={onToggle}
 						/>
 					)}

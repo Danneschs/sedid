@@ -66,7 +66,7 @@
 	overflow: auto;
 }
 
-/* The toggle ends the header; its chevron points down while the panel is open */
+/* The toggle ends the header; its chevron points to the edge the panel collapses towards, back while collapsed */
 .toggle {
 	flex: none;
 	margin-left: auto;
@@ -76,10 +76,13 @@
 	margin-left: 0;
 }
 .toggle svg {
-	transform: rotate(90deg);
-	transition: transform 0.15s;
+	transition: transform 0.25s;
 }
-.collapsed .toggle svg {
+.start svg,
+.collapsed .end svg {
+	transform: rotate(180deg);
+}
+.collapsed .start svg {
 	transform: none;
 }
 

@@ -272,7 +272,10 @@ export const cs = {
 	zones: { script: "Skript", input: "Vstup", debugger: "Debugger", steps: "Kroky" },
 
 	/** The collapse toggle of a panel. */
-	panel: { collapse: "Sbalit", expand: "Rozbalit" },
+	panel: {
+		collapse: (name: string) => `Sbalit panel ${name}`,
+		expand: (name: string) => `Rozbalit panel ${name}`,
+	},
 
 	input: {
 		placeholder: "Napiš text, který má sed zpracovat.",
