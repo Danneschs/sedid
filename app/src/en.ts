@@ -87,6 +87,9 @@ export const en: Texts = {
 		title: "Terminal",
 		keys: "Enter runs · Shift+Enter new line · Tab completes",
 		clear: "Clear",
+		/** Copies the terminal as text; copied = its label after a copy. */
+		copy: "Copy",
+		copied: "Copied",
 		example: "Type a sed command, e.g.: sed 's/cat/dog/' input.txt",
 		prompt: "sed command",
 		stepping: (step: number, total: number) => `step ${step} of ${total}`,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { record } from "../src/shared/sed/record";
-import { STEP_WINDOW, steppingEntry, terminalEntry, toRun } from "../src/debugger/view";
+import { STEP_WINDOW, entryLines, steppingEntry, terminalEntry, terminalText, toRun } from "../src/debugger/view";
+import { cs } from "../src/cs";
 
 const run = (command: string, text: string) => record(command, [{ name: "vstup.txt", text }]);
 
@@ -65,5 +66,38 @@ describe("steppingEntry", () => {
 		const entry = { command: "x", output: recording.output };
 		expect(steppingEntry(entry, recording, 0)).toEqual({ ...entry, output: "", stepping: { step: 1, total: 6 } });
 		expect(steppingEntry(entry, recording, 5).output).toBe("A\nA\nB\nB\n");
+	});
+});
+
+describe("entryLines", () => {
+	it("gives output and stderr without their last newline", () => {
+		expect(entryLines({ command: "sed p", output: "a\n", error: "sed: x\n" }, cs)).toEqual([
+			{ kind: "out", text: "a" },
+			{ kind: "error", text: "sed: x" },
+		]);
+	});
+
+	it("says why a line was not run", () => {
+		expect(entryLines({ command: "ls", output: "", refusal: "notSed" }, cs)).toEqual([
+			{ kind: "error", text: cs.terminal.refusals.notSed },
+		]);
+	});
+
+	it("keeps the empty output of the stepped entry and ends with the step line", () => {
+		const lines = entryLines({ command: "sed p", output: "", stepping: { step: 1, total: 3 } }, cs);
+		expect(lines[0]).toEqual({ kind: "out", text: "" });
+		expect(lines.at(-1)?.kind).toBe("dim");
+		expect(lines.at(-1)?.text).toContain(cs.terminal.stepping(1, 3));
+		expect(lines.at(-1)?.text).toContain(cs.output.nothingToStep);
+	});
+});
+
+describe("terminalText", () => {
+	it("writes each command after $ and the lines under it, without empty ones", () => {
+		const entries = [
+			{ command: "sed p", output: "a\n" },
+			{ command: "ls", output: "", refusal: "notSed" as const },
+		];
+		expect(terminalText(entries, cs)).toBe("$ sed p\na\n$ ls\n" + cs.terminal.refusals.notSed);
 	});
 });

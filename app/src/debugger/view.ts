@@ -1,6 +1,7 @@
 // What the debugger components show, computed from a sed run. Pure functions, used by useDebugger.
 import type { Recorded } from "../shared/sed/record";
 import type { Recording } from "../shared/sed/types";
+import type { Texts } from "../cs";
 import type { Run, TerminalEntry } from "./types";
 
 /** Most steps an expanded cycle lists at once: a loop (b, t) can run thousands of steps in one cycle. Even. */
@@ -52,3 +53,39 @@ export function steppingEntry(entry: TerminalEntry, recording: Recording, step: 
 		stepping: { step: step + 1, total: recording.steps.length },
 	};
 }
+
+/** A line under a command in the terminal; kind is its style. */
+export type EntryLine = { kind: "out" | "error" | "dim"; text: string };
+
+/** The lines the terminal shows under a command, in order; the copied log is made of the same lines. */
+export function entryLines(entry: TerminalEntry, t: Texts): EntryLine[] {
+	const lines: EntryLine[] = [];
+	// sed's output ends with a newline; a trailing empty line would only add a gap. The stepped entry keeps the
+	// line even when empty, so a step changes only text, which the live region does not announce
+	if (entry.output || entry.stepping) lines.push({ kind: "out", text: entry.output.replace(/\n$/, "") });
+	if (entry.error) lines.push({ kind: "error", text: entry.error.replace(/\n$/, "") });
+	if (entry.refusal) lines.push({ kind: "error", text: t.terminal.refusals[entry.refusal] });
+	if (entry.failed !== undefined) lines.push({ kind: "error", text: `${t.notices.text.runFailed} ${entry.failed}` });
+	if (entry.notice)
+		lines.push({
+			kind: "dim",
+			text:
+				entry.notice.kind === "noInput"
+					? t.terminal.notices.noInput
+					: t.terminal.notices[entry.notice.kind](entry.notice.steps),
+		});
+	if (entry.shell) lines.push({ kind: "dim", text: t.terminal.shell });
+	if (entry.stepping) {
+		const { step, total } = entry.stepping;
+		const nothing = entry.output ? "" : ` ${t.output.nothingToStep}`;
+		lines.push({ kind: "dim", text: `(${t.terminal.stepping(step, total)})${nothing}` });
+	}
+	return lines;
+}
+
+/** The terminal as plain text, as it shows: each command after "$ ", then its lines. */
+export const terminalText = (entries: TerminalEntry[], t: Texts) =>
+	entries
+		.flatMap((e) => [`$ ${e.command}`, ...entryLines(e, t).map((l) => l.text)])
+		.filter(Boolean)
+		.join("\n");

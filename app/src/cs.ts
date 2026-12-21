@@ -177,6 +177,9 @@ export const cs = {
 		keys: "Enter spustí · Shift+Enter nový řádek · Tab doplní",
 		/** The clear button; typing clear or cls does the same. */
 		clear: "Vymazat",
+		/** Copies the terminal as text; copied = its label after a copy. */
+		copy: "Kopírovat",
+		copied: "Zkopírováno",
 		example: "Napiš příkaz sed, třeba: sed 's/kočka/pes/' vstup.txt",
 		prompt: "Příkaz sed",
 		stepping: (step: number, total: number) => `krok ${step} z ${total}`,

@@ -1,7 +1,9 @@
 import { memo, useEffect, useRef } from "react";
 import { useTexts } from "../../shared/lang";
 import type { TerminalEntry } from "../types";
+import { entryLines, terminalText } from "../view";
 import { Button } from "../../shared/components/ui/Button";
+import { CopyButton } from "../../shared/components/ui/CopyButton";
 import { Panel } from "../../shared/components/ui/Panel";
 import s from "./Terminal.module.css";
 
@@ -28,28 +30,11 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 				<span className={s.sign}>$ </span>
 				{entry.command}
 			</div>
-			{/* sed's output ends with a newline; a trailing empty line would only add a gap. The stepped entry keeps
-			    the element even when empty, so a step changes only text, which the live region does not announce */}
-			{(entry.output || entry.stepping) && <div className={s.out}>{entry.output.replace(/\n$/, "")}</div>}
-			{entry.error && <div className={s.error}>{entry.error.replace(/\n$/, "")}</div>}
-			{entry.refusal && <div className={s.error}>{t.terminal.refusals[entry.refusal]}</div>}
-			{entry.failed !== undefined && (
-				<div className={s.error}>{`${t.notices.text.runFailed} ${entry.failed}`}</div>
-			)}
-			{entry.notice && (
-				<div className={s.dim}>
-					{entry.notice.kind === "noInput"
-						? t.terminal.notices.noInput
-						: t.terminal.notices[entry.notice.kind](entry.notice.steps)}
+			{entryLines(entry, t).map((line, i) => (
+				<div key={i} className={s[line.kind]}>
+					{line.text}
 				</div>
-			)}
-			{entry.shell && <div className={s.dim}>{t.terminal.shell}</div>}
-			{entry.stepping && (
-				<div className={s.dim}>
-					({t.terminal.stepping(entry.stepping.step, entry.stepping.total)})
-					{!entry.output && ` ${t.output.nothingToStep}`}
-				</div>
-			)}
+			))}
 		</div>
 	);
 });
@@ -72,6 +57,13 @@ export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory,
 			meta={
 				<>
 					{t.terminal.keys}
+					<CopyButton
+						size="sm"
+						text={terminalText(entries, t)}
+						copiedLabel={t.terminal.copied}
+						disabled={entries.length === 0}>
+						{t.terminal.copy}
+					</CopyButton>
 					<Button size="sm" disabled={entries.length === 0} onClick={onClear}>
 						{t.terminal.clear}
 					</Button>
