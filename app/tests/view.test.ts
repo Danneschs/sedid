@@ -38,6 +38,12 @@ describe("programRows", () => {
 			jump: "end",
 		});
 	});
+	it("names a label inside a block without sed's indentation", async () => {
+		const r = await rec("sed -n '/x/{:a;p};b a' vstup.txt", "A\n");
+		const rows = programRows(r.program, r.letters);
+		expect(rows[1]).toMatchObject({ kind: "label", name: "a" });
+		expect(rows.at(-1)).toMatchObject({ letter: "b", jump: 1 });
+	});
 	it("finds a label named like a command letter and T with an address", async () => {
 		const r = await rec("sed '/b/b b;/a/T z;p;:b;:z' vstup.txt", "A\n");
 		const rows = programRows(r.program, r.letters);

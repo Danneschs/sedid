@@ -38,10 +38,11 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
  * A jump's target is matched against the known label names, not parsed, so a regex address like /a b/ is no label.
  */
 export function programRows(program: string[], letters: string[]): ProgramRow[] {
-	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.slice(1) }] : []));
+	// sed indents the commands of a { block, labels too
+	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.trim().slice(1) }] : []));
 	return program.map((code, i): ProgramRow => {
 		const letter = letters[i];
-		if (letter === ":") return { kind: "label", code, name: code.slice(1) };
+		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name };
 		const row: ProgramRow = { kind: "command", code, letter, nested: labels.some((l) => l.i < i) };
 		if ("btT".includes(letter)) {
 			const end = (name: string) => code === `${letter} ${name}` || code.endsWith(` ${letter} ${name}`);

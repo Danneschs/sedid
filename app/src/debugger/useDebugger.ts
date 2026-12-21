@@ -168,9 +168,10 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string, init
 			if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) controls.onRun();
 			else if (run && e.key === "F10") (e.shiftKey ? controls.onStepBack : controls.onStep)();
 			else if (run && e.key === "F5") controls.onToBreakpoint();
-			// F9 toggles the breakpoint on the current command; read and end-of-cycle steps have none
-			else if (run?.current.command !== undefined && e.key === "F9") toggleBreakpoint(run.current.command);
-			else return;
+			// F9 toggles the breakpoint on the current command; read and end-of-cycle steps and labels have none
+			else if (e.key === "F9" && run?.current.command !== undefined) {
+				if (run.program[run.current.command].kind !== "label") toggleBreakpoint(run.current.command);
+			} else return;
 			e.preventDefault();
 		}
 		window.addEventListener("keydown", onKey);

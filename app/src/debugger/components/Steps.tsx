@@ -39,7 +39,7 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle, collap
 		if (top < box.scrollTop) box.scrollTop = top;
 		else if (top + row.offsetHeight > box.scrollTop + box.clientHeight)
 			box.scrollTop = top + row.offsetHeight - box.clientHeight;
-	}, [current]);
+	}, [current, collapsed]); // expanding remounts the list scrolled to the top
 
 	return (
 		<Panel title={t.zones.steps} meta={t.steps.count(total)} collapsed={collapsed} onToggle={onToggle}>
