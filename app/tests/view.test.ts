@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { record } from "../src/shared/sed/record";
-import { STEP_WINDOW, entryLines, steppingEntry, terminalEntry, terminalText, toRun } from "../src/debugger/view";
+import {
+	STEP_WINDOW,
+	entryLines,
+	steppingEntry,
+	terminalEntry,
+	shareLog,
+	terminalText,
+	toRun,
+} from "../src/debugger/view";
 import { cs } from "../src/cs";
 
 const run = (command: string, text: string) => record(command, [{ name: "vstup.txt", text }]);
@@ -99,5 +107,21 @@ describe("terminalText", () => {
 			{ command: "ls", output: "", refusal: "notSed" as const },
 		];
 		expect(terminalText(entries, cs)).toBe("$ sed p\na\n$ ls\n" + cs.terminal.refusals.notSed);
+	});
+});
+
+describe("shareLog", () => {
+	const a = { command: "sed p a", output: "" };
+	const b = { command: "sed p b", output: "" };
+	const stepped = { command: "sed p s", output: "", stepping: { step: 1, total: 2 } };
+
+	it("is empty for an empty terminal", () => {
+		expect(shareLog([])).toEqual({ command: "", log: [] });
+	});
+	it("runs the last command again and keeps the entries before it", () => {
+		expect(shareLog([a, b])).toEqual({ command: b.command, log: [a] });
+	});
+	it("runs the stepped command again and keeps all other entries", () => {
+		expect(shareLog([a, stepped, b])).toEqual({ command: stepped.command, log: [a, b] });
 	});
 });

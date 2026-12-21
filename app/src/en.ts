@@ -62,7 +62,9 @@ export const en: Texts = {
 	toPuzzle: "Open in the puzzle",
 
 	share: {
-		text: "The link opens the debugger with your files and runs your last command there. The data is in the link itself, nothing is sent to any server.",
+		text: "The link opens the debugger with your files and terminal log and runs your last command there. The data is in the link itself, nothing is sent to any server.",
+		/** Under the link when the terminal log made it too long and was left out. */
+		withoutLog: "The terminal log did not fit in the link; it carries only your files and the last command.",
 		link: "Link to share",
 		copy: "Copy",
 		copied: "Copied",

@@ -89,3 +89,9 @@ export const terminalText = (entries: TerminalEntry[], t: Texts) =>
 		.flatMap((e) => [`$ ${e.command}`, ...entryLines(e, t).map((l) => l.text)])
 		.filter(Boolean)
 		.join("\n");
+
+/** What a share link carries from the terminal: the command it runs again (the stepped one, else the last) and the other entries. */
+export function shareLog(terminal: TerminalEntry[]): { command: string; log: TerminalEntry[] } {
+	const again = terminal.find((e) => e.stepping) ?? terminal.at(-1);
+	return { command: again?.command ?? "", log: terminal.filter((e) => e !== again) };
+}

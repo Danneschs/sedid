@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useTexts } from "../shared/lang";
 import { ControlBar } from "../debugger/components/ControlBar";
@@ -11,7 +11,9 @@ import { Steps } from "../debugger/components/Steps";
 import { Terminal } from "../debugger/components/Terminal";
 import { useDebugger } from "../debugger/useDebugger";
 import { routes, type DebuggerState } from "../routes";
-import { LINK_LIMIT_MB, loadFiles, saveCommand, saveFiles, sharedLink } from "../shared/session";
+import { LINK_LIMIT_MB, loadFiles, saveCommand, saveFiles, saveLog, sharedLink } from "../shared/session";
+import type { TerminalEntry } from "../debugger/types";
+import { shareLog } from "../debugger/view";
 import { useOpenPuzzle } from "../shared/openPuzzle";
 import s from "./DebuggerPage.module.css";
 
@@ -39,12 +41,19 @@ function Debugger() {
 	const [link] = useState(() => sharedLink(location.search));
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
 	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
-	const d = useDebugger(startFiles, example?.command);
+	const d = useDebugger(startFiles, example?.command, example?.log);
 	const { run, files, terminal } = d.view;
 	useEffect(() => saveFiles(files), [files]);
-	// the share link runs the command being stepped, or the last one when none is
-	const command = (terminal.find((e) => e.stepping) ?? terminal.at(-1))?.command ?? "";
+	const { command, log } = shareLog(terminal);
 	useEffect(() => saveCommand(command), [command]);
+	// log is a new array on every render (each step), its entries are not: save only when one of them changes
+	const savedLog = useRef<TerminalEntry[] | null>(null);
+	useEffect(() => {
+		const last = savedLog.current;
+		if (last && last.length === log.length && last.every((e, i) => e === log[i])) return;
+		savedLog.current = log;
+		saveLog(log);
+	});
 
 	const openPuzzle = useOpenPuzzle();
 

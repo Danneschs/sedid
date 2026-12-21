@@ -15,9 +15,10 @@ const CLEAR_COMMANDS = ["clear", "cls"];
 
 /**
  * The debugger's state and logic: files, terminal and the run being stepped. DebuggerPage shows `view` and
- * passes the callbacks on to the components. `startCommand` (an example opened with the page) runs once on mount.
+ * passes the callbacks on to the components. `startCommand` (an example opened with the page) runs once on mount,
+ * after `initialLog` (the terminal of a share link).
  */
-export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
+export function useDebugger(initialFiles: SedFile[], startCommand?: string, initialLog: TerminalEntry[] = []) {
 	// --- Files ---
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFile, setActiveFile] = useState(initialFiles[0]?.name ?? "");
@@ -25,8 +26,11 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string) {
 
 	// --- Terminal ---
 	const [prompt, setPrompt] = useState("");
-	const [entries, setEntries] = useState<TerminalEntry[]>([]);
-	const [history, setHistory] = useState<string[]>([]);
+	const [entries, setEntries] = useState(initialLog);
+	// as runCommand keeps it: no blank lines, no command twice in a row
+	const [history, setHistory] = useState(() =>
+		initialLog.reduce<string[]>((h, e) => (e.command.trim() && h.at(-1) !== e.command ? [...h, e.command] : h), []),
+	);
 	/** How far back in history the prompt is; 0 = a new line. */
 	const [back, setBack] = useState(0);
 	const [busy, setBusy] = useState(false);

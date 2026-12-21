@@ -146,7 +146,9 @@ export const cs = {
 
 	/** The share modal (navbar link icon). */
 	share: {
-		text: "Odkaz otevře debugger s tvými soubory a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.",
+		text: "Odkaz otevře debugger s tvými soubory a výpisem terminálu a spustí v něm poslední příkaz. Data jsou přímo v odkazu, na žádný server se neposílají.",
+		/** Under the link when the terminal log made it too long and was left out. */
+		withoutLog: "Výpis terminálu se do odkazu nevešel, odkaz nese jen soubory a poslední příkaz.",
 		link: "Odkaz ke sdílení",
 		copy: "Kopírovat",
 		copied: "Zkopírováno",
