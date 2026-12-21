@@ -214,7 +214,9 @@ export const en: Texts = {
 		title: "Program",
 		subtitle: "as sed parsed it",
 		empty: "The program shows up after a run.",
-		breakpoint: (line: number) => `Breakpoint on line ${line}`,
+		breakpoint: (code: string) => `Breakpoint at ${code}`,
+		toEnd: "end",
+		jump: (target: string) => `Jumps to ${target}`,
 		breakpointKey: "F9",
 	},
 

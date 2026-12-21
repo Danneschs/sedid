@@ -310,7 +310,9 @@ export const cs = {
 		title: "Program",
 		subtitle: "jak ho rozebral sed",
 		empty: "Program se ukáže po spuštění.",
-		breakpoint: (line: number) => `Breakpoint na řádku ${line}`,
+		breakpoint: (code: string) => `Breakpoint u ${code}`,
+		toEnd: "konec",
+		jump: (target: string) => `Skočí na ${target}`,
 		breakpointKey: "F9",
 	},
 

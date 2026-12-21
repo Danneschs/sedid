@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useTexts } from "../../shared/lang";
 import { PuzzleButton } from "../../shared/components/PuzzleButton";
+import { commandInfo } from "../../shared/commandInfo";
 import { Panel } from "../../shared/components/ui/Panel";
 import type { ProgramRow } from "../types";
 import s from "./Program.module.css";
@@ -17,11 +19,19 @@ type ProgramProps = {
 };
 
 /**
- * The program as sed parsed it, one command per row: the current one highlighted, a breakpoint toggle on each.
- * Breakpoints belong to commands, not to lines of the script: one line like 1!G;h;$!d is three commands.
+ * The program as sed parsed it: labels as headings with their commands indented under them, one command per row with
+ * a breakpoint toggle and its explanation as a tooltip. A jump shows its target; the target label lights up while the
+ * jump is hovered, focused or current. Breakpoints belong to commands, not to script lines: 1!G;h;$!d is three.
  */
 export function Program({ program, current, breakpoints, onToggleBreakpoint, onPuzzle }: ProgramProps) {
 	const t = useTexts();
+	const [hovered, setHovered] = useState<number | null>(null);
+	const jumpOf = (i: number | null | undefined) => {
+		const row = i == null ? undefined : program[i];
+		return row?.kind === "command" ? row.jump : undefined;
+	};
+	const targets = [jumpOf(hovered), jumpOf(current)];
+
 	return (
 		<Panel
 			title={t.program.title}
@@ -33,14 +43,42 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 			}>
 			<ol className={s.list}>
 				{program.map((row, i) => {
+					const now = i === current ? s.now : "";
+					if (row.kind === "label")
+						return (
+							<li
+								key={i}
+								className={`${s.row} ${s.label} ${now} ${targets.includes(i) ? s.target : ""}`}
+								aria-current={i === current ? "step" : undefined}
+								title={commandInfo(t, ":")?.join(": ")}>
+								<span />
+								<pre className={s.code}>{row.name}:</pre>
+							</li>
+						);
 					const on = breakpoints.includes(i);
-					const label = t.program.breakpoint(i + 1);
+					const label = t.program.breakpoint(row.code);
+					const target =
+						row.jump === undefined
+							? null
+							: row.jump === "end"
+								? t.program.toEnd
+								: labelName(program, row.jump);
+					const hover =
+						row.jump === undefined
+							? {}
+							: {
+									onMouseEnter: () => setHovered(i),
+									onMouseLeave: () => setHovered(null),
+									onFocus: () => setHovered(i),
+									onBlur: () => setHovered(null),
+								};
 					return (
 						<li
 							key={i}
-							className={`${s.row} ${i === current ? s.now : ""}`}
-							aria-current={i === current ? "step" : undefined}>
-							<span className={s.no}>{i + 1}</span>
+							className={`${s.row} ${now}`}
+							aria-current={i === current ? "step" : undefined}
+							title={commandInfo(t, row.letter)?.join(": ")}
+							{...hover}>
 							<button
 								type="button"
 								className={`${s.bp} ${on ? s.on : ""}`}
@@ -49,7 +87,12 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 								title={`${label} (${t.program.breakpointKey})`}
 								onClick={() => onToggleBreakpoint?.(i)}
 							/>
-							<pre className={s.code}>{row.code}</pre>
+							<pre className={`${s.code} ${row.nested ? s.nested : ""}`}>{row.code}</pre>
+							{target !== null && (
+								<span className={s.jump} aria-label={t.program.jump(target)}>
+									↩ {target}
+								</span>
+							)}
 						</li>
 					);
 				})}
@@ -57,3 +100,9 @@ export function Program({ program, current, breakpoints, onToggleBreakpoint, onP
 		</Panel>
 	);
 }
+
+/** Name of the label row at index i (rows from programRows point jumps at label rows only). */
+const labelName = (program: ProgramRow[], i: number) => {
+	const row = program[i];
+	return row.kind === "label" ? row.name : "";
+};
