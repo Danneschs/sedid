@@ -39,12 +39,17 @@ function Debugger() {
 	const location = useLocation();
 	const t = useTexts();
 	const [link] = useState(() => sharedLink(location.search));
-	// at most one of Program and Steps is collapsed, so the other always gets the width
-	const [collapsed, setCollapsed] = useState<"program" | "steps" | null>(null);
+	// at most one of Program and Steps is collapsed, so the other always gets the width; Steps starts collapsed
+	const [collapsed, setCollapsed] = useState<"program" | "steps" | null>("steps");
 	const toggle = (panel: "program" | "steps") => setCollapsed((c) => (c === panel ? null : panel));
+	// terminal and files: open on load, both collapse when a run starts, so the step and the program get the room
+	const [left, setLeft] = useState({ terminal: false, files: false });
+	const toggleLeft = (panel: "terminal" | "files") => setLeft((l) => ({ ...l, [panel]: !l[panel] }));
+	const leftClass =
+		left.terminal && left.files ? s.strip : left.terminal ? s.noTerminal : left.files ? s.noFiles : "";
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
 	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
-	const d = useDebugger(startFiles, example?.command, example?.log);
+	const d = useDebugger(startFiles, example?.command, example?.log, () => setLeft({ terminal: true, files: true }));
 	const { run, files, terminal } = d.view;
 	useEffect(() => saveFiles(files), [files]);
 	const { command, log } = shareLog(terminal);
@@ -81,24 +86,33 @@ function Debugger() {
 				busy={d.view.busy}
 				{...d.controls}
 			/>
-			<div className={s.body}>
-				<div className={s.left}>
-					<Terminal entries={d.view.terminal} prompt={d.view.prompt} {...d.terminal} />
+			<div className={`${s.body} ${left.terminal && left.files ? s.narrowLeft : ""}`}>
+				<div className={`${s.left} ${leftClass}`}>
+					<Terminal
+						entries={d.view.terminal}
+						prompt={d.view.prompt}
+						{...d.terminal}
+						collapsed={left.terminal}
+						onToggle={() => toggleLeft("terminal")}
+					/>
 					<FileTabs
 						files={d.view.files}
 						active={d.view.activeFile}
 						highlight={run?.current.source ?? null}
 						{...d.files}
+						collapsed={left.files}
+						onToggle={() => toggleLeft("files")}
 					/>
 				</div>
 				<div className={s.right}>
 					{run ? (
 						<>
-							<StepCard snapshot={run.current} />
+							<StepCard snapshot={run.current} readLine={left.files ? run.readLine : null} />
 							<div className={`${s.pair} ${collapsed ? s[collapsed] : ""}`}>
 								<Program
 									program={run.program}
 									current={run.current.command}
+									outcomes={run.outcomes}
 									breakpoints={run.breakpoints}
 									onToggleBreakpoint={d.onToggleBreakpoint}
 									onPuzzle={() => openPuzzle(command)}

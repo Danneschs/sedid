@@ -7,6 +7,8 @@
 	border-radius: var(--r-panel);
 	background: var(--surface);
 	box-shadow: var(--shadow-zone);
+	/* components hide parts of their header by the panel's width; a collapsed one squeezed narrow becomes a strip */
+	container-type: inline-size;
 }
 
 .headless {
@@ -36,6 +38,8 @@
 	padding: 0 16px;
 }
 .head h2 {
+	flex: none;
+	white-space: nowrap;
 	font-size: 14px;
 	font-weight: 600;
 }
@@ -47,7 +51,9 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	min-width: 0;
 	margin-left: auto;
+	overflow: hidden;
 	color: var(--graphite);
 	font-size: 12.5px;
 	white-space: nowrap;
@@ -88,11 +94,8 @@
 	transform: none;
 }
 
-/* A collapsed panel is a size container, so it turns into a vertical strip only when it is squeezed into a narrow
-   column; in a full-width column it keeps its header row */
-.collapsed {
-	container-type: inline-size;
-}
+/* A collapsed panel turns into a vertical strip only when it is squeezed into a narrow column; in a full-width column
+   it keeps its header row (only a collapsed panel gets this narrow) */
 @container (max-width: 80px) {
 	.head {
 		flex-direction: column;

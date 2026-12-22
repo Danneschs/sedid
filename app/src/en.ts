@@ -118,6 +118,7 @@ export const en: Texts = {
 	},
 
 	files: {
+		title: "Input files",
 		label: "Files",
 		add: "File",
 		open: "Open",
@@ -266,7 +267,7 @@ export const en: Texts = {
 	},
 
 	hero: {
-		replaced: "Replaced:",
+		readLine: (where: string | null) => (where ? `Line read (${where}):` : "Line read:"),
 		stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
 		cycleOf: (cycle: number, total: number) => `cycle ${cycle} of ${total}`,
 		line: (n: number) => `Line ${n}`,
@@ -299,6 +300,11 @@ export const en: Texts = {
 		toEnd: "end",
 		jump: (target: string) => `Jumps to ${target}`,
 		breakpointKey: "F9",
+		outcome: {
+			replaced: "Replaced:",
+			unchanged: "No change",
+			skipped: "Skipped: the address does not match",
+		},
 	},
 
 	state: {
@@ -306,8 +312,6 @@ export const en: Texts = {
 		hold: "Hold space",
 		changed: "changed",
 		empty: "empty",
-		added: "new text",
-		upcoming: "the next step replaces this",
 	},
 
 	output: {

@@ -4,6 +4,16 @@
 	font-size: 12.5px;
 }
 
+.readLine {
+	margin: -2px 0 6px;
+	color: var(--graphite);
+	font-size: 12.5px;
+}
+.readLine code {
+	color: var(--ink);
+	font-size: 13px;
+}
+
 .spaces {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -62,36 +72,4 @@
 	vertical-align: top;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-}
-
-/* Marks in the pattern space: what an s just put there, and what the next s will replace */
-.added,
-.upcoming {
-	border-radius: 3px;
-	color: inherit;
-}
-mark.added {
-	background: var(--signal-soft);
-	box-shadow: 0 0 0 1px var(--signal);
-}
-mark.upcoming {
-	background: transparent;
-	text-decoration: underline dashed var(--stop) 2px;
-	text-underline-offset: 3px;
-}
-.legend {
-	display: flex;
-	gap: 12px;
-	margin-top: 6px;
-	color: var(--graphite);
-	font-size: 12px;
-}
-.legend .added {
-	padding: 0 4px;
-	background: var(--signal-soft);
-	box-shadow: 0 0 0 1px var(--signal);
-}
-.legend .upcoming {
-	text-decoration: underline dashed var(--stop) 2px;
-	text-underline-offset: 3px;
 }

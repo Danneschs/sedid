@@ -16,9 +16,15 @@ const CLEAR_COMMANDS = ["clear", "cls"];
 /**
  * The debugger's state and logic: files, terminal and the run being stepped. DebuggerPage shows `view` and
  * passes the callbacks on to the components. `startCommand` (an example opened with the page) runs once on mount,
- * after `initialLog` (the terminal of a share link).
+ * after `initialLog` (the terminal of a share link). `onRunStart` is called whenever a command starts a new run to step
+ * through (not on a refusal, a failure or a run without steps).
  */
-export function useDebugger(initialFiles: SedFile[], startCommand?: string, initialLog: TerminalEntry[] = []) {
+export function useDebugger(
+	initialFiles: SedFile[],
+	startCommand?: string,
+	initialLog: TerminalEntry[] = [],
+	onRunStart?: () => void,
+) {
 	// --- Files ---
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFile, setActiveFile] = useState(initialFiles[0]?.name ?? "");
@@ -93,6 +99,7 @@ export function useDebugger(initialFiles: SedFile[], startCommand?: string, init
 				setExpanded([]);
 				// breakpoints point into the program, so another program drops them
 				if (next?.program.join("\n") !== recording?.program.join("\n")) setBreakpoints([]);
+				if (next?.steps.length) onRunStart?.();
 			}
 		} catch (error) {
 			// sed-wasm did not load or sed crashed

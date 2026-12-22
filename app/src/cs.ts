@@ -1,5 +1,5 @@
 // All UI texts in one place. The command table is shared by the debugger (hero, hints) and the puzzle.
-import type { FileNameError, OpenRefusal } from "./debugger/types";
+import type { FileNameError, OpenRefusal, Outcome } from "./debugger/types";
 import type { Lesson, RefExample, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
@@ -209,6 +209,8 @@ export const cs = {
 	},
 
 	files: {
+		/** Title of the files panel. */
+		title: "Vstupní soubory",
 		label: "Soubory",
 		add: "Soubor",
 		open: "Otevřít",
@@ -365,7 +367,8 @@ export const cs = {
 	},
 
 	hero: {
-		replaced: "Nahrazeno:",
+		/** The line the current cycle read (shown while the files panel is collapsed); where = "vstup.txt:2", or null. */
+		readLine: (where: string | null) => (where ? `Načtený řádek (${where}):` : "Načtený řádek:"),
 		stepOf: (step: number, total: number) => `Krok ${step} z ${total}`,
 		cycleOf: (cycle: number, total: number) => `cyklus ${cycle} z ${total}`,
 		line: (n: number) => `Řádek ${n}`,
@@ -399,6 +402,12 @@ export const cs = {
 		toEnd: "konec",
 		jump: (target: string) => `Skočí na ${target}`,
 		breakpointKey: "F9",
+		/** What an s did the last time it ran in the current cycle (under its row). */
+		outcome: {
+			replaced: "Nahrazeno:",
+			unchanged: "Beze změny",
+			skipped: "Přeskočen: adresa nesedí",
+		} satisfies Record<Outcome["kind"], string>,
 	},
 
 	state: {
@@ -406,9 +415,6 @@ export const cs = {
 		hold: "Hold space",
 		changed: "změněno",
 		empty: "prázdný",
-		/** Legends of the marks in the pattern space. */
-		added: "nový text",
-		upcoming: "tohle nahradí další krok",
 	},
 
 	output: {

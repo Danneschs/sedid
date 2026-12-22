@@ -1,3 +1,15 @@
+/* The subtitle gives way first in a narrow panel, so the puzzle button and the collapse toggle stay inside */
+.subtitle {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@container (max-width: 380px) {
+	.subtitle {
+		display: none;
+	}
+}
+
 .list {
 	margin: 0;
 	padding: 0;
@@ -77,6 +89,24 @@
 }
 .nested {
 	margin-left: 14px;
+}
+
+/* What a regex command does, under its code (in the code column; the sentence keeps its line breaks) */
+.detail {
+	grid-column: 2 / -1;
+	margin: -2px 0 4px;
+	padding-right: 8px;
+	color: var(--graphite);
+	font: 12.5px / 1.45 var(--font-ui);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+/* What an s did in this cycle: grey like the description, in ink on the current row */
+.outcome code {
+	font-family: var(--font-mono);
+}
+.now .outcome {
+	color: var(--ink);
 }
 
 .jump {

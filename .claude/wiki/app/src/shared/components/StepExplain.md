@@ -2,7 +2,7 @@
 
 What a step did, in words. Visual only. Styles: [StepExplain.module.md](StepExplain.module.md). Texts: `cs.hero` and the command name and explanation via [commandInfo](../commandInfo.md) (`cs.debugCommands` for `}` and `:`, else `cs.commands`) ([../../cs.md](../../cs.md)).
 
-`StepExplain({ event: StepEvent, patternChanged, holdChanged })` ([types](../sed/types.md)):
+`StepExplain({ event: StepEvent, patternChanged, holdChanged, brief? })` ([types](../sed/types.md)); `brief`: a command with a `detail` gets the general explanation instead of the sentence (the debugger's step card; the guide's player passes no `brief`):
 
 | Event | Text |
 |---|---|

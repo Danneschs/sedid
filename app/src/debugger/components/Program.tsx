@@ -3,8 +3,9 @@ import { useTexts } from "../../shared/lang";
 import { PuzzleButton } from "../../shared/components/PuzzleButton";
 import { commandInfo } from "../../shared/commandInfo";
 import { describeText } from "../../shared/describeText";
+import { NewlineText } from "../../shared/components/ui/NewlineText";
 import { Panel } from "../../shared/components/ui/Panel";
-import type { ProgramRow } from "../types";
+import type { Outcome, ProgramRow } from "../types";
 import type { Texts } from "../../cs";
 import s from "./Program.module.css";
 
@@ -13,6 +14,8 @@ type ProgramProps = {
 	program: ProgramRow[];
 	/** Index of the current command, if the current step is a command. */
 	current?: number;
+	/** What each s did the last time it ran in the current cycle, by program index; shown under its row. */
+	outcomes?: Record<number, Outcome>;
 	/** Indexes with a breakpoint. */
 	breakpoints: number[];
 	onToggleBreakpoint?: (index: number) => void;
@@ -25,12 +28,16 @@ type ProgramProps = {
 
 /**
  * The program as sed parsed it: labels as headings with their commands indented under them, one command per row with
- * a breakpoint toggle and its explanation as a tooltip. A jump shows its target; the target label lights up while the
- * jump is hovered, focused or current. Breakpoints belong to commands, not to script lines: 1!G;h;$!d is three.
+ * a breakpoint toggle and its name and effect as a tooltip. A command with a regex (s, y, a regex address) says under
+ * its code what it does with its arguments, an s also what it did in the current cycle (highlighted on the current
+ * row, grey on the others). A jump shows its target;
+ * the target label lights up while the jump is hovered, focused or current. Breakpoints belong to commands, not to
+ * script lines: 1!G;h;$!d is three.
  */
 export function Program({
 	program,
 	current,
+	outcomes = {},
 	breakpoints,
 	onToggleBreakpoint,
 	onPuzzle,
@@ -52,7 +59,7 @@ export function Program({
 			onToggle={onToggle}
 			meta={
 				<>
-					{t.program.subtitle}
+					<span className={s.subtitle}>{t.program.subtitle}</span>
 					{onPuzzle && <PuzzleButton onClick={onPuzzle} />}
 				</>
 			}>
@@ -110,11 +117,36 @@ export function Program({
 									↩ {target}
 								</span>
 							)}
+							{row.detail && (
+								<p className={`${s.detail} ${row.nested ? s.nested : ""}`}>
+									{describeText(t, row.detail, row.letter)}
+								</p>
+							)}
+							{outcomes[i] && (
+								<p className={`${s.detail} ${s.outcome} ${row.nested ? s.nested : ""}`}>
+									<OutcomeText outcome={outcomes[i]} />
+								</p>
+							)}
 						</li>
 					);
 				})}
 			</ol>
 		</Panel>
+	);
+}
+
+/** An s outcome in words; a replacement with its old and new text (newlines as ↵). */
+function OutcomeText({ outcome }: { outcome: Outcome }) {
+	const t = useTexts();
+	if (outcome.kind !== "replaced") return t.program.outcome[outcome.kind];
+	return (
+		<>
+			{t.program.outcome.replaced}{" "}
+			<code>
+				<NewlineText inline text={t.describe.quote(outcome.removed)} /> →{" "}
+				<NewlineText inline text={t.describe.quote(outcome.added)} />
+			</code>
+		</>
 	);
 }
 
@@ -124,12 +156,8 @@ const labelName = (program: ProgramRow[], i: number) => {
 	return row.kind === "label" ? row.name : "";
 };
 
-/** Tooltip of a command row: its name, then what it does with its own arguments, or its general effect. */
-const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => {
-	const info = commandInfo(t, row.letter);
-	if (!info) return row.detail && describeText(t, row.detail, row.letter);
-	return `${info[0]}: ${row.detail ? describeText(t, row.detail, row.letter) : info[1]}`;
-};
+/** Tooltip of a command row: its name and general effect (what it does with its arguments is shown in the row). */
+const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => commandInfo(t, row.letter)?.join(": ");
 
 /** Class of a section's colour; none before the first label. */
 const sec = (section: number) => (section ? s[`sec${((section - 1) % 4) + 1}`] : "");

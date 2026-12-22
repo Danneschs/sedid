@@ -19,6 +19,9 @@ type TerminalProps = {
 	onClear?: () => void;
 	/** Tab with the cursor at the end of a non-empty prompt: complete the last word. */
 	onComplete?: () => void;
+	/** Only the header shows (see Panel). */
+	collapsed?: boolean;
+	onToggle?: () => void;
 };
 
 /** One command and what sed answered. Memoized: typing and stepping re-render only the entry that changed. */
@@ -40,23 +43,35 @@ const Entry = memo(function Entry({ entry }: { entry: TerminalEntry }) {
 });
 
 /** sed's command line: earlier commands with what sed printed, then the prompt. Shift+Enter adds a line. */
-export function Terminal({ entries, prompt, onPromptChange, onSubmit, onHistory, onClear, onComplete }: TerminalProps) {
+export function Terminal({
+	entries,
+	prompt,
+	onPromptChange,
+	onSubmit,
+	onHistory,
+	onClear,
+	onComplete,
+	collapsed,
+	onToggle,
+}: TerminalProps) {
 	const t = useTexts();
 	const screen = useRef<HTMLDivElement>(null);
 
-	// A new entry pushes the prompt down; keep it in view like a real terminal
+	// A new entry pushes the prompt down; keep it in view like a real terminal (also when expanding remounts the screen)
 	useEffect(() => {
 		const el = screen.current;
 		if (el) el.scrollTop = el.scrollHeight;
-	}, [entries]);
+	}, [entries, collapsed]);
 
 	return (
 		<Panel
 			dark
 			title={t.terminal.title}
+			collapsed={collapsed}
+			onToggle={onToggle}
 			meta={
 				<>
-					{t.terminal.keys}
+					<span className={s.keys}>{t.terminal.keys}</span>
 					<CopyButton
 						size="sm"
 						text={terminalText(entries, t)}
