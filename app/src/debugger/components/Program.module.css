@@ -1,3 +1,15 @@
+/* The subtitle gives way first in a narrow panel, so the puzzle button and the collapse toggle stay inside */
+.subtitle {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@container (max-width: 380px) {
+	.subtitle {
+		display: none;
+	}
+}
+
 .list {
 	margin: 0;
 	padding: 0;

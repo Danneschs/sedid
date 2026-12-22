@@ -4,6 +4,7 @@ Styles for [Program.md](Program.md). Tokens: [../../theme.md](../../theme.md).
 
 | Class | Rules |
 |---|---|
+| `.subtitle` | header subtitle: `min-width: 0`, overflow hidden, `text-overflow: ellipsis`; hidden by `@container (max-width: 380px)` (the Panel's width), so the puzzle button and the toggle stay inside |
 | `.list` | no margin, padding or bullets; `13.5px/1.75 --font-mono` |
 | `.row` | grid `26px 1fr auto` (breakpoint, code, jump marker), radius `0 6px 6px 0` (square on the left so the stripe runs on), inset 3px left stripe in `--sec` (transparent without) |
 | `.now` | `--signal-soft` bg |

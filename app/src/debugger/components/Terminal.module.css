@@ -3,6 +3,19 @@
 	--pad: 0;
 }
 
+/* The keys hint gives way first, so the buttons and the collapse toggle stay inside a narrow panel: it shortens with
+   an ellipsis, and below the width where it says too little it goes */
+.keys {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@container (max-width: 620px) {
+	.keys {
+		display: none;
+	}
+}
+
 .screen {
 	flex: 1;
 	min-height: 0;

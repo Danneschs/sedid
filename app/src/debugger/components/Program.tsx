@@ -58,7 +58,7 @@ export function Program({
 			onToggle={onToggle}
 			meta={
 				<>
-					{t.program.subtitle}
+					<span className={s.subtitle}>{t.program.subtitle}</span>
 					{onPuzzle && <PuzzleButton onClick={onPuzzle} />}
 				</>
 			}>

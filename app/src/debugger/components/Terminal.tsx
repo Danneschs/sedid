@@ -71,7 +71,7 @@ export function Terminal({
 			onToggle={onToggle}
 			meta={
 				<>
-					{t.terminal.keys}
+					<span className={s.keys}>{t.terminal.keys}</span>
 					<CopyButton
 						size="sm"
 						text={terminalText(entries, t)}

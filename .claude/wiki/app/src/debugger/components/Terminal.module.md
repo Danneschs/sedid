@@ -5,6 +5,7 @@ Styles for [Terminal.md](Terminal.md). Tokens: [../../theme.md](../../theme.md).
 | Class | Rules |
 |---|---|
 | `.terminal` | on the Panel: `--pad: 0` (the screen scrolls, not the panel body) |
+| `.keys` | the keys hint in the header: `min-width: 0`, overflow hidden, `text-overflow: ellipsis` (shortens before the buttons); hidden by `@container (max-width: 620px)` (the Panel's width) |
 | `.screen` | `flex: 1`, `min-height: 0`, `overflow: auto`, padding 12px 16px, `13.5px/1.6 --font-mono`, `white-space: pre-wrap`, `overflow-wrap: anywhere`; thin scrollbar, thumb `--term-dim` on a transparent track (`scrollbar-width`, `scrollbar-color`), so it does not stand out on the dark panel |
 | `.entry` | 1.6em below each entry |
 | `.sign` | `$` in `--term-prompt` |
