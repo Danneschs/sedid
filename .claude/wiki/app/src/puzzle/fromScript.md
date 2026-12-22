@@ -1,6 +1,6 @@
 # src/puzzle/fromScript.ts
 
-Turns a sed script into puzzle blocks: Blockly JSON state that `Blockly.serialization.workspaces.load` loads ([BlocklyWorkspace.md](BlocklyWorkspace.md) `load`). The script must be one sed accepted ([scriptCheck.md](scriptCheck.md)): the parser follows GNU sed 4.9's `compile.c` and does not report errors. Regex brackets are read with [regex.md](regex.md) (`bracketEnd`). Block types and the body input come from [blockSpec.md](blockSpec.md) (`blockType`, `BODY_INPUT`); field names are the param keys of [blockSpecs.md](blockSpecs.md). Tests: [../../tests/fromScript.test.md](../../tests/fromScript.test.md).
+Turns a sed script into puzzle blocks: Blockly JSON state that `Blockly.serialization.workspaces.load` loads ([BlocklyWorkspace.md](BlocklyWorkspace.md) `load`). The script must be one sed accepted ([scriptCheck.md](scriptCheck.md)): the parser follows GNU sed 4.9's `compile.c` and does not report errors. Regex brackets are read with [regex.md](../shared/sed/regex.md) (`bracketEnd`). Block types and the body input come from [blockSpec.md](blockSpec.md) (`blockType`, `BODY_INPUT`); field names are the param keys of [blockSpecs.md](blockSpecs.md). Tests: [../../tests/fromScript.test.md](../../tests/fromScript.test.md).
 
 ## Exports
 - `type BlockState = { type; fields?: Record<string,string>; inputs?: Record<string, { block: BlockState }>; next?: { block: BlockState }; x?; y? }` — one block as Blockly serializes it.

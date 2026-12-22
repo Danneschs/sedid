@@ -111,6 +111,7 @@ function Debugger() {
 									expanded={run.expanded}
 									onJump={d.controls.onJump}
 									onToggleCycle={d.onToggleCycle}
+									sections={run.program.map((row) => row.section)}
 									collapsed={collapsed === "steps"}
 									onToggle={() => toggle("steps")}
 								/>

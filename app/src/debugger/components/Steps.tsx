@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTexts } from "../../shared/lang";
+import { describeText } from "../../shared/describeText";
 import type { Step } from "../../shared/sed/types";
 import type { CycleRows } from "../types";
 import { Panel } from "../../shared/components/ui/Panel";
@@ -15,6 +16,8 @@ type StepsProps = {
 	expanded: number[];
 	onJump?: (step: number) => void;
 	onToggleCycle?: (cycle: number) => void;
+	/** Section of each program entry (ProgramRow.section), for the colour of a command step. */
+	sections?: number[];
 	/** Only the header shows (see Panel). */
 	collapsed?: boolean;
 	onToggle?: () => void;
@@ -25,7 +28,16 @@ type StepsProps = {
  * its window of steps with a line for the steps left out before and after it. When the current step changes,
  * the panel scrolls just enough to show it.
  */
-export function Steps({ cycles, current, expanded, onJump, onToggleCycle, collapsed, onToggle }: StepsProps) {
+export function Steps({
+	cycles,
+	current,
+	expanded,
+	onJump,
+	onToggleCycle,
+	sections = [],
+	collapsed,
+	onToggle,
+}: StepsProps) {
 	const t = useTexts();
 	const total = cycles.reduce((n, cycle) => n + cycle.size, 0);
 	const list = useRef<HTMLDivElement>(null);
@@ -69,8 +81,13 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle, collap
 										<li key={step.n}>
 											<button
 												type="button"
-												className={`${s.step} ${step.n === current ? s.now : ""} ${isSkipped(step) ? s.skipped : ""}`}
+												className={`${s.step} ${sec(sections[step.command ?? -1] ?? 0)} ${step.n === current ? s.now : ""} ${isSkipped(step) ? s.skipped : ""}`}
 												aria-current={step.n === current ? "step" : undefined}
+												title={
+													step.event.kind === "command" && step.event.detail
+														? describeText(t, step.event.detail, step.event.command ?? "")
+														: undefined
+												}
 												onClick={() => onJump?.(step.n)}>
 												<span className={s.n}>{step.n}</span>
 												<Label step={step} />
@@ -106,3 +123,6 @@ function Label({ step: { event } }: { step: Step }) {
 	if (event.kind === "endCycle") return <span>{t.steps.endCycle}</span>;
 	return <code>{event.code}</code>;
 }
+
+/** Class of a program section's colour; none before the first label or for a step without a command. */
+const sec = (section: number) => (section ? s[`sec${((section - 1) % 4) + 1}`] : "");

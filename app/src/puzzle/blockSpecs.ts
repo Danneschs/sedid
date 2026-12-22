@@ -1,6 +1,6 @@
 import type { Texts } from "../cs";
 import type { Command } from "../shared/sed/commands";
-import { bracketEnd } from "./regex";
+import { bracketEnd } from "../shared/sed/regex";
 import { defineBlock, type BlockSpec, type ParamField, type ParamLabel, type ParamSpec } from "./blockSpec";
 
 /**

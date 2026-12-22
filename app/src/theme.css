@@ -57,6 +57,12 @@
 	--g-file: #7a5a2e;
 	--g-struct: #4f5b68;
 
+	/* Program sections between labels (Program rows, their steps); apart from --signal and --stop */
+	--sec-1: #4fc1b0;
+	--sec-2: #e0a84a;
+	--sec-3: #b38df0;
+	--sec-4: #7cc96f;
+
 	/* Typography */
 	--font-ui: "Lexend", system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -97,6 +103,11 @@
 	--signal: #1d4ea0;
 	--signal-soft: #e3ebf8;
 	--stop: #c8432c;
+
+	--sec-1: #0f8577;
+	--sec-2: #a86b00;
+	--sec-3: #7048c0;
+	--sec-4: #3c8a2e;
 
 	/* Colors of the approved mockup */
 	--out-bg: #f1f8f3;

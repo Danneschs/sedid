@@ -5,7 +5,7 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 ## Private helpers
 | Helper | Behavior |
 |---|---|
-| `escapePart(text, regex = false)` | for an s part or a `/regex/` address: an unescaped `/` → `\/`, a lone `\` at the end → `\\` (it would escape the closing `/`), newline → `\n` (GNU sed reads `\n` as newline). Escape pairs (`\/`, `\\`, `\.`) stay as typed: the user writes regex syntax. With `regex` (the s pattern, the address pattern) a bracket expression (`bracketEnd`, [regex.md](regex.md)) stays as typed too: `[^/]` must not become `[^\/]`, which also matches a backslash. `a\` → `a\\`, `\/` → `\/`, `x\\/` → `x\\\/` |
+| `escapePart(text, regex = false)` | for an s part or a `/regex/` address: an unescaped `/` → `\/`, a lone `\` at the end → `\\` (it would escape the closing `/`), newline → `\n` (GNU sed reads `\n` as newline). Escape pairs (`\/`, `\\`, `\.`) stay as typed: the user writes regex syntax. With `regex` (the s pattern, the address pattern) a bracket expression (`bracketEnd`, [regex.md](../shared/sed/regex.md)) stays as typed too: `[^/]` must not become `[^\/]`, which also matches a backslash. `a\` → `a\\`, `\/` → `\/`, `x\\/` → `x\\\/` |
 | `escapeChars(text)` | for `y`: doubles `\` first (characters are literal), then `escapePart` |
 | `keepDigits(text)` | keeps only digits |
 | `keepLine(text)` | `keepDigits`, then leading zeros removed (line `0` is a sed error) |

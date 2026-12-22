@@ -41,7 +41,9 @@ export function parseTrace(stream: string): Trace | null {
 		const rest = chunk.slice(nl + 1);
 		const last = t.events[t.events.length - 1];
 		if (r.e === "code") {
-			t.program.push(decodeBytes(rest.replace(/\n+$/, "")));
+			const code = decodeBytes(rest.replace(/\n+$/, ""));
+			// sed prints the replacement of s raw: a newline in it would break the command into rows
+			t.program.push(r.c === "s" ? code.replaceAll("\n", "\\n") : code);
 			t.letters.push(r.c);
 		} else if (r.e === "run") {
 			ran = true;

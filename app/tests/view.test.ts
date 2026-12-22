@@ -44,6 +44,19 @@ describe("programRows", () => {
 		expect(rows[1]).toMatchObject({ kind: "label", name: "a" });
 		expect(rows.at(-1)).toMatchObject({ letter: "b", jump: 1 });
 	});
+	it("describes a command row, with the run's regex dialect", async () => {
+		const r = await rec("sed -E 's/(a)/b/' vstup.txt", "A\n");
+		const row = programRows(r.program, r.letters, r.extended)[0];
+		expect(row.kind === "command" && row.detail?.s?.regex?.[0].kind).toBe("group");
+	});
+	it("numbers the sections a label starts", async () => {
+		const sections = async (cmd: string) => {
+			const r = await rec(`sed '${cmd}' vstup.txt`, "A\n");
+			return programRows(r.program, r.letters).map((row) => row.section);
+		};
+		expect(await sections(":a;N;$!ba;s/x/y/;tx;s/^//;:x")).toEqual([1, 1, 1, 1, 1, 1, 2]);
+		expect(await sections("p;:a;p")).toEqual([0, 1, 1]);
+	});
 	it("finds a label named like a command letter and T with an address", async () => {
 		const r = await rec("sed '/b/b b;/a/T z;p;:b;:z' vstup.txt", "A\n");
 		const rows = programRows(r.program, r.letters);
@@ -58,6 +71,31 @@ describe("toRun", () => {
 		const printed = recording.steps.map((_, i) => toRun(recording, i, [], []).current.printed);
 		// read, p, end of cycle, for each line
 		expect(printed).toEqual(["", "A\n", "A\n", "", "B\n", "B\n"]);
+	});
+	it("tells what an s step replaced, and marks it the step before", async () => {
+		const r = await rec("sed 's/pes/kočka/' vstup.txt", "malý pes\n");
+		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 5, removed: "pes", added: "kočka" });
+		expect(toRun(r, 0, [], []).current.upcoming).toEqual({ at: 5, length: 3 });
+		expect(toRun(r, 1, [], []).current.upcoming).toBeUndefined();
+	});
+	it("marks nothing ahead when the replacement only adds text", async () => {
+		const r = await rec("sed 's/pes/pesík/' vstup.txt", "pes\n");
+		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 3, removed: "", added: "ík" });
+		expect(toRun(r, 0, [], []).current.upcoming).toBeUndefined();
+	});
+	it("marks the leftmost of equal characters, as sed replaces the leftmost match", async () => {
+		const r = await rec("sed 's/l//' vstup.txt", "hello\n");
+		expect(toRun(r, 0, [], []).current.upcoming).toEqual({ at: 2, length: 1 });
+		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 2, removed: "l", added: "" });
+	});
+	it("covers all matches of s///g with one span", async () => {
+		const r = await rec("sed 's/a/b/g' vstup.txt", "a-a\n");
+		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 0, removed: "a-a", added: "b-b" });
+	});
+	it("has no change when s found nothing", async () => {
+		const r = await rec("sed 's/x/y/' vstup.txt", "a\n");
+		expect(toRun(r, 1, [], []).current.change).toBeUndefined();
+		expect(toRun(r, 0, [], []).current.upcoming).toBeUndefined();
 	});
 	it("opens the current cycle and collapses the others", async () => {
 		const r = toRun(await rec("sed '1!G;h;$!d' vstup.txt", "A\nB\nC\n"), 6, [1], []);

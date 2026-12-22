@@ -17,6 +17,29 @@ describe("record", () => {
 		expect(r.recording.program).toEqual(["s/kočka/pes/"]);
 		expect(r.recording.letters).toEqual(["s"]);
 	});
+	it("knows when the regex is extended", async () => {
+		const ext = async (command: string) => {
+			const r = await record(command, v);
+			if (!("sed" in r) || !r.recording) throw new Error("no recording");
+			return r.recording.extended;
+		};
+		expect(await ext("sed -nE 's/(a)/b/p' vstup.txt")).toBe(true);
+		expect(await ext("sed 's/a/b/' vstup.txt")).toBe(false);
+		expect(await ext("sed --regexp-extended p vstup.txt")).toBe(true);
+		expect(await ext("sed -r p vstup.txt")).toBe(true);
+		expect(await ext("sed -e p -e 's/E/r/' vstup.txt")).toBe(false);
+	});
+	it("shows a newline in an s command as \\n", async () => {
+		const r = await record("sed 's/a/x\\ny/' vstup.txt", v);
+		if (!("sed" in r) || !r.recording) throw new Error("no recording");
+		expect(r.recording.program).toEqual(["s/a/x\\ny/"]);
+	});
+	it("puts the command's detail on its steps", async () => {
+		const r = await record("sed 's/kočka/pes/' vstup.txt", v);
+		if (!("sed" in r) || !r.recording) throw new Error("no recording");
+		const step = r.recording.cycles[0].steps.find((s) => s.event.kind === "command");
+		expect(step?.event).toMatchObject({ detail: { s: { replacement: [{ kind: "text", text: "pes" }] } } });
+	});
 	it("refuses a pipe", async () => expect(await record("sed p | sort", v)).toEqual({ refusal: "operator" }));
 	it("has no recording for a bad script", async () => {
 		const r = await record("sed 's/a/b' vstup.txt", v);

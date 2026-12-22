@@ -1,5 +1,6 @@
 // What the debugger components show, computed from a sed run. Pure functions, used by useDebugger.
 import type { Recorded } from "../shared/sed/record";
+import { describeCommand } from "../shared/sed/describe";
 import type { Recording } from "../shared/sed/types";
 import type { Texts } from "../cs";
 import type { ProgramRow, Run, TerminalEntry } from "./types";
@@ -7,19 +8,43 @@ import type { ProgramRow, Run, TerminalEntry } from "./types";
 /** Most steps an expanded cycle lists at once: a loop (b, t) can run thousands of steps in one cycle. Even. */
 export const STEP_WINDOW = 50;
 
+/** What the s step at index i replaced in the pattern space, or null when it is no s step that changed it. */
+function replaced(recording: Recording, i: number) {
+	const st = recording.steps[i];
+	const ok = st?.event.kind === "command" && st.event.command === "s" && !st.event.skipped && st.patternChanged;
+	return ok && i > 0 ? diff(recording.steps[i - 1].pattern, st.pattern) : null;
+}
+
+/**
+ * The one span where two texts differ: common suffix and prefix cut off. With several replacements (s///g) it spans
+ * all of them; a replacement sharing characters with the match shrinks it (s/pes/pesík/ → "" → "ík").
+ */
+function diff(before: string, after: string) {
+	// the suffix first: inside a run of equal characters the span lands leftmost, where sed replaces
+	let q = 0;
+	while (q < before.length && q < after.length && before[before.length - 1 - q] === after[after.length - 1 - q]) q++;
+	let p = 0;
+	while (p < before.length - q && p < after.length - q && before[p] === after[p]) p++;
+	return { at: p, removed: before.slice(p, before.length - q), added: after.slice(p, after.length - q) };
+}
+
 /** The run at step index `step` (0 = first step) as Program, Steps and StepCard show it. Needs at least one step. */
 export function toRun(recording: Recording, step: number, breakpoints: number[], expanded: number[]): Run {
 	const now = recording.steps[step];
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
+	const change = replaced(recording, step);
+	const next = replaced(recording, step + 1);
 	return {
-		program: programRows(recording.program, recording.letters),
+		program: programRows(recording.program, recording.letters, recording.extended),
 		breakpoints,
 		expanded: open,
 		current: {
 			...now,
 			total: recording.steps.length,
 			printed: recording.output.slice(recording.steps[step - 1]?.output ?? 0, now.output),
+			...(change ? { change } : {}),
+			...(next?.removed ? { upcoming: { at: next.at, length: next.removed.length } } : {}),
 		},
 		cycles: recording.cycles.map((c) => {
 			const size = c.steps.length;
@@ -37,13 +62,22 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
  * sed's program as rows: labels apart from commands, commands after a label nested, jumps pointing at their label.
  * A jump's target is matched against the known label names, not parsed, so a regex address like /a b/ is no label.
  */
-export function programRows(program: string[], letters: string[]): ProgramRow[] {
+export function programRows(program: string[], letters: string[], extended = false): ProgramRow[] {
 	// sed indents the commands of a { block, labels too
 	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.trim().slice(1) }] : []));
 	return program.map((code, i): ProgramRow => {
 		const letter = letters[i];
-		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name };
-		const row: ProgramRow = { kind: "command", code, letter, nested: labels.some((l) => l.i < i) };
+		const section = labels.filter((l) => l.i <= i).length;
+		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name, section };
+		const detail = describeCommand(code, letter, extended);
+		const row: ProgramRow = {
+			kind: "command",
+			code,
+			letter,
+			nested: labels.some((l) => l.i < i),
+			section,
+			...(detail ? { detail } : {}),
+		};
 		if ("btT".includes(letter)) {
 			const end = (name: string) => code === `${letter} ${name}` || code.endsWith(` ${letter} ${name}`);
 			row.jump = labels.find((l) => end(l.name))?.i ?? "end";

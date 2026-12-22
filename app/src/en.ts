@@ -181,6 +181,81 @@ export const en: Texts = {
 		expand: (name: string) => `Expand the ${name} panel`,
 	},
 
+	describe: {
+		quote: (text: string) => `"${text}"`,
+		text: (quoted: string) => `the text ${quoted}`,
+		char: (quoted: string) => `the character ${quoted}`,
+		empty: "empty text",
+		any: "any character",
+		newline: "a newline",
+		start: "the line start",
+		end: "the line end",
+		atStart: " at the line start",
+		atEnd: " at the line end",
+		wholeLine: " as the whole line",
+		firstChar: "the first character of the line",
+		lastChar: "the last character of the line",
+		then: ", then ",
+		or: " or ",
+		set: (items: string, negated: boolean) => (negated ? `one character except ${items}` : `one of ${items}`),
+		classes: {
+			digit: "a digit",
+			alpha: "a letter",
+			alnum: "a letter or digit",
+			upper: "an uppercase letter",
+			lower: "a lowercase letter",
+			space: "a whitespace character",
+			blank: "a space or tab",
+			punct: "punctuation",
+			xdigit: "a hex digit",
+			cntrl: "a control character",
+			graph: "a visible character",
+			print: "a printable character",
+		} as Partial<Record<string, string>>,
+		escapes: {
+			"\\b": "a word boundary",
+			"\\B": "a place that is not a word boundary",
+			"\\<": "a word start",
+			"\\>": "a word end",
+			"\\w": "a word character",
+			"\\W": "a non-word character",
+			"\\s": "a whitespace character",
+			"\\S": "a non-whitespace character",
+			"\\`": "the start of the text",
+			"\\'": "the end of the text",
+		} as Partial<Record<string, string>>,
+		repeat: (what: string, min: number, max: number | null) =>
+			max === null
+				? min === 0
+					? `${what} (any number of times, even none)`
+					: min === 1
+						? `${what} (once or more)`
+						: `${what} (at least ${min} times)`
+				: min === 0 && max === 1
+					? `${what} (optional)`
+					: min === max
+						? `${what} (${min} times)`
+						: `${what} (${min} to ${max} times)`,
+		group: (n: number, inner: string) => `group ${n} (${inner})`,
+		backref: (n: number) => `the same as group ${n}`,
+		lastRegex: "a match of the last regex used",
+		subst: (what: string, change: string) => `${what}\nis ${change}`,
+		remove: "deleted",
+		replaceText: (quoted: string) => `replaced with ${quoted}`,
+		replaceParts: (list: string) => `replaced with: ${list}`,
+		plus: " + ",
+		match: "the whole match",
+		groupRef: (n: number) => `group ${n}`,
+		icase: " ignoring case",
+		first: " (first match on the line only)",
+		every: " (every match)",
+		nth: (n: number) => ` (match ${n} only)`,
+		nthOnward: (n: number) => ` (match ${n} and every later one)`,
+		print: ", then the line is printed",
+		address: (what: string, negated: boolean) => (negated ? `On lines without ${what}` : `On lines with ${what}`),
+		translate: (from: string, to: string, pairs: string) => `The characters ${from} become ${to} (${pairs})`,
+	},
+
 	input: {
 		placeholder: "Type the text sed should process.",
 		addFile: "Add file",
@@ -191,6 +266,7 @@ export const en: Texts = {
 	},
 
 	hero: {
+		replaced: "Replaced:",
 		stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
 		cycleOf: (cycle: number, total: number) => `cycle ${cycle} of ${total}`,
 		line: (n: number) => `Line ${n}`,
@@ -230,6 +306,8 @@ export const en: Texts = {
 		hold: "Hold space",
 		changed: "changed",
 		empty: "empty",
+		added: "new text",
+		upcoming: "the next step replaces this",
 	},
 
 	output: {

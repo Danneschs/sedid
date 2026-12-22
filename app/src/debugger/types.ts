@@ -1,5 +1,6 @@
 // What the debugger UI shows. The UI only reads these; useDebugger fills them from a sed run.
 // Texts are not here: the UI composes them from cs.ts / en.ts.
+import type { CommandDetail } from "../shared/sed/describe";
 import type { ShellError } from "../shared/sed/shell";
 import type { SedFile, Snapshot, Step } from "../shared/sed/types";
 
@@ -40,11 +41,20 @@ export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: 
 
 /**
  * One entry of the program as the Program panel shows it, index-aligned with sed's program. nested = a label comes
- * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script.
+ * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script;
+ * section = how many labels come at or before this row (0 = before the first label), for its colour.
  */
 export type ProgramRow =
-	| { kind: "label"; code: string; name: string }
-	| { kind: "command"; code: string; letter: string; nested: boolean; jump?: number | "end" };
+	| { kind: "label"; code: string; name: string; section: number }
+	| {
+			kind: "command";
+			code: string;
+			letter: string;
+			nested: boolean;
+			section: number;
+			jump?: number | "end";
+			detail?: CommandDetail;
+	  };
 
 /** A sed run being stepped through. */
 export type Run = {

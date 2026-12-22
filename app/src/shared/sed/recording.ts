@@ -1,4 +1,5 @@
 import { groups, palette } from "./commands";
+import { describeCommand } from "./describe";
 import type { Trace } from "./trace";
 import type { Cycle, DebugCommand, Recording, SedFile, SourceLine, StepEvent, StepState, StepTag } from "./types";
 
@@ -7,8 +8,11 @@ const known = new Set<string>([...groups.flatMap((g) => palette[g]), "}"]);
 /** Number of lines of a file's text (a missing final newline still ends the last line). */
 const lineCount = (text: string) => (text === "" ? 0 : text.replace(/\n$/, "").split("\n").length);
 
-/** before = the tabs as sed read them; after = files after the run (a file the run changed gets source null). */
-export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]): Recording {
+/**
+ * before = the tabs as sed read them; after = files after the run (a file the run changed gets source null);
+ * extended = the run used -E, which sed's debug output does not show.
+ */
+export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[], extended = false): Recording {
 	const steps: StepState[] = [];
 	const cycles: Cycle[] = [];
 	let output = "";
@@ -25,6 +29,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 			{ lines: lineCount(f.text), changed: after.find((a) => a.name === f.name)?.text !== f.text },
 		]),
 	);
+	const details = trace.program.map((code, i) => describeCommand(code, trace.letters[i], extended));
 	trace.events.forEach((ev, k) => {
 		// A cmd/end record can already name the next file (a `$` check opens it), so only a record that
 		// consumed a line (read, or n/N moving `line`) is trusted; the others inherit the file.
@@ -49,6 +54,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 							command: known.has(letter) ? (letter as DebugCommand) : null,
 							code: trace.program[ev.i],
 							skipped: ev.skip,
+							...(details[ev.i] ? { detail: details[ev.i]! } : {}),
 							// n/N that read a line move `line`; one that did not found no next line and ended the cycle
 							...(executed && (letter === "n" || letter === "N") && ev.line === prev?.line
 								? { noNextLine: ev.out === "" ? ("silent" as const) : ("printed" as const) }
@@ -80,7 +86,12 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 		if (ev.out !== "") tags.push("output");
 		if (ev.e === "cmd" && ev.skip) tags.push("skipped");
 		if (cycles[cycles.length - 1]?.n !== cycle) cycles.push({ n: cycle, steps: [] });
-		cycles[cycles.length - 1].steps.push({ n: state.step, event, tags });
+		cycles[cycles.length - 1].steps.push({
+			n: state.step,
+			event,
+			tags,
+			...(ev.e === "cmd" ? { command: ev.i } : {}),
+		});
 		steps.push(state);
 		prev = ev;
 		prevState = state;
@@ -88,6 +99,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 	return {
 		program: trace.program,
 		letters: trace.letters,
+		extended,
 		steps,
 		cycles,
 		output,

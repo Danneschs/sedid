@@ -1,6 +1,7 @@
 // Data the sed engine and its consumers share. Texts are not here: the UI composes them from cs.ts / en.ts.
 import type { cs } from "../../cs";
 import type { Command } from "./commands";
+import type { CommandDetail } from "./describe";
 
 /** Marker of a step in the step list. */
 export type StepTag = keyof typeof cs.steps.tags;
@@ -25,12 +26,20 @@ export type StepEvent =
 			command: DebugCommand | null;
 			code: string;
 			skipped: boolean;
+			/** What the command does with its arguments (s, y, a regex address), for a sentence; absent when nothing to say. */
+			detail?: CommandDetail;
 			noNextLine?: "printed" | "silent";
 	  }
 	| { kind: "endCycle" };
 
 /** One row of the step list. n counts from 1 over the whole run. */
-export type Step = { n: number; event: StepEvent; tags: StepTag[] };
+export type Step = {
+	n: number;
+	event: StepEvent;
+	tags: StepTag[];
+	/** Index into the program of this step's command (command steps only). */
+	command?: number;
+};
 /** Steps of one sed cycle. */
 export type Cycle = { n: number; steps: Step[] };
 
@@ -52,16 +61,22 @@ export type Snapshot = {
 	holdChanged: boolean;
 	/** What this step printed to the output ("" for none). */
 	printed: string;
+	/** An s step that changed the pattern space: the span at `at` of the previous pattern space it replaced. */
+	change?: { at: number; removed: string; added: string };
+	/** The next step is an s that will replace this span of the current pattern space. */
+	upcoming?: { at: number; length: number };
 };
 
 /** sed state after one step of a recorded run; output = length of Recording.output printed up to and including this step. */
-export type StepState = Omit<Snapshot, "total" | "printed"> & { output: number };
+export type StepState = Omit<Snapshot, "total" | "printed" | "change" | "upcoming"> & { output: number };
 
 /** A whole run: the state after every step, the steps grouped by cycle and the full output. */
 export type Recording = {
 	program: string[];
 	/** The command letter of each program entry (":" for a label), index-aligned with program. */
 	letters: string[];
+	/** The run used extended regexes (-E/-r); sed's debug output does not show it. */
+	extended: boolean;
 	steps: StepState[];
 	cycles: Cycle[];
 	output: string;
