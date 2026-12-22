@@ -51,6 +51,8 @@ Commands are run in the `app/` folder:
 
 © 2026 Daniel Sibolerski, Jan Gabriel Feřstek. SEDid is free software under the GNU General Public License version 3 or later (GPL-3.0-or-later) and comes with no warranty. It contains a modified GNU sed 4.9 (© Free Software Foundation). The licenses of the libraries and fonts and the full GPL text are in the file licenses.txt.
 
+The explanations of commands and regular expressions are based on the [GNU sed manual](https://www.gnu.org/software/sed/manual/).
+
 - Full license text: [LICENSE](LICENSE).
 - On the app's website, in the same folder as the app: `licenses.txt` (licenses of the libraries and fonts, full GPL text) and `source.tar.gz` (source code of the deployed version).
 - Repository: https://github.com/Danneschs/sed-id

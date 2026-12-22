@@ -364,6 +364,7 @@ export const en: Texts = {
 			licenses: "Licenses of libraries and fonts",
 			source: "Source code (source.tar.gz)",
 			repo: "Repository on GitHub",
+			manual: ["The explanations of commands and regular expressions are based on the ", "GNU sed manual", "."],
 		},
 	},
 

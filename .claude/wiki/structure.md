@@ -16,7 +16,7 @@ Repo root files:
 
 | File | What |
 |---|---|
-| `README.md` | English readme (link to the Czech one): description, authors, folders, npm commands (incl. what `build` adds to `dist/`), sed-wasm build, license (the same notice as the About modal + links to `LICENSE`, `licenses.txt` and `source.tar.gz` next to the app, the repo) |
+| `README.md` | English readme (link to the Czech one): description, authors, folders, npm commands (incl. what `build` adds to `dist/`), sed-wasm build, license (the same notice as the About modal, the same sentence that the explanations are based on the GNU sed manual (link) + links to `LICENSE`, `licenses.txt` and `source.tar.gz` next to the app, the repo) |
 | `README.cs.md` | the same readme in Czech (link to the English one) |
 | `LICENSE` | GNU GPL v3 text; the repo is GPL-3.0-or-later (required because `sed.wasm` is GPL GNU sed) |
 | `.gitignore` | the only one in the repo, sections: LaTeX build files (`*.aux`, `*.log`, …), app (`node_modules`, `dist`, `dist-ssr`, `*.local`, `npm-debug.log*`), `/sed-wasm/sed-4.9/`, `/.claude/settings.local.json`, editors/OS (`.vscode/*` except `extensions.json`, `.idea`, `.DS_Store`, `*.sw?`) |

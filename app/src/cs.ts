@@ -474,6 +474,8 @@ export const cs = {
 			licenses: "Licence knihoven a fontů",
 			source: "Zdrojový kód (source.tar.gz)",
 			repo: "Repozitář na GitHubu",
+			/** The source of the explanations: text before the link, the link, the sentence's end. */
+			manual: ["Vysvětlení příkazů a regulárních výrazů vychází z ", "manuálu GNU sedu", "."],
 		},
 	},
 

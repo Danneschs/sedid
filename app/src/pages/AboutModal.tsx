@@ -3,18 +3,20 @@ import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { useTexts } from "../shared/lang";
 
 /**
- * Files the build puts next to the app (postbuild) and the repository, linked from the licence notice. The files
+ * Files the build puts next to the app (postbuild), the repository and the GNU sed manual, linked from the licence notice. The files
  * are relative: under HashRouter the page URL is always the app's folder, wherever it is served.
  */
 const LINKS = {
 	licenses: "licenses.txt",
 	source: "source.tar.gz",
 	repo: "https://github.com/Danneschs/sed-id",
+	manual: "https://www.gnu.org/software/sed/manual/",
 };
 
 /**
  * "O programu" (About) modal, opened by the navbar info icon: what the app is for, the keyboard shortcuts
- * and the licence notice with links to the licenses and the source code (required by the GPL).
+ * and the licence notice with links to the licenses and the source code (required by the GPL), then the source of the
+ * explanations (the GNU sed manual).
  */
 export default function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
 	const t = useTexts();
@@ -37,6 +39,13 @@ export default function AboutModal({ open, onClose }: { open: boolean; onClose: 
 				<ShortcutList items={shortcuts} />
 				<h3>{t.about.license.title}</h3>
 				<p>{t.about.license.text}</p>
+				<p>
+					{t.about.license.manual[0]}
+					<a href={LINKS.manual} target="_blank" rel="noopener">
+						{t.about.license.manual[1]}
+					</a>
+					{t.about.license.manual[2]}
+				</p>
 				<p>
 					<a href={LINKS.licenses}>{t.about.license.licenses}</a>
 					{" · "}
