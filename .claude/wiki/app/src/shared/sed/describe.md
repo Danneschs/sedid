@@ -20,3 +20,9 @@ Turns one program entry, as sed's debug printer wrote it, into data a sentence i
 - Returns `null` when neither `address`, `s` nor `y` was found.
 
 Used by [recording.md](recording.md) (`detail` of command events) and the debugger's `programRows` ([../../debugger/view.md](../../debugger/view.md)); tested by [describe.test](../../../tests/describe.test.md).
+
+## `scriptCode(code): string`
+
+A program entry as sed printed it, turned into the form a script writes: in the regex of a leading `/…/` address (both of a range `addr1,addr2`) and in the regex of an `s` (after the address, `!` and spaces), each printed pair `\\` becomes one `\`; `\/`, `\n` and other escapes stay (a script spells them the same way). Indentation, other addresses, the replacement (printed raw) and the flags are kept. Example: printed `s/^.*[[:digit:]]\\{3\\}x//` → `s/^.*[[:digit:]]\{3\}x//`. Uses the private `addressEnd`, `regexEnd`. Display only: `describeCommand` still gets sed's print.
+
+Used by [recording.md](recording.md) (`code` of command events), the debugger's `programRows` (`code` of command rows) ([../../debugger/view.md](../../debugger/view.md)).

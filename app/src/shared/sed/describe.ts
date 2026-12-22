@@ -93,6 +93,41 @@ export function describeCommand(code: string, letter: string, extended: boolean)
 	return detail.address || detail.s || detail.y ? detail : null;
 }
 
+/**
+ * A program entry as sed printed it, shown as it is written in a script: sed's print doubles every backslash of a
+ * regex (addresses and the s regex), so s/a\\{3\\}// reads s/a\{3\}//. The replacement is printed raw and stays;
+ * so do \/ and \n, which a script spells the same way.
+ */
+export function scriptCode(code: string): string {
+	const regex = (printed: string) => printed.replace(/\\(.)/gs, (m, c: string) => (c === "\\" ? c : m));
+	const indent = code.length - code.trimStart().length;
+	let rest = code.slice(indent);
+	let out = code.slice(0, indent);
+	/** Copies the address at the start of rest, its regex in script form. */
+	const address = () => {
+		const end = addressEnd(rest, 0);
+		if (rest.startsWith("/")) {
+			const close = regexEnd(rest, 1);
+			out += `/${regex(rest.slice(1, close))}${rest.slice(close, end)}`;
+		} else out += rest.slice(0, end);
+		rest = rest.slice(end);
+		return end > 0;
+	};
+	if (address() && rest.startsWith(",")) {
+		out += ",";
+		rest = rest.slice(1);
+		address();
+	}
+	const lead = rest.match(/^!?\s*/)![0];
+	out += lead;
+	rest = rest.slice(lead.length);
+	if (rest.startsWith("s/")) {
+		const close = regexEnd(rest, 2);
+		return `${out}s/${regex(rest.slice(2, close))}${rest.slice(close)}`;
+	}
+	return out + rest;
+}
+
 /** Index just past the address starting at k (a printed regex with its I/M flags, a number, n~m, $, +n, ~n), or k. */
 function addressEnd(code: string, k: number): number {
 	if (code[k] === "/") {

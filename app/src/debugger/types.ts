@@ -40,7 +40,8 @@ export type TerminalEntry = {
 export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: number; hiddenAfter: number };
 
 /**
- * One entry of the program as the Program panel shows it, index-aligned with sed's program. nested = a label comes
+ * One entry of the program as the Program panel shows it, index-aligned with sed's program; a command's code has its
+ * regexes as a script writes them (scriptCode). nested = a label comes
  * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script;
  * section = how many labels come at or before this row (0 = before the first label), for its colour.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeCommand } from "../src/shared/sed/describe";
+import { describeCommand, scriptCode } from "../src/shared/sed/describe";
 import { record } from "../src/shared/sed/record";
 
 // codes as sed's debug printer writes them: a real backslash in a regex doubled, "/" escaped, the replacement raw
@@ -111,5 +111,21 @@ describe("describeCommand", () => {
 		expect(first?.s?.regex).toEqual([text("(ab"), { kind: "repeat", part: text(")"), min: 1, max: null }]);
 		expect(first?.s?.replacement).toEqual([text("["), { kind: "match" }, text("]")]);
 		expect(second).toEqual({ address: { regex: [text("a/b")], negated: true }, y: { from: "x", to: "y" } });
+	});
+});
+
+describe("scriptCode", () => {
+	it("undoubles the backslashes of regexes, keeps the replacement raw", () => {
+		expect(scriptCode("s/^.*[[:digit:]]\\\\{3\\\\}x//")).toBe("s/^.*[[:digit:]]\\{3\\}x//");
+		expect(scriptCode("s/\\\\(a\\\\)/\\1\\\\/g")).toBe("s/\\(a\\)/\\1\\\\/g");
+		expect(scriptCode("/a\\\\.b/I,/c\\/d/! s/\\\\n/x/")).toBe("/a\\.b/I,/c\\/d/! s/\\n/x/");
+		expect(scriptCode("  2 s/a\\nb/c/")).toBe("  2 s/a\\nb/c/");
+		expect(scriptCode("1! G")).toBe("1! G");
+	});
+	it("gives back what was written, for a real sed print", async () => {
+		const script = "s/\\(a\\)\\.b\\\\c\\/d/[\\1]/;/x\\{2\\}/d";
+		const r = await record(`sed '${script}' v`, [{ name: "v", text: "a\n" }]);
+		if (!("sed" in r) || !r.recording) throw new Error("no recording");
+		expect(r.recording.program.map(scriptCode)).toEqual(["s/\\(a\\)\\.b\\\\c\\/d/[\\1]/", "/x\\{2\\}/ d"]);
 	});
 });

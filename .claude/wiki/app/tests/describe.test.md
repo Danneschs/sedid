@@ -20,3 +20,5 @@ Vitest cases for [describeCommand](../src/shared/sed/describe.md). Codes are wri
 - `/pes/I d` → address with `icase: true` (also `/pes/I! d`)
 - ERE `a{,3}` → repeat 0..3; BRE `\+a` → text `+a`; BRE `^*` → start, text `*`; `s/^/> /mg` → `multiline`, `global`
 - `s/a/x\y/` → replacement text `x\y` (a literal backslash kept)
+- `scriptCode`: printed `s/^.*[[:digit:]]\\{3\\}x//` → `s/^.*[[:digit:]]\{3\}x//`; `s/\\(a\\)/\1\\/g` → `s/\(a\)/\1\\/g` (replacement raw); a range `/a\\.b/I,/c\/d/! s/\\n/x/` → both addresses and the s regex undoubled; an indented `2 s/a\nb/c/` and `1! G` unchanged
+- `scriptCode` of real sed's print of `s/\(a\)\.b\\c\/d/[\1]/;/x\{2\}/d` gives back the script (`/x\{2\}/ d` with sed's space)

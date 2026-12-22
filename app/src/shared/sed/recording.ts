@@ -1,5 +1,5 @@
 import { groups, palette } from "./commands";
-import { describeCommand } from "./describe";
+import { describeCommand, scriptCode } from "./describe";
 import type { Trace } from "./trace";
 import type { Cycle, DebugCommand, Recording, SedFile, SourceLine, StepEvent, StepState, StepTag } from "./types";
 
@@ -52,7 +52,7 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 					: {
 							kind: "command",
 							command: known.has(letter) ? (letter as DebugCommand) : null,
-							code: trace.program[ev.i],
+							code: scriptCode(trace.program[ev.i]),
 							skipped: ev.skip,
 							...(details[ev.i] ? { detail: details[ev.i]! } : {}),
 							// n/N that read a line move `line`; one that did not found no next line and ended the cycle

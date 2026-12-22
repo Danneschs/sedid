@@ -1,6 +1,6 @@
 // What the debugger components show, computed from a sed run. Pure functions, used by useDebugger.
 import type { Recorded } from "../shared/sed/record";
-import { describeCommand } from "../shared/sed/describe";
+import { describeCommand, scriptCode } from "../shared/sed/describe";
 import type { Recording } from "../shared/sed/types";
 import type { Texts } from "../cs";
 import type { Outcome, ProgramRow, Run, TerminalEntry } from "./types";
@@ -90,7 +90,7 @@ export function programRows(program: string[], letters: string[], extended = fal
 		const detail = describeCommand(code, letter, extended);
 		const row: ProgramRow = {
 			kind: "command",
-			code,
+			code: scriptCode(code),
 			letter,
 			nested: labels.some((l) => l.i < i),
 			section,

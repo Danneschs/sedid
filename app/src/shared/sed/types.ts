@@ -16,7 +16,8 @@ export type SourceLine = { file: string; line: number };
 export type DebugCommand = Command | "}";
 
 /**
- * What happened in a step. code = the command as sed printed it, e.g. "1!G"; command null = a letter the debugger has
+ * What happened in a step. code = the command as sed printed it, its regexes as a script writes them (scriptCode),
+ * e.g. "1!G"; command null = a letter the debugger has
  * no text for. noNextLine = an executed n/N found no next line, so the cycle ended there, printing or not.
  */
 export type StepEvent =
