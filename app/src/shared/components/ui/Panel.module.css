@@ -65,3 +65,46 @@
 	padding: var(--pad);
 	overflow: auto;
 }
+
+/* The toggle ends the header; its chevron points to the edge the panel collapses towards, back while collapsed */
+.toggle {
+	flex: none;
+	margin-left: auto;
+	margin-right: -6px;
+}
+.meta + .toggle {
+	margin-left: 0;
+}
+.toggle svg {
+	transition: transform 0.25s;
+}
+.start svg,
+.collapsed .end svg {
+	transform: rotate(180deg);
+}
+.collapsed .start svg {
+	transform: none;
+}
+
+/* A collapsed panel is a size container, so it turns into a vertical strip only when it is squeezed into a narrow
+   column; in a full-width column it keeps its header row */
+.collapsed {
+	container-type: inline-size;
+}
+@container (max-width: 80px) {
+	.head {
+		flex-direction: column;
+		height: auto;
+		padding: 10px 0;
+	}
+	.head h2 {
+		writing-mode: vertical-rl;
+	}
+	.meta {
+		display: none;
+	}
+	.toggle {
+		order: -1;
+		margin: 0;
+	}
+}

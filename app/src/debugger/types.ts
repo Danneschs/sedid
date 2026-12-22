@@ -38,10 +38,18 @@ export type TerminalEntry = {
 /** A cycle as the step list shows it: collapsed = no steps; expanded = at most a window of its steps. */
 export type CycleRows = { n: number; size: number; steps: Step[]; hiddenBefore: number; hiddenAfter: number };
 
+/**
+ * One entry of the program as the Program panel shows it, index-aligned with sed's program. nested = a label comes
+ * earlier; jump (b, t, T only) = index of the target label row, or "end" for a jump to the end of the script.
+ */
+export type ProgramRow =
+	| { kind: "label"; code: string; name: string }
+	| { kind: "command"; code: string; letter: string; nested: boolean; jump?: number | "end" };
+
 /** A sed run being stepped through. */
 export type Run = {
-	/** Commands as sed parsed and printed them, by index. */
-	program: string[];
+	/** Commands as sed parsed and printed them, by index, as Program shows them. */
+	program: ProgramRow[];
 	/** Indexes into program with a breakpoint. */
 	breakpoints: number[];
 	/** Cycles shown expanded: the current one plus those expanded by hand. */

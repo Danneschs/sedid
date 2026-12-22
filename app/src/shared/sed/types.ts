@@ -60,6 +60,8 @@ export type StepState = Omit<Snapshot, "total" | "printed"> & { output: number }
 /** A whole run: the state after every step, the steps grouped by cycle and the full output. */
 export type Recording = {
 	program: string[];
+	/** The command letter of each program entry (":" for a label), index-aligned with program. */
+	letters: string[];
 	steps: StepState[];
 	cycles: Cycle[];
 	output: string;

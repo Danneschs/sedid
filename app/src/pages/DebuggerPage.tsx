@@ -39,6 +39,9 @@ function Debugger() {
 	const location = useLocation();
 	const t = useTexts();
 	const [link] = useState(() => sharedLink(location.search));
+	// at most one of Program and Steps is collapsed, so the other always gets the width
+	const [collapsed, setCollapsed] = useState<"program" | "steps" | null>(null);
+	const toggle = (panel: "program" | "steps") => setCollapsed((c) => (c === panel ? null : panel));
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
 	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
 	const d = useDebugger(startFiles, example?.command, example?.log);
@@ -92,13 +95,15 @@ function Debugger() {
 					{run ? (
 						<>
 							<StepCard snapshot={run.current} />
-							<div className={s.pair}>
+							<div className={`${s.pair} ${collapsed ? s[collapsed] : ""}`}>
 								<Program
 									program={run.program}
 									current={run.current.command}
 									breakpoints={run.breakpoints}
 									onToggleBreakpoint={d.onToggleBreakpoint}
 									onPuzzle={() => openPuzzle(command)}
+									collapsed={collapsed === "program"}
+									onToggle={() => toggle("program")}
 								/>
 								<Steps
 									cycles={run.cycles}
@@ -106,6 +111,8 @@ function Debugger() {
 									expanded={run.expanded}
 									onJump={d.controls.onJump}
 									onToggleCycle={d.onToggleCycle}
+									collapsed={collapsed === "steps"}
+									onToggle={() => toggle("steps")}
 								/>
 							</div>
 						</>

@@ -1,6 +1,6 @@
 # src/shared/components/StepExplain.tsx
 
-What a step did, in words. Visual only. Styles: [StepExplain.module.md](StepExplain.module.md). Texts: `cs.hero` and the command name and explanation from `cs.debugCommands` (`}`) or `cs.commands` ([../../cs.md](../../cs.md)).
+What a step did, in words. Visual only. Styles: [StepExplain.module.md](StepExplain.module.md). Texts: `cs.hero` and the command name and explanation via [commandInfo](../commandInfo.md) (`cs.debugCommands` for `}` and `:`, else `cs.commands`) ([../../cs.md](../../cs.md)).
 
 `StepExplain({ event: StepEvent, patternChanged, holdChanged })` ([types](../sed/types.md)):
 

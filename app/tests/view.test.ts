@@ -3,6 +3,7 @@ import { record } from "../src/shared/sed/record";
 import {
 	STEP_WINDOW,
 	entryLines,
+	programRows,
 	steppingEntry,
 	terminalEntry,
 	shareLog,
@@ -19,6 +20,38 @@ async function rec(command: string, text: string) {
 	return r.recording;
 }
 
+describe("programRows", () => {
+	it("splits labels from commands and points jumps at their label", async () => {
+		const r = await rec("sed -E ':a;N;$!ba;s/\\n/ /g;tx;s/^/-/;:x' vstup.txt", "A\nB\n");
+		const rows = programRows(r.program, r.letters);
+		expect(rows).toHaveLength(r.program.length);
+		expect(
+			rows.map((x) => (x.kind === "label" ? `:${x.name}` : `${x.letter}${x.nested ? "+" : ""}${x.jump ?? ""}`)),
+		).toEqual([":a", "N+", "b+0", "s+", "t+6", "s+", ":x"]);
+	});
+	it("sends a jump without a label to the end, even past a regex with a space", async () => {
+		const r = await rec("sed '/a b/b;p' vstup.txt", "A\n");
+		expect(programRows(r.program, r.letters)[0]).toMatchObject({
+			kind: "command",
+			letter: "b",
+			nested: false,
+			jump: "end",
+		});
+	});
+	it("names a label inside a block without sed's indentation", async () => {
+		const r = await rec("sed -n '/x/{:a;p};b a' vstup.txt", "A\n");
+		const rows = programRows(r.program, r.letters);
+		expect(rows[1]).toMatchObject({ kind: "label", name: "a" });
+		expect(rows.at(-1)).toMatchObject({ letter: "b", jump: 1 });
+	});
+	it("finds a label named like a command letter and T with an address", async () => {
+		const r = await rec("sed '/b/b b;/a/T z;p;:b;:z' vstup.txt", "A\n");
+		const rows = programRows(r.program, r.letters);
+		expect(rows[0]).toMatchObject({ jump: 3 });
+		expect(rows[1]).toMatchObject({ letter: "T", jump: 4 });
+	});
+});
+
 describe("toRun", () => {
 	it("gives what the current step printed", async () => {
 		const recording = await rec("sed p vstup.txt", "A\nB\n");
@@ -31,6 +64,7 @@ describe("toRun", () => {
 		expect(r.current).toMatchObject({ step: 7, total: 15, cycle: 2 });
 		expect(r.expanded).toEqual([2]);
 		expect(r.breakpoints).toEqual([1]);
+		expect(r.program[0]).toMatchObject({ kind: "command", code: "1! G" });
 		expect(r.cycles.map((c) => [c.n, c.size, c.steps.length])).toEqual([
 			[1, 5, 0],
 			[2, 5, 5],

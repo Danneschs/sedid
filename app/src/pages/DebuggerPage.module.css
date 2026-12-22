@@ -41,8 +41,21 @@
 	flex: 1;
 	min-height: 0;
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	/* lengths, not fr: only lengths animate between the open and the collapsed columns */
+	grid-template-columns: calc(50% - 8px) calc(50% - 8px);
 	gap: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.pair {
+		transition: grid-template-columns 0.25s ease;
+	}
+}
+/* A collapsed Program or Steps is a strip; the other panel takes the width */
+.pair.program {
+	grid-template-columns: 42px calc(100% - 58px);
+}
+.pair.steps {
+	grid-template-columns: calc(100% - 58px) 42px;
 }
 
 /* Before the first run one card fills the right column */
@@ -75,12 +88,19 @@
 	.right {
 		min-height: auto;
 	}
-	.pair {
+	.pair,
+	.pair.program,
+	.pair.steps {
 		grid-template-columns: 1fr;
 	}
 	.left > *,
 	.right > *,
 	.pair > * {
 		min-height: 320px;
+	}
+	/* a collapsed panel is just its header */
+	.program > :first-child,
+	.steps > :last-child {
+		min-height: auto;
 	}
 }

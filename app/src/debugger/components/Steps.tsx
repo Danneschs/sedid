@@ -15,6 +15,9 @@ type StepsProps = {
 	expanded: number[];
 	onJump?: (step: number) => void;
 	onToggleCycle?: (cycle: number) => void;
+	/** Only the header shows (see Panel). */
+	collapsed?: boolean;
+	onToggle?: () => void;
 };
 
 /**
@@ -22,7 +25,7 @@ type StepsProps = {
  * its window of steps with a line for the steps left out before and after it. When the current step changes,
  * the panel scrolls just enough to show it.
  */
-export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: StepsProps) {
+export function Steps({ cycles, current, expanded, onJump, onToggleCycle, collapsed, onToggle }: StepsProps) {
 	const t = useTexts();
 	const total = cycles.reduce((n, cycle) => n + cycle.size, 0);
 	const list = useRef<HTMLDivElement>(null);
@@ -36,10 +39,10 @@ export function Steps({ cycles, current, expanded, onJump, onToggleCycle }: Step
 		if (top < box.scrollTop) box.scrollTop = top;
 		else if (top + row.offsetHeight > box.scrollTop + box.clientHeight)
 			box.scrollTop = top + row.offsetHeight - box.clientHeight;
-	}, [current]);
+	}, [current, collapsed]); // expanding remounts the list scrolled to the top
 
 	return (
-		<Panel title={t.zones.steps} meta={t.steps.count(total)}>
+		<Panel title={t.zones.steps} meta={t.steps.count(total)} collapsed={collapsed} onToggle={onToggle} side="end">
 			<div ref={list}>
 				{cycles.map((cycle) => {
 					const open = expanded.includes(cycle.n);

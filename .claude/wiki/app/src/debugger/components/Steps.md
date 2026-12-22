@@ -2,8 +2,8 @@
 
 All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md](Steps.module.md). Texts: `cs.zones.steps`, `cs.steps` ([../../cs.md](../../cs.md)).
 
-`Steps({ cycles: CycleRows[], current: number, expanded: number[], onJump?, onToggleCycle? })` (`CycleRows` from [../types.md](../types.md); `Step` from [../../shared/sed/types.md](../../shared/sed/types.md)):
-- [Panel](../../shared/components/ui/Panel.md) titled "Kroky", meta = total step count, the sum of the rows' `size` ("15 kroků").
+`Steps({ cycles: CycleRows[], current: number, expanded: number[], onJump?, onToggleCycle?, collapsed?, onToggle? })` (`CycleRows` from [../types.md](../types.md); `Step` from [../../shared/sed/types.md](../../shared/sed/types.md)):
+- [Panel](../../shared/components/ui/Panel.md) titled "Kroky", meta = total step count, the sum of the rows' `size` ("15 kroků"); `collapsed` and `onToggle` go to the Panel (collapse toggle, `side="end"`: Steps collapses to the right).
 - Per cycle, a header button (`aria-expanded`, `onToggleCycle(n)`):
   - expanded: "Cyklus N";
   - collapsed: "Cyklus N · K kroků" (K = `size`);
@@ -13,6 +13,6 @@ All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md
   - a label (private `Label`): "Načten řádek L", the command's code, or "Konec cyklu";
   - on the right a [Tag](../../shared/components/ui/Tag.md) per step tag: `pattern` blue; `hold`, `output` ("výstup") and `skipped` ("přeskočen") grey.
 - A skipped command step (`event.skipped`) has grey text; the current step has a blue background.
-- The cycles sit in one wrapper `<div>` (ref). An effect on `current` (also on mount) scrolls the Panel body (the wrapper's parent) just enough to show the current step's row (`[aria-current="step"]`): its `scrollTop` moves to the row's top when the row is above, or so the row's bottom meets the bottom edge when it is below; nothing when visible or when there is no such row (its cycle is not in `expanded`). Instant, no smooth scroll. `scrollIntoView` is not used because it also scrolls `overflow: hidden` ancestors and the page.
+- The cycles sit in one wrapper `<div>` (ref). An effect on `current` and `collapsed` (expanding remounts the list scrolled to the top; also on mount) scrolls the Panel body (the wrapper's parent) just enough to show the current step's row (`[aria-current="step"]`): its `scrollTop` moves to the row's top when the row is above, or so the row's bottom meets the bottom edge when it is below; nothing when visible or when there is no such row (its cycle is not in `expanded`). Instant, no smooth scroll. `scrollIntoView` is not used because it also scrolls `overflow: hidden` ancestors and the page.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).

@@ -15,6 +15,7 @@ describe("record", () => {
 		const r = await record("sed 's/kočka/pes/' vstup.txt", v);
 		if (!("sed" in r) || !r.recording) throw new Error("no recording");
 		expect(r.recording.program).toEqual(["s/kočka/pes/"]);
+		expect(r.recording.letters).toEqual(["s"]);
 	});
 	it("refuses a pipe", async () => expect(await record("sed p | sort", v)).toEqual({ refusal: "operator" }));
 	it("has no recording for a bad script", async () => {

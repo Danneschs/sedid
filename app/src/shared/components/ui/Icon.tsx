@@ -27,6 +27,7 @@ const paths = {
 	),
 	stepBack: <path d="M15 6l-6 6 6 6" />,
 	step: <path d="M9 6l6 6-6 6" />,
+	chevron: <path d="M9 6l6 6-6 6" />,
 	skipCycle: (
 		<>
 			<path d="M5 6l6 6-6 6" />

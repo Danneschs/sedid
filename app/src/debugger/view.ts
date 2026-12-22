@@ -2,7 +2,7 @@
 import type { Recorded } from "../shared/sed/record";
 import type { Recording } from "../shared/sed/types";
 import type { Texts } from "../cs";
-import type { Run, TerminalEntry } from "./types";
+import type { ProgramRow, Run, TerminalEntry } from "./types";
 
 /** Most steps an expanded cycle lists at once: a loop (b, t) can run thousands of steps in one cycle. Even. */
 export const STEP_WINDOW = 50;
@@ -13,7 +13,7 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
 	return {
-		program: recording.program,
+		program: programRows(recording.program, recording.letters),
 		breakpoints,
 		expanded: open,
 		current: {
@@ -31,6 +31,25 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 			return { n: c.n, size, steps, hiddenBefore: from, hiddenAfter: size - from - steps.length };
 		}),
 	};
+}
+
+/**
+ * sed's program as rows: labels apart from commands, commands after a label nested, jumps pointing at their label.
+ * A jump's target is matched against the known label names, not parsed, so a regex address like /a b/ is no label.
+ */
+export function programRows(program: string[], letters: string[]): ProgramRow[] {
+	// sed indents the commands of a { block, labels too
+	const labels = program.flatMap((code, i) => (letters[i] === ":" ? [{ i, name: code.trim().slice(1) }] : []));
+	return program.map((code, i): ProgramRow => {
+		const letter = letters[i];
+		if (letter === ":") return { kind: "label", code, name: labels.find((l) => l.i === i)!.name };
+		const row: ProgramRow = { kind: "command", code, letter, nested: labels.some((l) => l.i < i) };
+		if ("btT".includes(letter)) {
+			const end = (name: string) => code === `${letter} ${name}` || code.endsWith(` ${letter} ${name}`);
+			row.jump = labels.find((l) => end(l.name))?.i ?? "end";
+		}
+		return row;
+	});
 }
 
 /** The terminal entry of a command: why it was refused, or sed's output, stderr and a notice for a cut or empty run. */

@@ -85,5 +85,13 @@ export function buildRecording(trace: Trace, before: SedFile[], after: SedFile[]
 		prev = ev;
 		prevState = state;
 	});
-	return { program: trace.program, steps, cycles, output, limit: trace.limit, shell: trace.shell };
+	return {
+		program: trace.program,
+		letters: trace.letters,
+		steps,
+		cycles,
+		output,
+		limit: trace.limit,
+		shell: trace.shell,
+	};
 }
