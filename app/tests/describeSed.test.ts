@@ -40,7 +40,16 @@ const CORPUS: { re: string; ere?: boolean }[] = [
 	{ re: "[[:alpha:]]+[0-9]", ere: true },
 	{ re: "\\(ab", ere: true },
 	{ re: "([^ ]+) ([^ ]+)", ere: true },
+	{ re: "\\w\\+" },
+	{ re: "a\\sb" },
+	{ re: "\\S\\W" },
+	{ re: "^\\w\\{2\\}$" },
+	{ re: "\\w+\\s\\w+", ere: true },
+	{ re: "^\\s*\\S+$", ere: true },
 ];
+
+/** A character each GNU class escape is sure to match; zero-width ones (\b, \<, …) build nothing. */
+const ESCAPES: Record<string, string> = { "\\w": "a", "\\W": "!", "\\s": " ", "\\S": "a" };
 
 /** A character a POSIX class (C locale, ASCII) is sure to contain or not. */
 const CLASSES: Record<string, RegExp> = {
@@ -127,7 +136,7 @@ function sample(parts: RegexPart[], mode: Mode): string | null {
 			case "backref":
 				return groups[p.n] ?? null;
 			case "raw":
-				return null;
+				return ESCAPES[p.text] ?? null;
 		}
 	};
 	return seq(parts);
