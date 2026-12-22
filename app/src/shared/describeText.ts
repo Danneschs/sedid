@@ -3,13 +3,17 @@ import type { Texts } from "../cs";
 import { commandInfo } from "./commandInfo";
 import type { CommandDetail, RegexDesc, RegexPart, ReplPart } from "./sed/describe";
 
+/** Longest regex phrase that stays on one line with what s does with it; a longer one breaks before it. */
+const SUBST_BREAK = 40;
+
 /** Quoted as the reader sees it: a newline and a tab as \n and \t. */
 const quote = (t: Texts, text: string) => t.describe.quote(text.replaceAll("\n", "\\n").replaceAll("\t", "\\t"));
 
 /**
  * One sentence ending with a period for a described command (letter = its command letter): a lead clause for a regex
  * address, then what s or y does; an address alone leads into the command's own explanation. Lines break (\n) after
- * the address and before what s does with the match, so a long regex stays readable.
+ * the address, and before what s does with the match when the regex phrase is long (SUBST_BREAK), so a long regex
+ * stays readable and a short sentence stays one.
  */
 export function describeText(t: Texts, detail: CommandDetail, letter: string): string {
 	const w = t.describe;
@@ -22,7 +26,12 @@ export function describeText(t: Texts, detail: CommandDetail, letter: string): s
 		const anchored =
 			!nth && !multiline && re !== null && (re[0]?.kind === "start" || re[re.length - 1]?.kind === "end");
 		const count = anchored ? "" : nth ? (global ? w.nthOnward(nth) : w.nth(nth)) : global ? w.every : w.first;
-		main = w.subst(regex(t, re), change(t, replacement)) + (icase ? w.icase : "") + count + (print ? w.print : "");
+		const what = regex(t, re);
+		main =
+			w.subst(what, change(t, replacement), what.length > SUBST_BREAK) +
+			(icase ? w.icase : "") +
+			count +
+			(print ? w.print : "");
 	} else if (detail.y) {
 		const { from, to } = detail.y;
 		const pairs = [...from].map((c, i) => `${c}→${[...to][i]}`).join(", ");

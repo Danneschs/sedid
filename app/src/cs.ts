@@ -339,7 +339,8 @@ export const cs = {
 		group: (n: number, inner: string) => `skupina ${n} (${inner})`,
 		backref: (n: number) => `totéž co skupina ${n}`,
 		lastRegex: "shoda posledního použitého vzoru",
-		subst: (what: string, change: string) => `${what}\nse ${change}`,
+		/** broken: the regex phrase is long, what happens to it goes on the next line. */
+		subst: (what: string, change: string, broken: boolean) => `${what}${broken ? "\n" : " "}se ${change}`,
 		remove: "smaže",
 		replaceText: (quoted: string) => `nahradí textem ${quoted}`,
 		replaceParts: (list: string) => `nahradí tímto: ${list}`,
@@ -402,12 +403,14 @@ export const cs = {
 		toEnd: "konec",
 		jump: (target: string) => `Skočí na ${target}`,
 		breakpointKey: "F9",
-		/** What an s did the last time it ran in the current cycle (under its row). */
+		/** What an s did the last time it ran in the current cycle (under its row): a tag, after it `why` for skipped. */
 		outcome: {
-			replaced: "Nahrazeno:",
-			unchanged: "Beze změny",
-			skipped: "Přeskočen: adresa nesedí",
-		} satisfies Record<Outcome["kind"], string>,
+			tags: { replaced: "nahrazeno", unchanged: "beze změny", skipped: "přeskočen" } satisfies Record<
+				Outcome["kind"],
+				string
+			>,
+			skippedWhy: "adresa nesedí",
+		},
 	},
 
 	state: {

@@ -10,18 +10,23 @@ const say = (code: string, letter = "s", extended = false, t = cs) =>
 
 describe("describeText", () => {
 	it("says what a substitution does, and how many matches", () => {
-		expect(say("s/pes/kočka/")).toBe("Text „pes“\nse nahradí textem „kočka“ (jen první výskyt na řádku).");
-		expect(say("s/pes/kočka/g")).toBe("Text „pes“\nse nahradí textem „kočka“ (všechny výskyty).");
+		expect(say("s/pes/kočka/")).toBe("Text „pes“ se nahradí textem „kočka“ (jen první výskyt na řádku).");
+		expect(say("s/pes/kočka/g")).toBe("Text „pes“ se nahradí textem „kočka“ (všechny výskyty).");
 		expect(say("s/pes/kočka/2")).toContain("(jen 2. výskyt)");
 	});
 	it("names the first character and deletion; an anchored regex has one match", () => {
-		expect(say("s/^.//")).toBe("První znak řádku\nse smaže.");
-		expect(say("s/.$//")).toBe("Poslední znak řádku\nse smaže.");
+		expect(say("s/^.//")).toBe("První znak řádku se smaže.");
+		expect(say("s/.$//")).toBe("Poslední znak řádku se smaže.");
+	});
+	it("breaks the line before what s does only after a long regex", () => {
+		expect(say("s/^.*\\n//")).toBe(
+			"Libovolný znak (libovolněkrát, i vůbec), za ním nový řádek na začátku řádku\nse smaže.",
+		);
 	});
 	it("leads with a regex address, negated or not", () => {
 		expect(say("/pes/ d", "d")).toBe(`Na řádcích, kde je text „pes“:\n${cs.commands.d[1]}`);
 		expect(say("/pes/! d", "d")).toMatch(/^Na řádcích, kde není text „pes“:\n/);
-		expect(say("/x/ s/a/b/", "s")).toMatch(/^Na řádcích, kde je znak „x“:\nznak „a“\nse nahradí textem „b“/);
+		expect(say("/x/ s/a/b/", "s")).toMatch(/^Na řádcích, kde je znak „x“:\nznak „a“ se nahradí textem „b“/);
 	});
 	it("lists what y rewrites", () => {
 		expect(say("y/abc/xyz/", "y")).toBe("Znaky „abc“ se přepíšou na „xyz“ (a→x, b→y, c→z).");
@@ -63,7 +68,7 @@ describe("describeText", () => {
 	});
 	it("speaks English too", () => {
 		expect(say("s/pes/kočka/", "s", false, en)).toBe(
-			'The text "pes"\nis replaced with "kočka" (first match on the line only).',
+			'The text "pes" is replaced with "kočka" (first match on the line only).',
 		);
 		expect(say("/pes/! d", "d", false, en)).toMatch(/^On lines without the text "pes":\n/);
 	});

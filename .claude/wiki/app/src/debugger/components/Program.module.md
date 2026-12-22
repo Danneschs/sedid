@@ -15,6 +15,6 @@ Styles for [Program.md](Program.md). Tokens: [../../theme.md](../../theme.md).
 | `.code` | `pre` inheriting the font, `pre-wrap`, `overflow-wrap: anywhere`; hanging indent (`padding-left: 2ch; text-indent: -2ch`) so a wrapped command continues indented |
 | `.nested` | 14px left margin (commands after a label) |
 | `.detail` | spans the code and jump columns (`grid-column: 2 / -1`), margin `-2px 0 4px`, 8px right padding, `--graphite`, `12.5px/1.45 --font-ui`, `white-space: pre-line`, `overflow-wrap: anywhere` |
-| `.outcome` | its `code` in `--font-mono`; `.now .outcome` in `--ink` (otherwise `--graphite` from `.detail`) |
+| `.outcome` | flex row, wraps, baseline-aligned, gap `2px 8px`, 2px top margin, `white-space: normal` (tag and texts in the `.detail` font); `.now .outcome` in `--ink` (otherwise `--graphite` from `.detail`) |
 | `.jump` | jump marker: 0 8px padding, `--sec` of the target (else `--graphite`), 12px, no wrap |
 | `.sec1`–`.sec4` | `--sec` = `--sec-1`…`--sec-4` ([theme](../../theme.md)) |

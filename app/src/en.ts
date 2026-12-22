@@ -240,7 +240,7 @@ export const en: Texts = {
 		group: (n: number, inner: string) => `group ${n} (${inner})`,
 		backref: (n: number) => `the same as group ${n}`,
 		lastRegex: "a match of the last regex used",
-		subst: (what: string, change: string) => `${what}\nis ${change}`,
+		subst: (what: string, change: string, broken: boolean) => `${what}${broken ? "\n" : " "}is ${change}`,
 		remove: "deleted",
 		replaceText: (quoted: string) => `replaced with ${quoted}`,
 		replaceParts: (list: string) => `replaced with: ${list}`,
@@ -301,9 +301,8 @@ export const en: Texts = {
 		jump: (target: string) => `Jumps to ${target}`,
 		breakpointKey: "F9",
 		outcome: {
-			replaced: "Replaced:",
-			unchanged: "No change",
-			skipped: "Skipped: the address does not match",
+			tags: { replaced: "replaced", unchanged: "no change", skipped: "skipped" },
+			skippedWhy: "the address does not match",
 		},
 	},
 

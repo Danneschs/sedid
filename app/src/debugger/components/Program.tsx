@@ -5,6 +5,7 @@ import { commandInfo } from "../../shared/commandInfo";
 import { describeText } from "../../shared/describeText";
 import { NewlineText } from "../../shared/components/ui/NewlineText";
 import { Panel } from "../../shared/components/ui/Panel";
+import { Tag } from "../../shared/components/ui/Tag";
 import type { Outcome, ProgramRow } from "../types";
 import type { Texts } from "../../cs";
 import s from "./Program.module.css";
@@ -135,17 +136,22 @@ export function Program({
 	);
 }
 
-/** An s outcome in words; a replacement with its old and new text (newlines as ↵). */
+/**
+ * An s outcome: a grey tag, so it reads apart from the description (a blue one would vanish on the current row's
+ * blue background), then for a replacement its old and new text (newlines as ↵), for a skip why.
+ */
 function OutcomeText({ outcome }: { outcome: Outcome }) {
 	const t = useTexts();
-	if (outcome.kind !== "replaced") return t.program.outcome[outcome.kind];
 	return (
 		<>
-			{t.program.outcome.replaced}{" "}
-			<code>
-				<NewlineText inline text={t.describe.quote(outcome.removed)} /> →{" "}
-				<NewlineText inline text={t.describe.quote(outcome.added)} />
-			</code>
+			<Tag>{t.program.outcome.tags[outcome.kind]}</Tag>
+			{outcome.kind === "replaced" && (
+				<span>
+					<NewlineText inline text={t.describe.quote(outcome.removed)} /> →{" "}
+					<NewlineText inline text={t.describe.quote(outcome.added)} />
+				</span>
+			)}
+			{outcome.kind === "skipped" && <span>{t.program.outcome.skippedWhy}</span>}
 		</>
 	);
 }

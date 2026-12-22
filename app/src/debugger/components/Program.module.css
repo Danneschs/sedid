@@ -101,9 +101,15 @@
 	white-space: pre-line;
 	overflow-wrap: anywhere;
 }
-/* What an s did in this cycle: grey like the description, in ink on the current row */
-.outcome code {
-	font-family: var(--font-mono);
+/* What an s did in this cycle: a tag and its texts in the description's font, set apart from the sentence above;
+   in ink on the current row */
+.outcome {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 8px;
+	margin-top: 2px;
+	white-space: normal;
 }
 .now .outcome {
 	color: var(--ink);
