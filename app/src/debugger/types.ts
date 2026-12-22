@@ -2,7 +2,7 @@
 // Texts are not here: the UI composes them from cs.ts / en.ts.
 import type { CommandDetail } from "../shared/sed/describe";
 import type { ShellError } from "../shared/sed/shell";
-import type { SedFile, Snapshot, Step } from "../shared/sed/types";
+import type { SedFile, Snapshot, SourceLine, Step } from "../shared/sed/types";
 
 /** Why a file name was refused: blank, not a plain name in /work (slash, "." or ".."), or used by another tab. Texts in cs.files.nameErrors. */
 export type FileNameError = "empty" | "slash" | "taken";
@@ -56,6 +56,14 @@ export type ProgramRow =
 			detail?: CommandDetail;
 	  };
 
+/**
+ * What an s command did the last time it ran in the current cycle: replaced = the span of the pattern space it changed
+ * (one span over all matches of s///g); unchanged = it ran and the pattern space stayed the same (no match, or s/a/a/);
+ * skipped = its address did not match.
+ */
+export type Outcome =
+	{ kind: "replaced"; removed: string; added: string } | { kind: "unchanged" } | { kind: "skipped" };
+
 /** A sed run being stepped through. */
 export type Run = {
 	/** Commands as sed parsed and printed them, by index, as Program shows them. */
@@ -67,6 +75,10 @@ export type Run = {
 	/** Step list rows: collapsed cycles have no steps, expanded ones a window of them. */
 	cycles: CycleRows[];
 	current: Snapshot;
+	/** By program index, for the s commands that ran in the current cycle up to the current step. */
+	outcomes: Record<number, Outcome>;
+	/** The line sed read at the start of the current cycle; null when the cycle began without a read (after D). */
+	readLine: { text: string; source: SourceLine | null } | null;
 };
 
 /** Everything the debugger page shows. */

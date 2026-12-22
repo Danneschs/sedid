@@ -1,16 +1,23 @@
 import { useTexts } from "../../shared/lang";
 import { StepExplain } from "../../shared/components/StepExplain";
-import type { Snapshot } from "../../shared/sed/types";
+import type { Snapshot, SourceLine } from "../../shared/sed/types";
 import { NewlineText } from "../../shared/components/ui/NewlineText";
 import { Panel } from "../../shared/components/ui/Panel";
 import { Tag } from "../../shared/components/ui/Tag";
 import s from "./StepCard.module.css";
 
 /**
- * The current step: where sed is, what the step did in words (briefly: Program says what a regex command does and
+ * The current step: where sed is (and, when given, the line the cycle read), what the step did in words (briefly: Program says what a regex command does and
  * replaced) and printed, and pattern and hold space after it.
  */
-export function StepCard({ snapshot }: { snapshot: Snapshot }) {
+export function StepCard({
+	snapshot,
+	readLine,
+}: {
+	snapshot: Snapshot;
+	/** The line the cycle read, shown under the position (the debugger passes it while the files panel is collapsed). */
+	readLine?: { text: string; source: SourceLine | null } | null;
+}) {
 	const t = useTexts();
 	const { step, total, cycle, line, pattern, hold, patternChanged, holdChanged, printed } = snapshot;
 	return (
@@ -18,6 +25,14 @@ export function StepCard({ snapshot }: { snapshot: Snapshot }) {
 			<p className={s.where}>
 				{[t.hero.stepOf(step, total), t.steps.cycle(cycle), t.hero.line(line)].join(" · ")}
 			</p>
+			{readLine && (
+				<p className={s.readLine}>
+					{t.hero.readLine(readLine.source && `${readLine.source.file}:${readLine.source.line}`)}{" "}
+					<code className={s.output}>
+						<NewlineText inline text={t.describe.quote(readLine.text)} />
+					</code>
+				</p>
+			)}
 			<StepExplain brief event={snapshot.event} patternChanged={patternChanged} holdChanged={holdChanged} />
 			{printed && (
 				<p className={s.printed}>

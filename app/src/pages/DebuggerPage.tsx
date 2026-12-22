@@ -107,12 +107,12 @@ function Debugger() {
 				<div className={s.right}>
 					{run ? (
 						<>
-							<StepCard snapshot={run.current} />
+							<StepCard snapshot={run.current} readLine={left.files ? run.readLine : null} />
 							<div className={`${s.pair} ${collapsed ? s[collapsed] : ""}`}>
 								<Program
 									program={run.program}
 									current={run.current.command}
-									change={run.current.change}
+									outcomes={run.outcomes}
 									breakpoints={run.breakpoints}
 									onToggleBreakpoint={d.onToggleBreakpoint}
 									onPuzzle={() => openPuzzle(command)}

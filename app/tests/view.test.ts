@@ -74,23 +74,39 @@ describe("toRun", () => {
 	});
 	it("tells what an s step replaced", async () => {
 		const r = await rec("sed 's/pes/kočka/' vstup.txt", "malý pes\n");
-		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 5, removed: "pes", added: "kočka" });
+		expect(toRun(r, 1, [], []).outcomes).toEqual({ 0: { kind: "replaced", removed: "pes", added: "kočka" } });
 	});
 	it("tells an s that only adds text", async () => {
 		const r = await rec("sed 's/pes/pesík/' vstup.txt", "pes\n");
-		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 3, removed: "", added: "ík" });
+		expect(toRun(r, 1, [], []).outcomes[0]).toEqual({ kind: "replaced", removed: "", added: "ík" });
 	});
-	it("puts the span at the leftmost of equal characters, as sed replaces the leftmost match", async () => {
-		const r = await rec("sed 's/l//' vstup.txt", "hello\n");
-		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 2, removed: "l", added: "" });
+	it("tells a one-character replacement among equal characters", async () => {
+		const r = await rec("sed 's/l/L/' vstup.txt", "hello\n");
+		expect(toRun(r, 1, [], []).outcomes[0]).toEqual({ kind: "replaced", removed: "l", added: "L" });
+		expect(toRun(r, 1, [], []).current.pattern).toBe("heLlo");
 	});
 	it("covers all matches of s///g with one span", async () => {
 		const r = await rec("sed 's/a/b/g' vstup.txt", "a-a\n");
-		expect(toRun(r, 1, [], []).current.change).toEqual({ at: 0, removed: "a-a", added: "b-b" });
+		expect(toRun(r, 1, [], []).outcomes[0]).toEqual({ kind: "replaced", removed: "a-a", added: "b-b" });
 	});
-	it("has no change when s found nothing", async () => {
-		const r = await rec("sed 's/x/y/' vstup.txt", "a\n");
-		expect(toRun(r, 1, [], []).current.change).toBeUndefined();
+	it("tells an s that changed nothing and one whose address did not match", async () => {
+		const r = await rec("sed 's/x/y/;/z/s/a/b/' vstup.txt", "a\n");
+		expect(toRun(r, 2, [], []).outcomes).toEqual({ 0: { kind: "unchanged" }, 1: { kind: "skipped" } });
+	});
+	it("keeps the outcomes of the current cycle only, before the s runs nothing", async () => {
+		const r = await rec("sed 's/a/b/' vstup.txt", "a\nc\n");
+		// read 1, s, end, read 2, s, end
+		expect(toRun(r, 0, [], []).outcomes).toEqual({});
+		expect(toRun(r, 2, [], []).outcomes[0]).toMatchObject({ kind: "replaced" });
+		expect(toRun(r, 3, [], []).outcomes).toEqual({});
+		expect(toRun(r, 4, [], []).outcomes[0]).toEqual({ kind: "unchanged" });
+	});
+	it("tells the line the cycle read, none when D starts the cycle", async () => {
+		const r = await rec("sed 's/a/b/' vstup.txt", "a\nc\n");
+		expect(toRun(r, 4, [], []).readLine).toEqual({ text: "c", source: { file: "vstup.txt", line: 2 } });
+		const d = await rec("sed '$!N;P;D' vstup.txt", "A\nB\n");
+		const second = d.steps.findIndex((s) => s.cycle === 2);
+		expect(toRun(d, second, [], []).readLine).toBeNull();
 	});
 	it("opens the current cycle and collapses the others", async () => {
 		const r = toRun(await rec("sed '1!G;h;$!d' vstup.txt", "A\nB\nC\n"), 6, [1], []);

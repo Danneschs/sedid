@@ -101,11 +101,12 @@
 	white-space: pre-line;
 	overflow-wrap: anywhere;
 }
-.replaced {
-	color: var(--ink);
-}
-.replaced code {
+/* What an s did in this cycle: grey like the description, in ink on the current row */
+.outcome code {
 	font-family: var(--font-mono);
+}
+.now .outcome {
+	color: var(--ink);
 }
 
 .jump {

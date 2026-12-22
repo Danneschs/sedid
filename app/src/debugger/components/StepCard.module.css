@@ -4,6 +4,16 @@
 	font-size: 12.5px;
 }
 
+.readLine {
+	margin: -2px 0 6px;
+	color: var(--graphite);
+	font-size: 12.5px;
+}
+.readLine code {
+	color: var(--ink);
+	font-size: 13px;
+}
+
 .spaces {
 	display: grid;
 	grid-template-columns: 1fr 1fr;

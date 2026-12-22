@@ -3,16 +3,35 @@ import type { Recorded } from "../shared/sed/record";
 import { describeCommand } from "../shared/sed/describe";
 import type { Recording } from "../shared/sed/types";
 import type { Texts } from "../cs";
-import type { ProgramRow, Run, TerminalEntry } from "./types";
+import type { Outcome, ProgramRow, Run, TerminalEntry } from "./types";
 
 /** Most steps an expanded cycle lists at once: a loop (b, t) can run thousands of steps in one cycle. Even. */
 export const STEP_WINDOW = 50;
 
-/** What the s step at index i replaced in the pattern space, or null when it is no s step that changed it. */
-function replaced(recording: Recording, i: number) {
+/** What the s step at index i did, or null when it is no s step. */
+function outcome(recording: Recording, i: number): Outcome | null {
 	const st = recording.steps[i];
-	const ok = st?.event.kind === "command" && st.event.command === "s" && !st.event.skipped && st.patternChanged;
-	return ok && i > 0 ? diff(recording.steps[i - 1].pattern, st.pattern) : null;
+	if (st.event.kind !== "command" || st.event.command !== "s") return null;
+	if (st.event.skipped) return { kind: "skipped" };
+	if (!st.patternChanged || i === 0) return { kind: "unchanged" };
+	const { removed, added } = diff(recording.steps[i - 1].pattern, st.pattern);
+	return { kind: "replaced", removed, added };
+}
+
+/** The outcomes of the s commands in the cycle of step index `step`, from its first step up to `step`; the latest wins. */
+function cycleOutcomes(recording: Recording, step: number) {
+	const { cycle } = recording.steps[step];
+	let first = step;
+	while (first > 0 && recording.steps[first - 1].cycle === cycle) first--;
+	const outcomes: Record<number, Outcome> = {};
+	for (let i = first; i <= step; i++) {
+		const o = outcome(recording, i);
+		const index = recording.steps[i].command;
+		if (o && index !== undefined) outcomes[index] = o;
+	}
+	const start = recording.steps[first];
+	const readLine = start.event.kind === "read" ? { text: start.pattern, source: start.source } : null;
+	return { outcomes, readLine };
 }
 
 /**
@@ -33,7 +52,7 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 	const now = recording.steps[step];
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
-	const change = replaced(recording, step);
+	const { outcomes, readLine } = cycleOutcomes(recording, step);
 	return {
 		program: programRows(recording.program, recording.letters, recording.extended),
 		breakpoints,
@@ -42,8 +61,9 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 			...now,
 			total: recording.steps.length,
 			printed: recording.output.slice(recording.steps[step - 1]?.output ?? 0, now.output),
-			...(change ? { change } : {}),
 		},
+		outcomes,
+		readLine,
 		cycles: recording.cycles.map((c) => {
 			const size = c.steps.length;
 			if (!open.includes(c.n)) return { n: c.n, size, steps: [], hiddenBefore: 0, hiddenAfter: 0 };
