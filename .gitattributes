@@ -1,0 +1,2 @@
+# git archive (source.tar.gz, GitHub source downloads) writes the version into this file; see app/vite.config.ts
+app/version.txt export-subst

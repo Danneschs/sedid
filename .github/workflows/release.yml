@@ -12,7 +12,10 @@ jobs:
       contents: write
 
     steps:
+      # all history and tags: the build names its version with git describe (app/vite.config.ts)
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
 
       # Frontend
       - name: Setup Node.js

@@ -1,6 +1,7 @@
 import { ShortcutList } from "../shared/components/ui/ShortcutList";
 import { Sheet, SheetCard } from "../shared/components/ui/Sheet";
 import { useTexts } from "../shared/lang";
+import { APP_VERSION } from "../shared/version";
 
 /**
  * Files the build puts next to the app (postbuild), the repository and the GNU sed manual, linked from the licence notice. The files
@@ -14,7 +15,8 @@ const LINKS = {
 };
 
 /**
- * "O programu" (About) modal, opened by the navbar info icon: what the app is for, the keyboard shortcuts
+ * "O programu" (About) modal, opened by the navbar info icon: what the app is for, which version runs (a release
+ * links to its page on GitHub), the keyboard shortcuts
  * and the licence notice with links to the licenses and the source code (required by the GPL), then the source of the
  * explanations (the GNU sed manual).
  */
@@ -35,6 +37,23 @@ export default function AboutModal({ open, onClose }: { open: boolean; onClose: 
 				{t.about.text.map((p) => (
 					<p key={p}>{p}</p>
 				))}
+				<p>
+					{APP_VERSION.tag ? (
+						<a href={`${LINKS.repo}/releases/tag/${APP_VERSION.tag}`} target="_blank" rel="noopener">
+							{t.about.version.official(APP_VERSION.tag)}
+						</a>
+					) : (
+						<>
+							{t.about.version.dev}
+							{APP_VERSION.describe && (
+								<>
+									{" · "}
+									<code>{APP_VERSION.describe}</code>
+								</>
+							)}
+						</>
+					)}
+				</p>
 				<h3>{t.about.shortcuts}</h3>
 				<ShortcutList items={shortcuts} />
 				<h3>{t.about.license.title}</h3>

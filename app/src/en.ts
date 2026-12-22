@@ -353,6 +353,10 @@ export const en: Texts = {
 			"Inside runs the real GNU sed 4.9 compiled to WebAssembly. Scripts, inputs and files never leave the browser.",
 			"Semester project for the course Formal Languages and Compilers.",
 		],
+		version: {
+			official: (tag: string) => `Version ${tag}`,
+			dev: "Development build (unofficial)",
+		},
 		shortcuts: "Keyboard shortcuts",
 		toggleBreakpoint: "Breakpoint on the current program line",
 		closeWindow: "Close the window",

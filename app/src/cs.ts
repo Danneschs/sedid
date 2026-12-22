@@ -462,6 +462,11 @@ export const cs = {
 			"Uvnitř běží skutečný GNU sed 4.9 přeložený do WebAssembly. Skripty, vstupy ani soubory neopouští prohlížeč.",
 			"Semestrální práce z předmětu Formální jazyky a překladače.",
 		],
+		/** Which build runs: official = a release tag, dev = anything else (git's name of the code follows). */
+		version: {
+			official: (tag: string) => `Verze ${tag}`,
+			dev: "Vývojová verze (neoficiální)",
+		},
 		shortcuts: "Klávesové zkratky",
 		toggleBreakpoint: "Breakpoint na aktuálním řádku programu",
 		closeWindow: "Zavřít okno",
