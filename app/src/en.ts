@@ -118,6 +118,7 @@ export const en: Texts = {
 	},
 
 	files: {
+		title: "Input files",
 		label: "Files",
 		add: "File",
 		open: "Open",
@@ -306,8 +307,6 @@ export const en: Texts = {
 		hold: "Hold space",
 		changed: "changed",
 		empty: "empty",
-		added: "new text",
-		upcoming: "the next step replaces this",
 	},
 
 	output: {

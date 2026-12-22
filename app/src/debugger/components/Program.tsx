@@ -3,6 +3,7 @@ import { useTexts } from "../../shared/lang";
 import { PuzzleButton } from "../../shared/components/PuzzleButton";
 import { commandInfo } from "../../shared/commandInfo";
 import { describeText } from "../../shared/describeText";
+import { NewlineText } from "../../shared/components/ui/NewlineText";
 import { Panel } from "../../shared/components/ui/Panel";
 import type { ProgramRow } from "../types";
 import type { Texts } from "../../cs";
@@ -13,6 +14,8 @@ type ProgramProps = {
 	program: ProgramRow[];
 	/** Index of the current command, if the current step is a command. */
 	current?: number;
+	/** What the current step's s replaced; shown under the current row. */
+	change?: { removed: string; added: string };
 	/** Indexes with a breakpoint. */
 	breakpoints: number[];
 	onToggleBreakpoint?: (index: number) => void;
@@ -25,12 +28,15 @@ type ProgramProps = {
 
 /**
  * The program as sed parsed it: labels as headings with their commands indented under them, one command per row with
- * a breakpoint toggle and its explanation as a tooltip. A jump shows its target; the target label lights up while the
- * jump is hovered, focused or current. Breakpoints belong to commands, not to script lines: 1!G;h;$!d is three.
+ * a breakpoint toggle and its name and effect as a tooltip. A command with a regex (s, y, a regex address) says under
+ * its code what it does with its arguments; the current s row also shows what it replaced. A jump shows its target;
+ * the target label lights up while the jump is hovered, focused or current. Breakpoints belong to commands, not to
+ * script lines: 1!G;h;$!d is three.
  */
 export function Program({
 	program,
 	current,
+	change,
 	breakpoints,
 	onToggleBreakpoint,
 	onPuzzle,
@@ -110,6 +116,20 @@ export function Program({
 									↩ {target}
 								</span>
 							)}
+							{row.detail && (
+								<p className={`${s.detail} ${row.nested ? s.nested : ""}`}>
+									{describeText(t, row.detail, row.letter)}
+								</p>
+							)}
+							{i === current && change && (
+								<p className={`${s.detail} ${s.replaced} ${row.nested ? s.nested : ""}`}>
+									{t.hero.replaced}{" "}
+									<code>
+										<NewlineText inline text={t.describe.quote(change.removed)} /> →{" "}
+										<NewlineText inline text={t.describe.quote(change.added)} />
+									</code>
+								</p>
+							)}
 						</li>
 					);
 				})}
@@ -124,12 +144,8 @@ const labelName = (program: ProgramRow[], i: number) => {
 	return row.kind === "label" ? row.name : "";
 };
 
-/** Tooltip of a command row: its name, then what it does with its own arguments, or its general effect. */
-const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => {
-	const info = commandInfo(t, row.letter);
-	if (!info) return row.detail && describeText(t, row.detail, row.letter);
-	return `${info[0]}: ${row.detail ? describeText(t, row.detail, row.letter) : info[1]}`;
-};
+/** Tooltip of a command row: its name and general effect (what it does with its arguments is shown in the row). */
+const rowTitle = (t: Texts, row: Extract<ProgramRow, { kind: "command" }>) => commandInfo(t, row.letter)?.join(": ");
 
 /** Class of a section's colour; none before the first label. */
 const sec = (section: number) => (section ? s[`sec${((section - 1) % 4) + 1}`] : "");

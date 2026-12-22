@@ -34,7 +34,6 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 	// the current cycle is always open
 	const open = expanded.includes(now.cycle) ? expanded : [...expanded, now.cycle];
 	const change = replaced(recording, step);
-	const next = replaced(recording, step + 1);
 	return {
 		program: programRows(recording.program, recording.letters, recording.extended),
 		breakpoints,
@@ -44,7 +43,6 @@ export function toRun(recording: Recording, step: number, breakpoints: number[],
 			total: recording.steps.length,
 			printed: recording.output.slice(recording.steps[step - 1]?.output ?? 0, now.output),
 			...(change ? { change } : {}),
-			...(next?.removed ? { upcoming: { at: next.at, length: next.removed.length } } : {}),
 		},
 		cycles: recording.cycles.map((c) => {
 			const size = c.steps.length;

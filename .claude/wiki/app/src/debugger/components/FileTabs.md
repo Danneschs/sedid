@@ -2,9 +2,9 @@
 
 Virtual files of the debugger in tabs, with an editor. Visual only: changes go out through `onX`; the only local state is the open rename field. Styles: [FileTabs.module.md](FileTabs.module.md). Texts: `cs.files` (incl. `rename`, `errors`), `cs.files.open`, `cs.input.addFile`, `cs.input.openFile`, `cs.input.removeFile`, `cs.input.placeholder`, `cs.input.noFiles` ([../../cs.md](../../cs.md)).
 
-`FileTabs({ files: SedFile[], active: string, highlight: SourceLine | null, onSelect?, onChange?, onAdd?, onRemove?, onRename?, onOpen? })` ([../../shared/sed/types.md](../../shared/sed/types.md)):
+`FileTabs({ files: SedFile[], active: string, highlight: SourceLine | null, onSelect?, onChange?, onAdd?, onRemove?, onRename?, onOpen?, collapsed?, onToggle? })` ([../../shared/sed/types.md](../../shared/sed/types.md)):
 - Shown file: the one named `active`, else the first; none when `files` is `[]`.
-- [Panel](../../shared/components/ui/Panel.md) without title, `--pad: 0`.
+- [Panel](../../shared/components/ui/Panel.md) titled `cs.files.title` "Vstupní soubory", `--pad: 0`; `collapsed`, `onToggle` go to the Panel (collapse toggle; collapsed = only the header, no tabs or editor).
 - Tab row (`role="tablist"`, label "Soubory"):
   - per file a `.tab` wrapper holding:
     - a `role="tab"` button with the name (`aria-selected`): click → `onSelect(name)`; double click, or a plain Enter (no Ctrl, Meta or Alt; its default click is prevented), opens the rename field in its place; Ctrl+Enter is left alone, so the window shortcut runs sed;

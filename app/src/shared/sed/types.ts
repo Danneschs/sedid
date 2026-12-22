@@ -63,12 +63,10 @@ export type Snapshot = {
 	printed: string;
 	/** An s step that changed the pattern space: the span at `at` of the previous pattern space it replaced. */
 	change?: { at: number; removed: string; added: string };
-	/** The next step is an s that will replace this span of the current pattern space. */
-	upcoming?: { at: number; length: number };
 };
 
 /** sed state after one step of a recorded run; output = length of Recording.output printed up to and including this step. */
-export type StepState = Omit<Snapshot, "total" | "printed" | "change" | "upcoming"> & { output: number };
+export type StepState = Omit<Snapshot, "total" | "printed" | "change"> & { output: number };
 
 /** A whole run: the state after every step, the steps grouped by cycle and the full output. */
 export type Recording = {

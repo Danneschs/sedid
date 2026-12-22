@@ -10,9 +10,14 @@
 	flex: 1;
 	min-height: 0;
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	/* lengths, not fr: only lengths animate between the open and the collapsed left column */
+	grid-template-columns: calc(50% - 8px) calc(50% - 8px);
 	gap: 16px;
 	padding: 16px var(--gap-window) 20px;
+}
+/* Terminal and files both collapsed: the left column is a strip, the right one takes the width */
+.body.narrowLeft {
+	grid-template-columns: 42px calc(100% - 58px);
 }
 
 .left,
@@ -31,6 +36,11 @@
 .left > :nth-child(2) {
 	flex: 1 1 0;
 }
+/* One of them collapsed: it is just its header, the other takes the height (both collapsed stay strips) */
+.noTerminal > :nth-child(1),
+.noFiles > :nth-child(2) {
+	flex: none;
+}
 
 /* Right: the notice and the current step at their own height, program and steps share the rest */
 .right > * {
@@ -46,6 +56,7 @@
 	gap: 16px;
 }
 @media (prefers-reduced-motion: no-preference) {
+	.body,
 	.pair {
 		transition: grid-template-columns 0.25s ease;
 	}
@@ -79,7 +90,8 @@
 
 /* Narrow window: one column that scrolls under the control bar instead of the panels squeezing */
 @media (max-width: 1000px) {
-	.body {
+	.body,
+	.body.narrowLeft {
 		overflow: auto;
 		grid-template-columns: 1fr;
 	}
@@ -99,6 +111,9 @@
 		min-height: 320px;
 	}
 	/* a collapsed panel is just its header */
+	.noTerminal > :nth-child(1),
+	.noFiles > :nth-child(2),
+	.strip > *,
 	.program > :first-child,
 	.steps > :last-child {
 		min-height: auto;

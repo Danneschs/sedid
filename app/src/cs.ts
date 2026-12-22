@@ -209,6 +209,8 @@ export const cs = {
 	},
 
 	files: {
+		/** Title of the files panel. */
+		title: "Vstupní soubory",
 		label: "Soubory",
 		add: "Soubor",
 		open: "Otevřít",
@@ -406,9 +408,6 @@ export const cs = {
 		hold: "Hold space",
 		changed: "změněno",
 		empty: "prázdný",
-		/** Legends of the marks in the pattern space. */
-		added: "nový text",
-		upcoming: "tohle nahradí další krok",
 	},
 
 	output: {

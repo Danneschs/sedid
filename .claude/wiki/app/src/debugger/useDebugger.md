@@ -2,7 +2,7 @@
 
 The debugger's state and logic: runs terminal commands through sed ([record](../shared/sed/record.md)), holds the files, the terminal and the run being stepped. Used only by [../pages/DebuggerPage.md](../pages/DebuggerPage.md). Computations live in pure modules: [view](view.md) (what the components show) and [files](files.md) (tab helpers).
 
-## `useDebugger(initialFiles: SedFile[], startCommand?: string, initialLog: TerminalEntry[] = [])`
+## `useDebugger(initialFiles: SedFile[], startCommand?: string, initialLog: TerminalEntry[] = [], onRunStart?: () => void)`
 
 `startCommand` (an example opened with the page) runs through `runCommand` once, after the first render; a ref `started` keeps it to one run even when StrictMode mounts twice in development. `initialLog` (the terminal of a share link) is the initial `entries`, so `startCommand` runs after it; the initial `history` is made of its commands as `runCommand` keeps it (no blank command, none twice in a row).
 
@@ -25,7 +25,7 @@ Returns:
 | `onToggleBreakpoint(index)` / `onToggleCycle(n)` | add or remove the index in `breakpoints` / the cycle in `expanded` |
 
 ### Running a command
-Ignored while `busy`. Goes back to a new line in history and appends the command to `history` (not when blank or equal to the last one). `clear` and `cls` (`CLEAR_COMMANDS`, after trimming) do not go to sed: they clear the terminal (below). Otherwise sets `busy` and stops playback; the entry is `terminalEntry(command, await record(command, files))`. When sed ran: unless `tooLarge`, sed's files are merged into the tabs (`mergeFiles`); the run becomes the stepped one at step 0 with no hand-opened cycles, or none when it has 0 steps (the right side shows idle); breakpoints are cleared when the program differs from the previous stepped one. A refusal keeps the stepped run. When `record` rejects (sed-wasm did not load, sed crashed) the entry is `{ command, output: "", failed: message }`.
+Ignored while `busy`. Goes back to a new line in history and appends the command to `history` (not when blank or equal to the last one). `clear` and `cls` (`CLEAR_COMMANDS`, after trimming) do not go to sed: they clear the terminal (below). Otherwise sets `busy` and stops playback; the entry is `terminalEntry(command, await record(command, files))`. When sed ran: unless `tooLarge`, sed's files are merged into the tabs (`mergeFiles`); the run becomes the stepped one at step 0 with no hand-opened cycles and `onRunStart` is called, or none when it has 0 steps (the right side shows idle; no `onRunStart`); breakpoints are cleared when the program differs from the previous stepped one. A refusal keeps the stepped run. When `record` rejects (sed-wasm did not load, sed crashed) the entry is `{ command, output: "", failed: message }`.
 
 ### Clearing the terminal
 `clearTerminal()` (the `clear`/`cls` commands and `terminal.onClear`): empties `entries`; the stepped run stays, its entry is kept as the only one and `stepped.entry` becomes 0.

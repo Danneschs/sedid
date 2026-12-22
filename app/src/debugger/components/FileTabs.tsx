@@ -20,6 +20,9 @@ type FileTabsProps = {
 	onRename?: (name: string, next: string) => FileNameError | null;
 	/** Files picked on the computer ("Open"). */
 	onOpen?: (files: File[]) => void;
+	/** Only the header shows (see Panel). */
+	collapsed?: boolean;
+	onToggle?: () => void;
 };
 
 /** Lines as sed sees them: a final newline ends the last line, it does not start a new one. */
@@ -40,6 +43,8 @@ export function FileTabs({
 	onRemove,
 	onRename,
 	onOpen,
+	collapsed,
+	onToggle,
 }: FileTabsProps) {
 	const t = useTexts();
 	const file = files.find((f) => f.name === active) ?? files.at(0);
@@ -74,7 +79,7 @@ export function FileTabs({
 	}
 
 	return (
-		<Panel className={s.files}>
+		<Panel className={s.files} title={t.files.title} collapsed={collapsed} onToggle={onToggle}>
 			<div className={s.tabs} role="tablist" aria-label={t.files.label}>
 				{files.map((f) => (
 					<span key={f.name} className={`${s.tab} ${f.name === file?.name ? s.on : ""}`}>
