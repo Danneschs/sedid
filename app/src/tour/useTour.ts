@@ -28,6 +28,8 @@ export function useTour({
 	const [offered, setOffered] = useState(() => !loadTourSeen() && !search);
 	/** Goes up when a tour that used the debugger ends; as the key of the page it brings the user's own tabs back. */
 	const [ended, setEnded] = useState(0);
+	/** The last stop was passed (not skipped): the fireworks run until they call `celebrated`. */
+	const [finished, setFinished] = useState(false);
 	const navigate = useNavigate();
 	const t = useTexts();
 
@@ -72,6 +74,7 @@ export function useTour({
 
 	function start(scope: TourScope) {
 		dismiss();
+		setFinished(false);
 		const stops = stopsOf(scope);
 		setRunning({ stops, index: 0, from: pathname + hash });
 		enter(stops[0].scene);
@@ -105,6 +108,8 @@ export function useTour({
 		running,
 		offered: offered && !running,
 		ended,
+		finished,
+		celebrated: () => setFinished(false),
 		dismiss,
 		end,
 		start,
@@ -112,7 +117,10 @@ export function useTour({
 		go(index: number) {
 			if (!running) return;
 			const next = running.stops[index];
-			if (!next) return end();
+			if (!next) {
+				setFinished(true);
+				return end();
+			}
 			if (next.scene !== running.stops[running.index].scene) enter(next.scene);
 			setRunning({ ...running, index });
 		},

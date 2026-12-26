@@ -79,7 +79,20 @@ export const en: Texts = {
 		next: "Next",
 		done: "Done",
 		command: "sed '/cat/{h;s/cat/dog/;G}' input.txt",
+		finale: { before: "sed is hard", command: "s/hard/fun/", after: "sed is fun" },
 		stops: {
+			debuggerIntro: [
+				"Debugger",
+				"Now we are in the debugger. Here you run a sed command and go through it step by step.",
+			],
+			puzzleIntro: [
+				"Puzzle",
+				"Now we are in the puzzle. Here you build a script from blocks, with no syntax to remember.",
+			],
+			guideIntro: [
+				"SED Guide",
+				"Now we are in the guide. The lessons teach sed from the beginning, the reference reminds you of the syntax.",
+			],
 			sections: [
 				"Three parts of the app",
 				"The SED Guide teaches sed from the beginning, the Debugger shows a command step by step, and in the Puzzle you build a command from blocks.",

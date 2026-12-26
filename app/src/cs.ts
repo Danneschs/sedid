@@ -164,8 +164,19 @@ export const cs = {
 		done: "Hotovo",
 		/** The example of the tour; it runs on startFiles, and its step TOUR_STEP (tour/stops.ts) is the substitution. */
 		command: "sed '/kočka/{h;s/kočka/pes/;G}' vstup.txt",
+		/** The end of the tour, over the fireworks: a text, the substitution and what sed makes of it (tour.test.ts runs it). */
+		finale: { before: "sed je těžký", command: "s/těžký/hračka/", after: "sed je hračka" },
 		/** The bubble of every stop: [title, text]. */
 		stops: {
+			debuggerIntro: ["Debugger", "Teď jsme v debuggeru. Tady spustíš příkaz sed a projdeš ho krok po kroku."],
+			puzzleIntro: [
+				"Skládačka",
+				"Teď jsme ve skládačce. Skript tu složíš z bloků a nemusíš si pamatovat zápis příkazů.",
+			],
+			guideIntro: [
+				"Průvodce SEDem",
+				"Teď jsme v průvodci. Lekce tě naučí sed od začátku, příručka připomene zápis.",
+			],
 			sections: [
 				"Tři části aplikace",
 				"Průvodce SEDem učí jazyk sed od začátku, Debugger ukazuje příkaz krok po kroku a ve Skládačce příkaz složíš z bloků.",

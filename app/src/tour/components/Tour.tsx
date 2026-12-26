@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../shared/components/ui/Button";
 import { useTexts } from "../../shared/lang";
 import { place, type Box } from "../place";
-import type { Stop } from "../stops";
+import { TOUR_PARTS, type Stop } from "../stops";
 import s from "./Tour.module.css";
 
 type TourProps = {
@@ -72,7 +72,8 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 			}
 			below.current = others;
 
-			const el = document.querySelector(stops[index].target);
+			const { target } = stops[index];
+			const el = target === null ? null : document.querySelector(target);
 			const r = el?.getBoundingClientRect();
 			// once per stop, as soon as the element is there: in a narrow window the page scrolls
 			if (r?.height && !scrolled) {
@@ -80,7 +81,7 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 				if (r.top < 0 || r.bottom > innerHeight) el?.scrollIntoView({ block: "nearest" });
 			}
 			const hole = boxOf(el);
-			if (!hole && performance.now() - since < PATIENCE) return;
+			if (target !== null && !hole && performance.now() - since < PATIENCE) return;
 			const size = { width: bubble.current.offsetWidth, height: bubble.current.offsetHeight };
 			const now: Shown = { index, hole, ...place(hole, size, { width: innerWidth, height: innerHeight }) };
 			setShown((last) => (JSON.stringify(last) === JSON.stringify(now) ? last : now));
@@ -114,7 +115,8 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 	});
 
 	const { hole } = shown ?? { hole: null };
-	const [title, text] = t.tour.stops[stops[shown?.index ?? index].id];
+	const { id, target, part } = stops[shown?.index ?? index];
+	const [title, text] = t.tour.stops[id];
 	return (
 		<dialog
 			ref={dialog}
@@ -127,8 +129,17 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 			<div className={`${s.hole} ${hole ? "" : s.none}`} style={hole ?? undefined} />
 			<div
 				ref={bubble}
-				className={`${s.bubble} ${waiting ? s.waiting : ""}`}
+				className={`${s.bubble} ${target === null ? s.intro : ""} ${waiting ? s.waiting : ""}`}
 				style={{ left: shown?.left, top: shown?.top }}>
+				{part && (
+					<ul className={s.parts}>
+						{TOUR_PARTS.map((p) => (
+							<li key={p} aria-current={p === part || undefined}>
+								{t.tour.scopes[p][0]}
+							</li>
+						))}
+					</ul>
+				)}
 				<div aria-live="polite">
 					<div className={s.head}>
 						<h2 id={titleId}>{title}</h2>

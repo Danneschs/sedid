@@ -19,6 +19,22 @@ describe("stopsOf", () => {
 					.join(),
 			);
 	});
+
+	it("opens every part of the whole tour with its intro and marks all its stops with it", () => {
+		const all = stopsOf("all");
+		for (const part of ["debugger", "puzzle", "guide"] as const) {
+			const own = all.filter((s) => s.part === part);
+			expect(own.map((s) => s.id)).toEqual([`${part}Intro`, ...stopsOf(part).map((s) => s.id)]);
+			expect(own[0].target).toBeNull();
+			expect(all.indexOf(own[own.length - 1]) - all.indexOf(own[0])).toBe(own.length - 1);
+		}
+		expect(all.filter((s) => !s.part).map((s) => s.id)).toEqual(["sections", "tools"]);
+	});
+
+	it("has no intro and no marks in the tour of one part", () => {
+		for (const part of ["debugger", "puzzle", "guide"] as const)
+			expect(stopsOf(part).filter((s) => s.part || !s.target)).toEqual([]);
+	});
 });
 
 describe("linkedTour", () => {
@@ -45,6 +61,12 @@ describe.each([
 		expect(step?.event).toMatchObject({ kind: "command", command: "s", skipped: false });
 		expect(step?.patternChanged).toBe(true);
 		expect(step?.hold).not.toBe("");
+	});
+
+	it("ends with a substitution sed really makes", async () => {
+		const { before, command, after } = t.tour.finale;
+		const result = await record(`sed '${command}' a`, [{ name: "a", text: before }]);
+		expect("recording" in result && result.recording?.output).toBe(after);
 	});
 
 	it("becomes blocks without custom code", () => {

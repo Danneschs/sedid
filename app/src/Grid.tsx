@@ -25,6 +25,7 @@ import { isPuzzleLink, readPuzzleLink } from "./shared/session";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
+import { Fireworks } from "./tour/components/Fireworks";
 import { Tour } from "./tour/components/Tour";
 import { TourOffer } from "./tour/components/TourOffer";
 import { useTour } from "./tour/useTour";
@@ -168,6 +169,7 @@ export default function Grid() {
 			{tour.running && (
 				<Tour stops={tour.running.stops} index={tour.running.index} onGo={tour.go} onEnd={tour.end} />
 			)}
+			{tour.finished && <Fireworks onDone={tour.celebrated} />}
 		</div>
 	);
 }

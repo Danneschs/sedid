@@ -3,11 +3,14 @@
 /** A part of the app with its own tour. */
 export type TourPart = "debugger" | "puzzle" | "guide";
 
+/** The parts in the order the tour of the whole app takes them. */
+export const TOUR_PARTS: TourPart[] = ["debugger", "puzzle", "guide"];
+
 /** What a tour goes through: one part, or the whole app. */
 export type TourScope = "all" | TourPart;
 
 /** All tours, in the order the choice modal lists them. */
-export const TOUR_SCOPES: TourScope[] = ["all", "debugger", "puzzle", "guide"];
+export const TOUR_SCOPES: TourScope[] = ["all", ...TOUR_PARTS];
 
 /**
  * The tour a link starts: `#/debugger?tour` the whole app, `?tour=puzzle` one part; null for any other route query.
@@ -24,6 +27,7 @@ export type Scene = "debugger" | "run" | "puzzle" | "lesson" | "reference";
 /** Names a stop: its texts (tour.stops in cs.ts / en.ts) and mostly its data-tour mark. */
 export type StopId =
 	| "sections"
+	| `${TourPart}Intro`
 	| "terminal"
 	| "files"
 	| "controls"
@@ -44,12 +48,14 @@ export type StopId =
 export type Stop = {
 	id: StopId;
 	scene: Scene;
-	/** Selector of the element to point at (its first match). */
-	target: string;
+	/** Selector of the element to point at (its first match); null = the intro of a part, a card in the middle. */
+	target: string | null;
+	/** The part the stop belongs to, only in the tour of the whole app: the bubble shows where the tour is. */
+	part?: TourPart;
 };
 
 /** A stop at the element marked data-tour="<id>", unless `target` says otherwise. */
-const stop = (id: StopId, scene: Scene, target = `[data-tour="${id}"]`): Stop => ({ id, scene, target });
+const stop = (id: StopId, scene: Scene, target: string | null = `[data-tour="${id}"]`): Stop => ({ id, scene, target });
 
 const parts: Record<TourPart, Stop[]> = {
 	debugger: [
@@ -76,16 +82,14 @@ const parts: Record<TourPart, Stop[]> = {
 	],
 };
 
-/** The stops of a tour in order; the one of the whole app adds the navbar at both ends. */
+/** The stops of one part in the tour of the whole app: an intro first, so it is clear that another section came. */
+const chapter = (part: TourPart): Stop[] =>
+	[stop(`${part}Intro`, parts[part][0].scene, null), ...parts[part]].map((s) => ({ ...s, part }));
+
+/** The stops of a tour in order; the one of the whole app adds the intros and the navbar at both ends. */
 export function stopsOf(scope: TourScope): Stop[] {
 	if (scope !== "all") return parts[scope];
-	return [
-		stop("sections", "debugger"),
-		...parts.debugger,
-		...parts.puzzle,
-		...parts.guide,
-		stop("tools", "reference"),
-	];
+	return [stop("sections", "debugger"), ...TOUR_PARTS.flatMap(chapter), stop("tools", "reference")];
 }
 
 /** The step the debugger shows in the tour, from 1: the substitution of tour.command, where both spaces have a text. */
