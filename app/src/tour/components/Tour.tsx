@@ -42,6 +42,8 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const bubble = useRef<HTMLDivElement>(null);
 	const next = useRef<HTMLButtonElement>(null);
+	/** The other dialogs open in the last frame. */
+	const below = useRef<Element[]>([]);
 	const titleId = useId();
 	const [shown, setShown] = useState<Shown | null>(null);
 
@@ -56,19 +58,19 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 	useEffect(() => {
 		const since = performance.now();
 		let scrolled = false;
-		let below: Element[] = [];
 		let frame = requestAnimationFrame(function follow() {
 			frame = requestAnimationFrame(follow);
 			const own = dialog.current;
 			if (!own || !bubble.current) return;
 			// a modal opened after the tour (the puzzle) lies over it; opening the tour again puts it back on top
 			const others = [...document.querySelectorAll("dialog[open]")].filter((d) => d !== own);
-			if (others.some((d) => !below.includes(d))) {
+			if (others.some((d) => !below.current.includes(d))) {
+				const focused = own.contains(document.activeElement) ? document.activeElement : null;
 				own.close();
 				own.showModal();
-				next.current?.focus();
+				((focused as HTMLElement | null) ?? next.current)?.focus();
 			}
-			below = others;
+			below.current = others;
 
 			const el = document.querySelector(stops[index].target);
 			const r = el?.getBoundingClientRect();
@@ -86,16 +88,24 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 		return () => cancelAnimationFrame(frame);
 	}, [stops, index]);
 
-	// The bubble is hidden until it has a place, and a hidden button takes no focus.
+	// The bubble is hidden until it has a place, and a hidden button takes no focus. On the first stop Back is disabled,
+	// so the focus it had would be lost.
 	const waiting = shown === null;
+	const first = index === 0;
 	useEffect(() => {
-		if (!waiting) next.current?.focus();
-	}, [waiting]);
+		if (!waiting || first) next.current?.focus();
+	}, [waiting, first]);
 
 	// On the window and before anyone else: the debugger's shortcuts must not step the example under the tour.
 	useEffect(() => {
 		function onKey(e: KeyboardEvent) {
 			e.stopPropagation();
+			// with a modifier the key belongs to the browser (Alt+← is Back)
+			if (e.altKey || e.ctrlKey || e.metaKey) return;
+			// the bubbles name these keys, and the browser would reload the page on F5
+			if (["F5", "F9", "F10"].includes(e.key)) e.preventDefault();
+			// a held arrow would run through the whole tour
+			if (e.repeat) return;
 			if (e.key === "ArrowRight") onGo?.(index + 1);
 			else if (e.key === "ArrowLeft" && index > 0) onGo?.(index - 1);
 		}
@@ -130,7 +140,7 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 					<Button size="sm" className={s.skip} onClick={onEnd}>
 						{t.tour.skip}
 					</Button>
-					<Button size="sm" disabled={index === 0} onClick={() => onGo?.(index - 1)}>
+					<Button size="sm" disabled={first} onClick={() => onGo?.(index - 1)}>
 						{t.tour.back}
 					</Button>
 					<Button ref={next} size="sm" variant="primary" onClick={() => onGo?.(index + 1)}>

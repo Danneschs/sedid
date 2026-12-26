@@ -60,7 +60,7 @@ export const en: Texts = {
 	tour: {
 		title: "App tour",
 		close: "Close",
-		text: "The tour highlights the parts of the app one by one and explains what they are for. It runs its own example: your files stay, only the command you are stepping through closes.",
+		text: "The tour highlights the parts of the app one by one and explains what they are for. It runs its own example: your files stay, only the terminal is cleared and the command you are stepping through closes.",
 		scopes: {
 			all: ["The whole app", "All parts, one after another."],
 			debugger: ["Debugger", "The terminal, the files and stepping through a command."],

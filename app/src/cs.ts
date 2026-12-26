@@ -143,7 +143,7 @@ export const cs = {
 	tour: {
 		title: "Prohlídka aplikace",
 		close: "Zavřít",
-		text: "Prohlídka postupně zvýrazní části aplikace a vysvětlí, k čemu jsou. Běží na vlastní ukázce: tvoje soubory zůstanou, jen se zavře rozkrokovaný příkaz.",
+		text: "Prohlídka postupně zvýrazní části aplikace a vysvětlí, k čemu jsou. Běží na vlastní ukázce: tvoje soubory zůstanou, jen se vyprázdní terminál a zavře rozkrokovaný příkaz.",
 		/** What the tour goes through: [name, what is in it]. */
 		scopes: {
 			all: ["Celá aplikace", "Všechny části za sebou."],

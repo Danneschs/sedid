@@ -21,6 +21,7 @@ export function linkedTour(search: string): TourScope | null {
 /** What must be on the screen for a stop: the debugger before and after the example ran, the puzzle, a lesson, the reference. */
 export type Scene = "debugger" | "run" | "puzzle" | "lesson" | "reference";
 
+/** Names a stop: its texts (tour.stops in cs.ts / en.ts) and mostly its data-tour mark. */
 export type StopId =
 	| "sections"
 	| "terminal"

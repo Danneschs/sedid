@@ -3,6 +3,7 @@ import {
 	lazy,
 	Suspense,
 	useEffect,
+	useRef,
 	useState,
 	type AnchorHTMLAttributes,
 	type ButtonHTMLAttributes,
@@ -67,6 +68,14 @@ export default function Grid() {
 			setIncoming(null);
 		},
 	});
+	const helpButton = useRef<HTMLButtonElement>(null);
+	const touring = tour.running !== null;
+	// a tour that ends gives the focus to the button that starts it again; its own dialog is gone by then
+	useEffect(() => {
+		if (!touring) return;
+		const button = helpButton.current;
+		return () => button?.focus();
+	}, [touring]);
 	const { pathname, search } = useLocation();
 	const navigate = useNavigate();
 	// A puzzle link (?p=) opens the puzzle with its command, or says it is broken; the query goes, so a reload does
@@ -126,7 +135,13 @@ export default function Grid() {
 						onClick={toggleScheme}
 					/>
 					<IconButton variant="round" icon="link" label={t.nav.share} onClick={() => setModal("share")} />
-					<IconButton variant="round" icon="help" label={t.tour.title} onClick={() => setModal("tour")} />
+					<IconButton
+						ref={helpButton}
+						variant="round"
+						icon="help"
+						label={t.tour.title}
+						onClick={() => setModal("tour")}
+					/>
 					<IconButton variant="round" icon="info" label={t.nav.about} onClick={() => setModal("about")} />
 				</div>
 			</header>

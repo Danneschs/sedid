@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { routes, type DebuggerState } from "../routes";
 import { useTexts } from "../shared/lang";
 import { loadTourSeen, saveTourSeen } from "../shared/session";
 import { linkedTour, stopsOf, type Scene, type Stop, type TourScope } from "./stops";
 
-/** A running tour: its stops, the current one and the path it was started from. */
+/** A running tour: its stops, the current one and the path (with its anchor) it was started from. */
 type Running = { stops: Stop[]; index: number; from: string };
 
 /**
@@ -23,7 +23,7 @@ export function useTour({
 	onEnd: () => void;
 }) {
 	const [running, setRunning] = useState<Running | null>(null);
-	const { pathname, search } = useLocation();
+	const { pathname, search, hash } = useLocation();
 	/** The tour offers itself on the first visit; not over what a share or puzzle link opens. */
 	const [offered, setOffered] = useState(() => !loadTourSeen() && !search);
 	/** Goes up when a tour that used the debugger ends; as the key of the page it brings the user's own tabs back. */
@@ -53,29 +53,47 @@ export function useTour({
 		saveTourSeen();
 	}
 
-	/** Ends the tour and returns to the page it was started from. */
-	function end() {
+	/** Takes the tour off the screen; the page stays where it is. */
+	function leave() {
 		if (!running) return;
 		setRunning(null);
 		// the puzzle's tour leaves the debugger under it alone, with the run the user may be stepping through
 		if (running.stops.some((stop) => stop.scene === "debugger")) setEnded(ended + 1);
 		closeModals();
 		onEnd();
+	}
+
+	/** Ends the tour and returns to the page it was started from. */
+	function end() {
+		if (!running) return;
+		leave();
 		void navigate(running.from, { replace: true });
 	}
 
 	function start(scope: TourScope) {
 		dismiss();
 		const stops = stopsOf(scope);
-		setRunning({ stops, index: 0, from: pathname });
+		setRunning({ stops, index: 0, from: pathname + hash });
 		enter(stops[0].scene);
 	}
+
+	// Back, Forward or an address typed in the tour put another page under it, so it leaves. The tour's own navigation
+	// uses the History API, which fires no popstate. One listener for the whole tour: the router renders the new page
+	// before this listener's turn, and one replaced by that render would never be called.
+	const touring = running !== null;
+	const onPopState = useEffectEvent(leave);
+	useEffect(() => {
+		if (!touring) return;
+		const listener = () => onPopState();
+		window.addEventListener("popstate", listener);
+		return () => window.removeEventListener("popstate", listener);
+	}, [touring]);
 
 	// A tour link (?tour) starts the tour; the query goes, so a reload does not start it again. No dependencies: the
 	// timer always calls the latest start, and a render without the query sets none.
 	const linked = linkedTour(search);
 	useEffect(() => {
-		if (!linked) return;
+		if (!linked || running) return;
 		const timer = setTimeout(() => {
 			void navigate(pathname, { replace: true });
 			start(linked);
