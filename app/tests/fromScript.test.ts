@@ -66,6 +66,19 @@ describe("blocksFromScript", () => {
 		expect(rebuild("/x/ I s/x/a;b/i;/x/I M!d;/x/IIp").script).toBe("/x/I{s/x/a;b/i};/x/IM!{d};/x/I{p}");
 	});
 
+	it("reads the text of e to the first newline without a backslash before it", () => {
+		expect(rebuild("1e echo a\\\necho b\np")).toEqual({ types: ["raw", "p"], script: "1e echo a\\\necho b\np" });
+		expect(rebuild("e echo a\\\\\np").types).toEqual(["raw", "p"]);
+		expect(rebuild("e\\\necho b\np")).toEqual({ types: ["e", "p"], script: "e echo b\np" });
+		expect(rebuild("e\\\n\np").types).toEqual(["raw", "p"]);
+		expect(rebuild("e  \np;e date;p")).toEqual({ types: ["e", "p", "e"], script: "e\np;e date;p" });
+	});
+
+	it("ends the text of a, i and c at a newline after an escaped backslash", () => {
+		expect(rebuild("1{a x\\\\\n};p").types).toEqual(["line", "raw", "p"]);
+		expect(rebuild("a\\\\\np").types).toEqual(["raw", "p"]);
+	});
+
 	it("gives an empty workspace for an empty script", () => {
 		expect(rebuild(" ;\n").types).toEqual([]);
 	});
@@ -98,6 +111,7 @@ describe("tricky scripts keep their meaning", () => {
 			"an address with flags picks the same lines",
 			["/X/Id", "/X/ I !d", "/x/I M s/x/a;b/", "\\,A/B,Id", "$!N;/^X/M!d", "/X/I,/B/ I d", "2 ~ 2 s/./;/"],
 		],
+		["the text of e goes on after a backslash", ["1e echo a\\\necho b", "1{e a\\\\\n};p", "1e\\\necho b", "1e\nd"]],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],

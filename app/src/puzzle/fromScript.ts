@@ -124,7 +124,7 @@ class Parser {
 			case "a":
 			case "i":
 			case "c":
-				return this.text(c);
+				return this.text(c, "text");
 			case ":":
 				this.skip(" \t");
 				return block(":", { name: this.label() });
@@ -141,7 +141,9 @@ class Parser {
 				return block(c, { file: this.toEol(this.i) });
 			case "e":
 				this.skip(" \t");
-				return block("e", { command: this.toEol(this.i) });
+				// Without a command, e runs the pattern space.
+				if (this.i >= this.s.length || this.s[this.i] === "\n") return block("e", { command: "" });
+				return this.text("e", "command");
 			case "l":
 			case "q":
 			case "Q":
@@ -157,22 +159,22 @@ class Parser {
 		}
 	}
 
-	/** Text of a, i or c: a one-liner, or one line after `a\`; more lines or leading blanks are kept as custom code. */
-	private text(c: string): BlockState | "raw" {
+	/**
+	 * Block of a, i, c or e with its text in `field`: a one-liner, or one line after `a\`. The text ends at a newline
+	 * without a backslash before it; more lines or leading blanks are kept as custom code.
+	 */
+	private text(c: string, field: string): BlockState | "raw" {
 		this.skip(" \t");
-		if (this.s[this.i] === "\\") {
-			this.i++;
-			if (this.s[this.i] === "\n") this.i++;
+		let start = this.i;
+		if (this.s[start] === "\\") {
+			// GNU takes the character after this backslash as it is, also another backslash.
+			start += this.s[start + 1] === "\n" ? 2 : 1;
+			this.i += 2;
 		}
-		let line = this.toEol(this.i);
+		while (this.i < this.s.length && this.s[this.i] !== "\n") this.i += this.s[this.i] === "\\" ? 2 : 1;
+		const text = this.s.slice(start, this.i);
 		// The block writes `a text`, which drops a leading backslash or blanks of the text.
-		if (line && !/^[\s\\]/.test(line) && !line.endsWith("\\")) return block(c, { text: line });
-		// A line ending in \ goes on with the next one: the block holds one line without leading blanks.
-		while (line.endsWith("\\") && this.i < this.s.length) {
-			this.i++;
-			line = this.toEol(this.i);
-		}
-		return "raw";
+		return !text || /^[\s\\]|\n|\\$/.test(text) ? "raw" : block(c, { [field]: text });
 	}
 
 	/** The address before a command, read whole even when the blocks cannot express it; `!` ticks the except box. */
