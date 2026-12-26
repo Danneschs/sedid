@@ -13,6 +13,8 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 | `loadLang(): string \| null` | value of `sed-id:lang`, unchecked (validated by `isLang` in [lang](lang.md)); `null` when missing or storage is refused |
 | `saveLang(lang: string): void` | writes `sed-id:lang` |
 | `saveScheme(scheme: string): void` | writes `sed-id:theme` (read back only by the inline script in [index.html](../../index.md), before the first paint) |
+| `loadTourSeen(): boolean` | whether `sed-id:tour` is set: the app tour was started or turned down, so [useTour](../tour/useTour.md) does not offer it again; `false` when storage is refused |
+| `saveTourSeen(): void` | writes `seen` to `sed-id:tour` |
 | `LINK_LIMIT_MB` | `1`: most data a share link may carry, in MB (×1024×1024 bytes) of the JSON before compression; protects against links that unpack into huge data |
 | `type SharedLink` | `DebuggerState \| "tooLarge" \| null`: a link's state, over the limit, or no/broken/invalid link |
 | `hashSearch(hash): string` | the route query of a page hash, parsed by react-router's `parsePath` as `HashRouter` does: `#/debugger?s=abc` → `?s=abc`, `#/guide/prirucka/prikazy?s=abc#cmd-s` → `?s=abc`; `""` without a query. For code outside the router ([main](../main.md)) |
@@ -31,4 +33,4 @@ The debugger's work outside the page, the UI language and the color scheme: kept
 - Storage errors: reads, writes and removals go through private `read`/`write`/`remove`, which catch every exception (storage refused, quota full); nothing is reported. `write` returns `false` when refused (used by `saveLog`); the exported `save*` functions return nothing.
 - `DebuggerState` = `{ command, files, log? }` from [routes](../routes.md); `routes.debugger` gives the link's path.
 
-Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string), `sed-id:log` (JSON array of `TerminalEntry`: the entries before the command), `sed-id:lang` (`cs` or `en`) and `sed-id:theme` (`light` or `dark`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).
+Side effects: `localStorage` keys `sed-id:files` (JSON array of `SedFile`), `sed-id:command` (plain string), `sed-id:log` (JSON array of `TerminalEntry`: the entries before the command), `sed-id:lang` (`cs` or `en`), `sed-id:theme` (`light` or `dark`) and `sed-id:tour` (`seen`). The tabs of the first visit are not here: they are `startFiles` of the current language's texts ([../cs.md](../cs.md)).

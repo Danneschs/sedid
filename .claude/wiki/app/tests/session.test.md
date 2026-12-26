@@ -3,6 +3,7 @@
 Vitest tests for [session](../src/shared/session.md). `localStorage` is stubbed with a `Map` (`vi.stubGlobal`). Cases:
 
 - loadFiles `null` and loadCommand `""` with nothing saved; after saveFiles/saveCommand both come back
+- loadTourSeen `false` with nothing saved, `true` after saveTourSeen
 - loadLang `null` with nothing saved; after `saveLang("en")` it gives `"en"`
 - loadFiles `null` for broken JSON, `[{"name":1}]`, a name with `/`, and a name used twice
 - a storage whose `getItem`/`setItem` throw: loadFiles `null`, loadCommand `""`, loadLang `null`; saveFiles and saveLang do not throw
