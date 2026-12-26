@@ -174,10 +174,14 @@ export const extraSpecs = {
 		code: (v, body) => wrap(v.from && withEnd(v.from, v.to), body, v.not),
 	}),
 	pattern: defineBlock({
-		params: { pattern: { label: (t) => t.puzzle.extras.pattern.pattern }, not: except },
+		params: {
+			pattern: { label: (t) => t.puzzle.extras.pattern.pattern },
+			flags: { label: (t) => t.argLabels.s.flags, field: "addressFlags" },
+			not: except,
+		},
 		body: true,
 		codeLabel: "/…/",
-		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern, true)}/`, body, v.not),
+		code: (v, body) => wrap(v.pattern && `/${escapePart(v.pattern, true)}/${v.flags}`, body, v.not),
 	}),
 	last: defineBlock({
 		params: { not: except },

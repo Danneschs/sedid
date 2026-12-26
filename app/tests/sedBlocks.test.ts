@@ -40,6 +40,14 @@ describe("address blocks", () => {
 		expect(reload(block("pattern", { pattern: "", not: "TRUE" }, undefined, block("d", {})))).toBe("{d}");
 	});
 
+	it("write the flags of a pattern after it, only those an address takes", () => {
+		const pattern = (fields: Record<string, string>) => reload(block("pattern", fields, undefined, block("d", {})));
+		expect(pattern({ pattern: "a", flags: "MI" })).toBe("/a/IM{d}");
+		expect(pattern({ pattern: "a", flags: "I", not: "TRUE" })).toBe("/a/I!{d}");
+		expect(pattern({ pattern: "a", flags: "gi2" })).toBe("/a/I{d}");
+		expect(pattern({ pattern: "", flags: "I" })).toBe("{d}");
+	});
+
 	it("keep a pattern valid when it holds backslashes", () => {
 		// a lone backslash at the end becomes a literal one; an escaped / stays as typed
 		expect(reload(block("pattern", { pattern: "a\\" }, undefined, block("p", {})))).toBe("/a\\\\/{p}");

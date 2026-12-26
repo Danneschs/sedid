@@ -45,6 +45,7 @@ describe("blocksFromScript", () => {
 		expect(rebuild("0~3p;/x/I,+2l 5;s/a/b/w out\ns/a/b/pe;$a\\\nx\\\ny").script).toBe(
 			"0~3p\n/x/I,+2l 5\ns/a/b/w out\ns/a/b/pe\n$a\\\nx\\\ny",
 		);
+		expect(rebuild("2 ~ 3 s/a/;/;/a/,/b/I d;2,+ 1s/a/;/").script).toBe("2 ~ 3 s/a/;/\n/a/,/b/I d\n2,+ 1s/a/;/");
 	});
 
 	it("leaves out #n at the very start (parseCommand turns it into -n), but keeps the text of a longer comment", () => {
@@ -54,6 +55,15 @@ describe("blocksFromScript", () => {
 		expect(rebuild("#n;p\np").script).toBe("# n;p\np");
 		expect(rebuild(" #n\np").script).toBe("# n\np");
 		expect(rebuild("#n\n#n\np").script).toBe("# n\np");
+	});
+
+	it("turns the flags I and M of a pattern address into the block's flags", () => {
+		expect(rebuild("/x/Id;/x/M{p};\\,a/b,Ip;/x/MI!p")).toEqual({
+			types: ["pattern", "d", "pattern", "p", "pattern", "p", "pattern", "p"],
+			script: "/x/I{d};/x/M{p};/a\\/b/I{p};/x/IM!{p}",
+		});
+		// blanks before and between the flags, a repeated flag
+		expect(rebuild("/x/ I s/x/a;b/i;/x/I M!d;/x/IIp").script).toBe("/x/I{s/x/a;b/i};/x/IM!{d};/x/I{p}");
 	});
 
 	it("gives an empty workspace for an empty script", () => {
@@ -84,6 +94,10 @@ describe("tricky scripts keep their meaning", () => {
 		["an empty regex address reuses the last regex", ["/x/p;//d"]],
 		["#n at the very start is the -n option, whatever follows on the line", ["#n\np", "#nfoo\np", "#n;p\np"]],
 		["#n elsewhere is a comment", [" #n\np", "p\n#n", "#n\n#n\n1p", "{#n\np}"]],
+		[
+			"an address with flags picks the same lines",
+			["/X/Id", "/X/ I !d", "/x/I M s/x/a;b/", "\\,A/B,Id", "$!N;/^X/M!d", "/X/I,/B/ I d", "2 ~ 2 s/./;/"],
+		],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],

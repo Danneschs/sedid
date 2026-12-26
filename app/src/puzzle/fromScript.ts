@@ -202,8 +202,8 @@ class Parser {
 			if (line.test(first)) return found("line", { n: first });
 			if (first === "$") return found("last", {});
 			// An empty regex (//) reuses the last one; the block would drop the address instead.
-			if (first.startsWith("/") && first !== "/") return found("pattern", { pattern: first.slice(1) });
-			return "raw";
+			const regex = /^([IM]*)\/(.+)$/s.exec(first);
+			return regex ? found("pattern", { pattern: regex[2], flags: regex[1] }) : "raw";
 		}
 		if (line.test(first) && (line.test(second) || second === "$"))
 			return found("range", { from: first, to: second });
@@ -211,8 +211,8 @@ class Parser {
 	}
 
 	/**
-	 * One address point: a number (maybe first~step), $, a regex (with I/M flags) or, after a comma, +N / ~N.
-	 * A plain regex comes back as "/" + its text with the / delimiter (a custom delimiter is turned into /).
+	 * One address point: a number (maybe first~step), $, a regex (with I/M flags) or, after a comma, +N / ~N; GNU
+	 * skips blanks inside it. A regex comes back as its flags + "/" + its text (a custom delimiter is turned into /).
 	 */
 	private point(second = false): string | null {
 		const c = this.s[this.i];
@@ -220,22 +220,21 @@ class Parser {
 			this.i++;
 			return "$";
 		}
-		if (/[0-9]/.test(c ?? "") || (second && (c === "+" || c === "~"))) {
-			if (!/[0-9]/.test(c)) this.i++;
-			const n = this.while(/[0-9]/);
-			if (this.s[this.i] === "~") {
-				this.i++;
-				return `${n}~${this.while(/[0-9]/)}`;
-			}
-			return /[0-9]/.test(c) ? n : `${c}${n}`;
+		const n = this.while(/[0-9]/);
+		if (n) this.skip(" \t");
+		const sign = this.s[this.i];
+		if ((sign === "~" && (n || second)) || (sign === "+" && !n && second)) {
+			this.i++;
+			this.skip(" \t");
+			return `${n}${sign}${this.while(/[0-9]/)}`;
 		}
+		if (n) return n;
 		if (c === "/" || c === "\\") {
 			this.i++;
 			const d = c === "/" ? "/" : this.s[this.i++];
 			const re = this.part(d, true);
-			const flags = this.while(/[IM]/);
-			// With flags (I, M) it is no "/" point, so it stays custom code: the pattern block has none.
-			return flags ? `${flags}${re}` : `/${toSlash(re, d)}`;
+			const flags = this.while(/[IM \t]/).replace(/[ \t]/g, "");
+			return `${flags}/${toSlash(re, d)}`;
 		}
 		return null;
 	}
