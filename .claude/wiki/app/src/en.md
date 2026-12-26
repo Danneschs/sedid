@@ -14,6 +14,7 @@ All English UI texts: `export const en: Texts`, the same shape as [cs.md](cs.md)
 | Key | Value |
 |---|---|
 | `startFiles` | one file `input.txt` with `INPUT` |
+| `tour.finale` | sed is hard, `s/hard/fun/`, sed is fun |
 | `tour.command` | `sed '/cat/{h;s/cat/dog/;G}' input.txt` |
 | `terminal.example` | "Type a sed command, e.g.: sed 's/cat/dog/' input.txt" |
 | `guide.exampleFile` | `input.txt` |
