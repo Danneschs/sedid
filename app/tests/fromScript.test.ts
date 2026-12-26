@@ -84,6 +84,11 @@ describe("blocksFromScript", () => {
 		expect(rebuild("t#x\nTa# y\n:a\nv4.2#z").script).toBe("t;# x\nT a;# y\n:a;v 4.2;# z");
 	});
 
+	it("keeps ! without an address and a version the block cannot hold as custom code", () => {
+		expect(rebuild("!s/a;b/X/;p")).toEqual({ types: ["raw", "p"], script: "!s/a;b/X/\np" });
+		expect(rebuild("v 4,2;p")).toEqual({ types: ["raw", "p"], script: "v 4,2\np" });
+	});
+
 	it("gives an empty workspace for an empty script", () => {
 		expect(rebuild(" ;\n").types).toEqual([]);
 	});
@@ -118,6 +123,11 @@ describe("tricky scripts keep their meaning", () => {
 		],
 		["the text of e goes on after a backslash", ["1e echo a\\\necho b", "1{e a\\\\\n};p", "1e\\\necho b", "1e\nd"]],
 		["a label ends at #", ["ba#x\np;:a", ":a#x\n$!{N;ba#y\n};s/\\n/,/g"]],
+		[
+			"blanks and newlines at the end of a text or a label stay",
+			["1a foo  \np", "1a x\\ \np", "1e echo a\\ \np", "1a\\\n", "1e\\\n", "ba\r;p;:a\r"],
+		],
+		["! without an address keeps its command whole", ["!s/a;b/X/", "!e echo hi;p"]],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],
