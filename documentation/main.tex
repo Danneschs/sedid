@@ -1,26 +1,76 @@
+% přeložit: latexmk main.tex (LuaLaTeX, viz .latexmkrc)
 \documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage[czech]{babel}
-\usepackage{lmodern,microtype}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{graphicx,booktabs,tabularx,xcolor,listings,enumitem}
+\usepackage{fontspec,microtype}
+\usepackage[margin=2.4cm,headheight=22pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,colortbl,enumitem,fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings}
 \usepackage[hidelinks]{hyperref}
 
-\definecolor{accent}{HTML}{1F4E9C}
-\definecolor{codebg}{HTML}{F3F3F3}
+% Písma a barvy webu (app/src/theme.css, světlý režim). Fontsource dělí písmo na latin a latin-ext,
+% proto je latin-ext doplněný jako náhradní písmo.
+\directlua{
+	for name, file in pairs({lex = "lexend-latin-ext-400", lexb = "lexend-latin-ext-600",
+		mono = "ibm-plex-mono-latin-ext-400", monob = "ibm-plex-mono-latin-ext-600"}) do
+		luaotfload.add_fallback(name, {"[fonts/" .. file .. ".ttf]:mode=node;"})
+	end
+}
+\setmainfont{lexend-latin-400.ttf}[Path=fonts/, RawFeature={fallback=lex},
+	BoldFont=lexend-latin-600.ttf, BoldFeatures={RawFeature={fallback=lexb}},
+	ItalicFont=lexend-latin-400.ttf, ItalicFeatures={RawFeature={fallback=lex}}]
+\setsansfont{lexend-latin-400.ttf}[Path=fonts/, RawFeature={fallback=lex},
+	BoldFont=lexend-latin-600.ttf, BoldFeatures={RawFeature={fallback=lexb}}]
+\setmonofont{ibm-plex-mono-latin-400.ttf}[Path=fonts/, Scale=0.92, RawFeature={fallback=mono},
+	BoldFont=ibm-plex-mono-latin-600.ttf, BoldFeatures={RawFeature={fallback=monob}}]
+
+\definecolor{ink}{HTML}{16191F}
+\definecolor{graphite}{HTML}{525C68}
+\definecolor{rule}{HTML}{D3D9E1}
+\definecolor{sunken}{HTML}{EDF0F4}
+\definecolor{signal}{HTML}{1D4EA0}
+\definecolor{signalsoft}{HTML}{E3EBF8}
+\definecolor{termbg}{HTML}{16191F}
+\definecolor{termink}{HTML}{E6E9EE}
+\color{ink}
+\arrayrulecolor{rule}
+
+% značka z horní lišty webu
+\newcommand{\brand}{\rotatebox{3}{\tcbox[on line, colback=signal, colframe=signal, coltext=white, arc=0.28em,
+	boxrule=0pt, boxsep=0pt, left=0.25em, right=0.25em, top=0.18em, bottom=0.18em]{\ttfamily\bfseries\strut SED}}%
+	\kern0.1em{\bfseries id}}
+
 \makeatletter
-\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex}{1.5ex}{\Large\bfseries\color{accent}}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex}{1ex}{\large\bfseries\color{accent}}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex}{2ex}{\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex}{1.2ex}{\large\bfseries}}
+\renewcommand\@seccntformat[1]{\tcbox[on line, colback=signalsoft, colframe=signalsoft, coltext=signal,
+	arc=4pt, boxrule=0pt, boxsep=0pt, left=5pt, right=5pt, top=3pt, bottom=3pt]{\csname the#1\endcsname}\hspace{0.7em}}
 \makeatother
-\newcommand{\code}[1]{\colorbox{codebg}{\ttfamily\small\strut\detokenize{#1}}}
-\lstset{basicstyle=\ttfamily\small, backgroundcolor=\color{codebg}, columns=fullflexible,
-	keepspaces=true, showstringspaces=false, frame=single, rulecolor=\color{codebg}, breaklines=true}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\brand}
+\fancyhead[R]{\small\color{graphite} Dokumentace semestrální práce}
+\fancyfoot[C]{\small\color{graphite}\thepage}
+\renewcommand{\headrule}{{\color{rule}\hrule height 0.6pt}}
+
+\newcommand{\code}[1]{\tcbox[on line, colback=sunken, colframe=sunken, arc=3pt, boxrule=0pt, boxsep=0pt,
+	left=3pt, right=3pt, top=2pt, bottom=2pt]{\ttfamily\small\strut\detokenize{#1}}}
+% blok jako terminál na webu
+\newtcblisting{terminal}{listing only, colback=termbg, colframe=termbg, coltext=termink, arc=8pt, boxrule=0pt,
+	left=10pt, right=10pt, top=4pt, bottom=4pt,
+	listing options={basicstyle=\ttfamily\small\color{termink}, columns=fullflexible, keepspaces=true,
+		showstringspaces=false, breaklines=true}}
+\newcommand{\screenshot}[1]{\begin{center}\begin{tcolorbox}[colback=termbg, colframe=termbg, arc=10pt,
+	boxrule=0pt, boxsep=0pt, left=5pt, right=5pt, top=5pt, bottom=5pt]
+	\includegraphics[width=\linewidth]{#1}\end{tcolorbox}\end{center}}
+
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.6ex}
-\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{0.7ex}
+\renewcommand{\arraystretch}{1.3}
+\setlist[itemize]{label=\color{signal}\textbullet}
 \graphicspath{{../presentation/2/res/}}
 
 \begin{document}
@@ -28,17 +78,17 @@
 \begin{titlepage}
 	\centering
 	\vspace*{4cm}
-	{\Huge\bfseries\color{accent} SEDid\par}
-	\vspace{1em}
+	{\fontsize{52}{60}\selectfont\brand\par}
+	\vspace{2em}
 	{\Large Interaktivní debugger a generátor příkazů jazyka \texttt{sed}\par}
 	\vspace{2em}
-	{\large Semestrální práce z předmětu KIV/FJP\par}
+	{\color{graphite} Semestrální práce z předmětu KIV/FJP\par}
 	\vfill
-	{\large Daniel Sibolerski, Jan Gabriel Feřstek\par}
-	\vspace{0.5em}
-	Fakulta aplikovaných věd Západočeské univerzity v Plzni\par
-	\vspace{0.5em}
-	\today
+	{\large\bfseries Daniel Sibolerski, Jan Gabriel Feřstek\par}
+	\vspace{0.7em}
+	{\color{graphite} Fakulta aplikovaných věd Západočeské univerzity v Plzni\par
+	\vspace{0.3em}
+	\today\par}
 \end{titlepage}
 
 \tableofcontents
@@ -57,7 +107,7 @@ Aplikace běží celá v prohlížeči (React, TypeScript, Vite), nepotřebuje s
 
 \begin{center}
 \begin{tikzpicture}[node distance=7mm and 9mm, >={Stealth},
-	box/.style={draw=accent, rounded corners=2pt, align=center, minimum height=11mm, minimum width=30mm, font=\small}]
+	box/.style={draw=signal, fill=signalsoft, rounded corners=8pt, align=center, minimum height=11mm, minimum width=30mm, font=\small}]
 	\node[box] (cmd) {příkaz a soubory};
 	\node[box, right=of cmd] (sed) {GNU sed\\(WebAssembly)};
 	\node[box, right=of sed] (trace) {záznam kroků\\(JSON)};
@@ -77,22 +127,18 @@ přeložený program a potom po každém kroku jeden záznam ve formátu JSON: i
 soubor, číslo řádku, pattern space a hold space. Bez proměnné se chová jako původní sed.
 
 \section{Debugger}
-\begin{center}
-	\includegraphics[width=\textwidth]{switch_cat_dog_hold_debugger.png}
-\end{center}
+\screenshot{switch_cat_dog_hold_debugger.png}
 % TODO: nahradit aktuálním snímkem (panel Program se od prezentace změnil) a popsat ovládání.
 
 \section{Skládačka}
-\begin{center}
-	\includegraphics[width=\textwidth]{puzzle.png}
-\end{center}
+\screenshot{puzzle.png}
 Bloky se překládají na skript a ten se zkontroluje skutečným sedem. Opačný směr zajišťuje vlastní parser,
 který čte skript stejným způsobem jako GNU sed (soubor \texttt{compile.c}).
 
 \subsection{Gramatika čteného jazyka}
 Parser dostává jen skripty, které sed přijal, proto sám chyby nehlásí.
 
-\begin{lstlisting}
+\begin{terminal}
 skript    = { oddelovac | prikaz } ;
 oddelovac = " " | tabulator | novy_radek | ";" ;
 prikaz    = "#" text | [ adresa ] ( "{" skript "}" | funkce ) ;
@@ -111,7 +157,7 @@ funkce    = "=" | "d" | "D" | "g" | "G" | "h" | "H" | "n" | "N"
           | ( "l" | "q" | "Q" ) [ cislo ]
           | "v" [ verze ] ;
 priznak   = "g" | "p" | "i" | "I" | "m" | "M" | "e" | cislo ;
-\end{lstlisting}
+\end{terminal}
 \texttt{d} je libovolný oddělovač, v rámci jednoho příkazu stále stejný. Mezery mezi částmi příkazu gramatika
 pro přehlednost vynechává.
 
@@ -125,7 +171,7 @@ sedu by skládačku zesložitila.
 
 \begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.6cm}>{\raggedright}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
 	\toprule
-	\textbf{Zápis} & \textbf{Proč nejde do bloku} & \textbf{Šlo by to doplnit?} \\
+	\rowcolor{signalsoft}\textbf{Zápis} & \textbf{Proč nejde do bloku} & \textbf{Šlo by to doplnit?} \\
 	\midrule
 	\code{0,/re/} \code{1~2} \code{addr,+N} \code{addr,~N} \code{/a/,/b/}
 	& Pole Od a Do v bloku \uv{Na řádcích} berou jen čísla a \code{$}. Jde o jiné druhy rozsahů, hlavně rozšíření GNU sedu.
@@ -184,11 +230,11 @@ standardní vstup a limit kroků.
 
 \section{Sestavení a spuštění}
 Potřebný je Node.js 24. Příkazy se spouští ve složce \texttt{app/}:
-\begin{lstlisting}
+\begin{terminal}
 npm install
 npm run dev      # vyvojovy server
 npm run build    # produkcni build do dist/
-\end{lstlisting}
+\end{terminal}
 Přeložený sed je součástí repozitáře. Jeho nové sestavení (\texttt{sed-wasm/build.sh}) vyžaduje Podman nebo Docker.
 
 \section{Závěr}
@@ -202,7 +248,7 @@ Vycházíme ze stupnice pro překladače: základ za 10 bodů a rozšíření po
 
 \begin{tabularx}{\textwidth}{@{}Xr@{}}
 	\toprule
-	\textbf{Položka} & \textbf{Body} \\
+	\rowcolor{signalsoft}\textbf{Položka} & \textbf{Body} \\
 	\midrule
 	Základ: krokování vpřed i zpět, pattern a hold space, výstup & 10 \\
 	\midrule
