@@ -70,3 +70,12 @@ describe("address blocks", () => {
 		expect(reload(block("range", { from: "2", to: "" }, undefined, inner))).toBe("2{s/a/b/;p}");
 	});
 });
+
+describe("the label field", () => {
+	it("drops what ends a label in sed", () => {
+		sedBlocks.setLanguage("cs");
+		const label = new Blockly.Workspace().newBlock("sed_:");
+		label.setFieldValue("a b\tc;d}e#f", "name");
+		expect(label.getFieldValue("name")).toBe("abcdef");
+	});
+});

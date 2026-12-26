@@ -46,8 +46,8 @@ const wrap = (address: string, body: string, not = "FALSE") =>
 /** The except box of an address block: the inner blocks run on every line but the addressed ones. */
 const except: ParamSpec = { label: (t) => t.puzzle.except, field: "check" };
 
-/** Removes what ends a label in GNU sed: whitespace and ';'. */
-const keepLabel = (text: string) => text.replace(/[\s;]/g, "");
+/** Removes what ends a label in GNU sed: a blank, newline, `;`, `}` and `#`. */
+const keepLabel = (text: string) => text.replace(/[ \t\n;}#]/g, "");
 
 /** Command with an optional argument after a space. */
 const withArg = (command: string, arg: string) => (arg ? `${command} ${arg}` : command);

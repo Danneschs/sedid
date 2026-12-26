@@ -79,6 +79,11 @@ describe("blocksFromScript", () => {
 		expect(rebuild("a\\\\\np").types).toEqual(["raw", "p"]);
 	});
 
+	it("ends a label at # too", () => {
+		expect(rebuild("ba#x\np;:a#y")).toEqual({ types: ["b", "#", "p", ":", "#"], script: "b a;# x\np;:a;# y" });
+		expect(rebuild("t#x\nTa# y\n:a\nv4.2#z").script).toBe("t;# x\nT a;# y\n:a;v 4.2;# z");
+	});
+
 	it("gives an empty workspace for an empty script", () => {
 		expect(rebuild(" ;\n").types).toEqual([]);
 	});
@@ -112,6 +117,7 @@ describe("tricky scripts keep their meaning", () => {
 			["/X/Id", "/X/ I !d", "/x/I M s/x/a;b/", "\\,A/B,Id", "$!N;/^X/M!d", "/X/I,/B/ I d", "2 ~ 2 s/./;/"],
 		],
 		["the text of e goes on after a backslash", ["1e echo a\\\necho b", "1{e a\\\\\n};p", "1e\\\necho b", "1e\nd"]],
+		["a label ends at #", ["ba#x\np;:a", ":a#x\n$!{N;ba#y\n};s/\\n/,/g"]],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],

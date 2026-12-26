@@ -151,7 +151,7 @@ class Parser {
 				return block(c, { n: this.while(/[0-9]/) });
 			case "v":
 				this.skip(" \t");
-				return block("v", { version: this.while(/[^\s;}]/) });
+				return block("v", { version: this.label() });
 			default:
 				// Not reached for a script sed accepted; kept whole up to the next separator.
 				this.while(/[^;\n]/);
@@ -251,9 +251,9 @@ class Parser {
 		return this.s.slice(start, this.i++);
 	}
 
-	/** Label of :, b, t, T: up to whitespace, `;` or `}`. */
+	/** Label of :, b, t, T (and the version of v): up to a blank, newline, `;`, `}` or `#` (as keepLabel in blockSpecs). */
 	private label() {
-		return this.while(/[^\s;}]/);
+		return this.while(/[^ \t\n;}#]/);
 	}
 
 	/** Text from `from` to the end of the line (the newline is left for the separator skip). */
