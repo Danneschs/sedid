@@ -156,7 +156,8 @@ class Parser {
 				return /[^0-9.]/.test(version) ? "raw" : block("v", { version });
 			}
 			default:
-				// Not reached for a script sed accepted; kept whole up to the next separator.
+				// shortcut: of the scripts sed accepts only `!#…` and `!}` get here, cut at the next separator; read them
+				// properly if anyone ever writes them.
 				this.while(/[^;\n]/);
 				return "raw";
 		}

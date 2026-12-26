@@ -227,7 +227,7 @@ export class SedBlocks {
 
 	/**
 	 * sed script built from the workspace: stacks on separate lines, "" for an empty workspace. Not workspaceToCode:
-	 * it drops blanks before newlines, which can belong to a text (`a foo  `) or hold it open (`a foo\ `).
+	 * it drops blanks before newlines, which can belong to a text (`a foo  `) or end it (`a foo\ `, else it goes on).
 	 */
 	script(workspace: Blockly.Workspace) {
 		this.generator.init(workspace);

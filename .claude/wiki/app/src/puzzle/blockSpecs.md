@@ -11,7 +11,7 @@ The single table of commands the puzzle offers: all 34 commands of [../shared/se
 | `keepLine(text)` | `keepDigits`, then leading zeros removed (line `0` is a sed error) |
 | `keepLineOrLast(text)` | `$` when the text ends with `$` (the last character typed wins: `2$` → `$`, `$5` → `5`), else `keepLine` |
 | `withEnd(from, to)` | `from,to`, or `from` when `to` is `""` |
-| `wrap(address, body, not = "FALSE")` | `<address>{<body>}`, with `!` between them when `not` is `"TRUE"` and the address is non-empty (a bare `!{` is an error): braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
+| `wrap(address, body, not = "FALSE")` | `<address>{<body>}`, with `!` between them when `not` is `"TRUE"` and the address is non-empty (a bare `!{` runs on no line): braces even around one command, because some take no address (`:`, `#`) or only one (`q`, e.g. `2,3q` is an error but `2,3{q}` works) |
 | `except` | shared `ParamSpec` `not`, label `cs.puzzle.except`, `field: "check"` (value `"TRUE"`/`"FALSE"`): the address blocks run their inner blocks on every line but the addressed ones |
 | `keepLabel(text)` | removes blanks, newlines, `;`, `}` and `#` (they end a label in GNU sed; [fromScript.md](fromScript.md) `label()` reads by the same rule) |
 | `withArg(cmd, arg)` | `cmd arg`, or just `cmd` when `arg` is `""` |

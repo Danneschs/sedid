@@ -38,7 +38,7 @@ const withEnd = (from: string, to: string) => (to ? `${from},${to}` : from);
 
 /**
  * Inner blocks in braces after the address, with `!` when `not` is "TRUE" (the except box); braces even for one
- * command, since some take no address (`:`, `#`) or only one (`q`). No address, no `!`: a bare `!{` is an error.
+ * command, since some take no address (`:`, `#`) or only one (`q`). No address, no `!`: a bare `!{` runs on no line.
  */
 const wrap = (address: string, body: string, not = "FALSE") =>
 	`${address}${address && not === "TRUE" ? "!" : ""}{${body}}`;
