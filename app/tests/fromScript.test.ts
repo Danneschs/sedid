@@ -45,7 +45,15 @@ describe("blocksFromScript", () => {
 		expect(rebuild("0~3p;/x/I,+2l 5;s/a/b/w out\ns/a/b/pe;$a\\\nx\\\ny").script).toBe(
 			"0~3p\n/x/I,+2l 5\ns/a/b/w out\ns/a/b/pe\n$a\\\nx\\\ny",
 		);
-		expect(rebuild("#n\np").types).toEqual(["raw", "p"]);
+	});
+
+	it("leaves out #n at the very start (parseCommand turns it into -n), but keeps the text of a longer comment", () => {
+		expect(rebuild("#n\np")).toEqual({ types: ["p"], script: "p" });
+		expect(rebuild("#n").types).toEqual([]);
+		expect(rebuild("#nop\np")).toEqual({ types: ["#", "p"], script: "# nop\np" });
+		expect(rebuild("#n;p\np").script).toBe("# n;p\np");
+		expect(rebuild(" #n\np").script).toBe("# n\np");
+		expect(rebuild("#n\n#n\np").script).toBe("# n\np");
 	});
 
 	it("gives an empty workspace for an empty script", () => {
@@ -53,14 +61,17 @@ describe("blocksFromScript", () => {
 	});
 });
 
-/** Output of sed with the script on `input`, and the same for the script rebuilt from its blocks. */
+/** Output of sed with the script on `input`, and the same for the script and options rebuilt from its blocks. */
 async function outputs(script: string, input: string) {
 	const files = [{ name: "in.txt", text: input }];
-	const run = async (s: string) => {
-		const r = await record(`${shellCommand(s)} in.txt`, files);
+	const run = async (command: string) => {
+		const r = await record(`${command} in.txt`, files);
 		return "sed" in r ? `${r.recording?.output ?? ""}|${r.sed.stderr}` : "refused";
 	};
-	return [await run(script), await run(rebuild(script).script)];
+	const command = shellCommand(script);
+	const parsed = parseCommand(command);
+	if (!("script" in parsed)) throw new Error(`refused: ${JSON.stringify(parsed)}`);
+	return [await run(command), await run(shellCommand(rebuild(parsed.script).script, parsed.options))];
 }
 
 describe("tricky scripts keep their meaning", () => {
@@ -71,7 +82,8 @@ describe("tricky scripts keep their meaning", () => {
 		],
 		["s flags may have blanks between them", ["s/a/b/g p", "s/a/b/ g", "s/a/b/ 2"]],
 		["an empty regex address reuses the last regex", ["/x/p;//d"]],
-		["#n with more text on the first line is the -n option", ["#nfoo\np", "#n p\np"]],
+		["#n at the very start is the -n option, whatever follows on the line", ["#n\np", "#nfoo\np", "#n;p\np"]],
+		["#n elsewhere is a comment", [" #n\np", "p\n#n", "#n\n#n\n1p", "{#n\np}"]],
 		["a text starting with a backslash keeps it", ["a\\\\foo", "a\\\n\\\\x"]],
 		["\\& stays a literal & with & as the delimiter", ["s&a&[\\&]&"]],
 		["a negated address keeps its lines", ["1!G;h;$!d", "$!N;P;D", "/a/!d", "2,3!s/./X/"]],

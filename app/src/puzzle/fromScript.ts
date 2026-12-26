@@ -25,11 +25,12 @@ const PLAIN = new Set("=dDgGhHnNpPxzF");
 
 /**
  * Blocks of a valid sed script (sed has parsed it: see scriptCheck), as Blockly JSON state; "" gives no blocks.
- * A command the blocks cannot express (e.g. with `!`, `first~step`, `/re/I`, `s///w file`, multi-line text) becomes
- * one custom code block holding its text as written, address included, so the built script does the same.
+ * A command the blocks cannot express (e.g. with `first~step`, a range with a regex, `s///w file`, multi-line text)
+ * becomes one custom code block holding its text as written, address included, so the built script does the same.
+ * A `#n` line at the very start is left out: it is the -n option (parseCommand). With more text it stays a comment.
  */
 export function blocksFromScript(script: string): WorkspaceState {
-	const blocks = new Parser(script).list(false);
+	const blocks = new Parser(script.replace(/^#n[ \t]*(\n|$)/, "")).list(false);
 	const stack = chain(blocks);
 	return { blocks: { languageVersion: 0, blocks: stack ? [{ ...stack, x: ORIGIN, y: ORIGIN }] : [] } };
 }
@@ -79,10 +80,7 @@ class Parser {
 		const start = this.i;
 		const raw = () => block("raw", { code: this.s.slice(start, this.i) });
 		if (this.s[this.i] === "#") {
-			const text = this.toEol(++this.i);
-			// "#n" at the very start of the script is the -n option when the line ends there; kept as written either way
-			if (start === 0 && text.startsWith("n")) return raw();
-			return block("#", { text: text.replace(/^ /, "") });
+			return block("#", { text: this.toEol(this.i + 1).replace(/^ /, "") });
 		}
 		const address = this.address();
 		this.skip(" \t");
