@@ -5,11 +5,11 @@ import s from "./Fireworks.module.css";
 /** How long the whole show takes, in ms; it fades at its end (Fireworks.module.css). */
 const SHOW = 6500;
 /** Rockets, and the time between two of them in s. */
-const ROCKETS = 12;
-const PAUSE = 0.32;
-/** Pieces of confetti in a burst, and the theme colors they take. */
-const PIECES = 44;
-const COLORS = ["--sec-1", "--sec-2", "--sec-3", "--sec-4", "--signal", "--stop"];
+const ROCKETS = 8;
+const PAUSE = 0.5;
+/** Pieces of confetti in a burst, and their shades: from the --signal of the light scheme to a tint of the dark one. */
+const PIECES = 28;
+const BLUES = ["#1d4ea0", "#3568c4", "#5585d8", "#7fa6e8", "#a9c4f2"];
 /** How fast the air stops a piece of confetti, per s. */
 const DRAG = 1.8;
 
@@ -20,6 +20,8 @@ const DRAG = 1.8;
 type Piece = {
 	triangle: boolean;
 	color: string;
+	/** Color of the outline; only rockets have one, so a black or white piece is seen on any background. */
+	outline?: string;
 	size: number;
 	x: number;
 	y: number;
@@ -38,22 +40,27 @@ type Piece = {
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
-/** What a rocket and a piece of confetti have in common: a random shape, color and turn. */
-const shape = (colors: string[]) => ({
+/** What a rocket and a piece of confetti have in common: a random shape and turn. */
+const shape = () => ({
 	triangle: Math.random() < 0.5,
-	color: pick(colors),
 	angle: between(0, 2 * Math.PI),
-	spin: between(-9, 9),
+	spin: between(-6, 6),
 	age: 0,
 });
 
-/** A piece at the bottom edge, thrown so that it stops in the upper part of the window. */
-function rocket(width: number, height: number, colors: string[]): Piece {
+/**
+ * A piece at the bottom edge, thrown so that it stops in the upper part of the window. `blackWhite` = the text and the
+ * card color of the scheme: one fills it, the other outlines it.
+ */
+function rocket(width: number, height: number, blackWhite: string[]): Piece {
+	const [color, outline] = Math.random() < 0.5 ? blackWhite : blackWhite.toReversed();
 	const life = between(0.9, 1.3);
 	const rise = height * between(0.5, 0.85);
 	return {
-		...shape(colors),
-		size: 16,
+		...shape(),
+		color,
+		outline,
+		size: 13,
 		x: width * between(0.12, 0.88),
 		y: height,
 		vx: between(-60, 60),
@@ -65,25 +72,30 @@ function rocket(width: number, height: number, colors: string[]): Piece {
 }
 
 /** The confetti of a rocket that burst at x, y. */
-function burst({ x, y }: Piece, colors: string[]): Piece[] {
+function burst({ x, y }: Piece): Piece[] {
 	return Array.from({ length: PIECES }, (_, i) => {
 		const direction = (i / PIECES) * 2 * Math.PI;
-		const speed = between(80, 620);
+		const speed = between(60, 460);
 		return {
-			...shape(colors),
-			size: between(8, 15),
+			...shape(),
+			color: pick(BLUES),
+			size: between(6, 12),
 			x,
 			y,
 			vx: Math.cos(direction) * speed,
 			vy: Math.sin(direction) * speed,
-			gravity: 260,
+			gravity: 200,
 			life: between(1.4, 2.6),
 		};
 	});
 }
 
 /** Draws a piece around its middle. */
-function drawPiece(draw: CanvasRenderingContext2D, { triangle, color, size, x, y, angle }: Piece, alpha: number) {
+function drawPiece(
+	draw: CanvasRenderingContext2D,
+	{ triangle, color, outline, size, x, y, angle }: Piece,
+	alpha: number,
+) {
 	const r = size / 2;
 	draw.save();
 	draw.translate(x, y);
@@ -95,14 +107,20 @@ function drawPiece(draw: CanvasRenderingContext2D, { triangle, color, size, x, y
 		draw.moveTo(0, -r);
 		draw.lineTo(r, r);
 		draw.lineTo(-r, r);
+		draw.closePath();
 	} else draw.rect(-r, -r, size, size);
 	draw.fill();
+	if (outline) {
+		draw.strokeStyle = outline;
+		draw.lineWidth = 1.5;
+		draw.stroke();
+	}
 	draw.restore();
 }
 
 /**
- * The end of a finished tour: rockets fly up over the app and burst into confetti, triangles and squares, while the
- * caption makes its own substitution. The app under it can be used at once; onDone is called when the show is over or Esc ends it. With
+ * The end of a finished tour: black and white triangles and squares fly up over the app and burst into blue
+ * confetti, while the caption makes its own substitution. The app under it can be used at once; onDone is called when the show is over or Esc ends it. With
  * reduced motion only the caption shows.
  */
 export function Fireworks({ onDone }: { onDone?: () => void }) {
@@ -136,7 +154,7 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 			draw.scale(devicePixelRatio, devicePixelRatio);
 		}
 		const theme = getComputedStyle(document.documentElement);
-		const colors = COLORS.map((name) => theme.getPropertyValue(name));
+		const blackWhite = [theme.getPropertyValue("--ink"), theme.getPropertyValue("--surface")];
 
 		let last = performance.now();
 		let clock = 0;
@@ -150,11 +168,11 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 			fit();
 			if (launched < ROCKETS && clock > launched * PAUSE) {
 				launched++;
-				flying.push(rocket(width, height, colors));
+				flying.push(rocket(width, height, blackWhite));
 			}
 			flying = flying.flatMap((p) => {
 				if (p.age < p.life) return [p];
-				return p.rocket ? burst(p, colors) : [];
+				return p.rocket ? burst(p) : [];
 			});
 			draw.clearRect(0, 0, width, height);
 			for (const p of flying) {

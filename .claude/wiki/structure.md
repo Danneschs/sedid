@@ -192,7 +192,7 @@ app/
       useTour.ts                 useTour: running tour, its scenes (pages, puzzle), the first-visit offer
       components/
         Tour.tsx / .module.css   dimmed window with a highlight and the bubble
-        Fireworks.tsx / .module.css  the end of a finished tour: rockets burst into confetti
+        Fireworks.tsx / .module.css  the end of a finished tour: black and white rockets burst into blue confetti
         TourOffer.tsx / .module.css  card offering the tour on the first visit
     guide/                       Průvodce SEDem (guide section)
       inline.ts                  parseInline: `code` and **bold** in guide texts
