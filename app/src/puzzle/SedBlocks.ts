@@ -225,9 +225,15 @@ export class SedBlocks {
 		palette.reflow();
 	}
 
-	/** sed script built from the workspace: stacks on separate lines, "" for an empty workspace. */
+	/**
+	 * sed script built from the workspace: stacks on separate lines, "" for an empty workspace. Not workspaceToCode:
+	 * it drops blanks before newlines, which can belong to a text (`a foo  `) or hold it open (`a foo\ `).
+	 */
 	script(workspace: Blockly.Workspace) {
-		return this.generator.workspaceToCode(workspace).trim();
+		this.generator.init(workspace);
+		const stacks = workspace.getTopBlocks(true).map((b) => this.generator.blockToCode(b) as string);
+		// Only the newline a command that ends its line adds; one before it belongs to the text.
+		return stacks.join("\n").replace(/\n$/, "");
 	}
 
 	/** Sets Blockly's texts and (re)defines every block with the texts of `lang`; does nothing when it is current. */
