@@ -5,10 +5,10 @@ import s from "./Fireworks.module.css";
 /** How long the whole show takes, in ms; it fades at its end (Fireworks.module.css). */
 const SHOW = 6500;
 /** Rockets, and the time between two of them in s. */
-const ROCKETS = 8;
-const PAUSE = 0.5;
+const ROCKETS = 5;
+const PAUSE = 0.7;
 /** Pieces of confetti in a burst, and their shades: from the --signal of the light scheme to a tint of the dark one. */
-const PIECES = 28;
+const PIECES = 18;
 const BLUES = ["#1d4ea0", "#3568c4", "#5585d8", "#7fa6e8", "#a9c4f2"];
 /** How fast the air stops a piece of confetti, per s. */
 const DRAG = 1.8;
@@ -60,7 +60,7 @@ function rocket(width: number, height: number, blackWhite: string[]): Piece {
 		...shape(),
 		color,
 		outline,
-		size: 13,
+		size: 8,
 		x: width * between(0.12, 0.88),
 		y: height,
 		vx: between(-60, 60),
@@ -75,17 +75,17 @@ function rocket(width: number, height: number, blackWhite: string[]): Piece {
 function burst({ x, y }: Piece): Piece[] {
 	return Array.from({ length: PIECES }, (_, i) => {
 		const direction = (i / PIECES) * 2 * Math.PI;
-		const speed = between(60, 460);
+		const speed = between(40, 270);
 		return {
 			...shape(),
 			color: pick(BLUES),
-			size: between(6, 12),
+			size: between(3, 7),
 			x,
 			y,
 			vx: Math.cos(direction) * speed,
 			vy: Math.sin(direction) * speed,
-			gravity: 200,
-			life: between(1.4, 2.6),
+			gravity: 110,
+			life: between(1.2, 2),
 		};
 	});
 }
@@ -112,7 +112,7 @@ function drawPiece(
 	draw.fill();
 	if (outline) {
 		draw.strokeStyle = outline;
-		draw.lineWidth = 1.5;
+		draw.lineWidth = 1;
 		draw.stroke();
 	}
 	draw.restore();
@@ -185,7 +185,7 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 				p.x += p.vx * dt;
 				p.y += p.vy * dt;
 				p.angle += p.spin * dt;
-				drawPiece(draw, p, p.rocket ? 1 : Math.max(0, 1 - (p.age / p.life) ** 3));
+				drawPiece(draw, p, p.rocket ? 1 : 0.8 * Math.max(0, 1 - (p.age / p.life) ** 2));
 			}
 			if (launched < ROCKETS || flying.length) frame = requestAnimationFrame(show);
 		});
