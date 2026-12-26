@@ -30,7 +30,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `paramField(name, p: ParamSpec, t: Texts)` — Blockly field JSON of one param by `p.field`:
   - `"text"` (default): `field_input` (`text` = `initial ?? ''`, spellcheck off);
   - `"check"`: `field_checkbox` (`checked` = `initial ?? 'FALSE'`; the field value is `"TRUE"`/`"FALSE"`);
-  - `"flags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags }`;
+  - `"flags"`, `"addressFlags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags, address: <field is "addressFlags"> }`;
   - `"label"`: `MENU_FIELD` whose options function (run on every opening, `this` = the field) gives `[t.puzzle.jumpToEnd, '']` then `menuOptions(<getFieldValue('name') of every sed_: block on the block's workspace>, current value)`; the default value is `''` (jump to the end);
   - `"file"`: `MENU_FIELD` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
