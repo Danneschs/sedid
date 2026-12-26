@@ -23,7 +23,7 @@ Turns a sed script into puzzle blocks: Blockly JSON state that `Blockly.serializ
 | `:label`, `b`/`t`/`T` [label] | {`name`} / {`label`}: up to a blank, newline, `;`, `}` or `#` (GNU `read_label`; the same rule as `keepLabel` in [blockSpecs.md](blockSpecs.md)) |
 | `r`/`R`/`w`/`W` file | {`file`}: rest of the line |
 | `l`/`q`/`Q` [n] | {`n`}: the digits |
-| `v` [version] | {`version`}: read like a label |
+| `v` [version] | {`version`}: read like a label; `raw` with characters other than digits and dots (the field would drop them) |
 | anything else | `raw` up to the next `;` or newline (not reached for a script sed accepted) |
 
 Addresses (`address()`, `point()`): read whole even when kept as `raw`; blanks are skipped where GNU skips them: around the range comma (`1 , 3`), around `~` and after `+` (`2 ~ 3`, `2,+ 1`), before and between the regex flags (`/x/ I M`).
@@ -35,7 +35,7 @@ Addresses (`address()`, `point()`): read whole even when kept as `raw`; blanks a
 | `/re/` or `\cREc` (not empty), maybe with the flags `I`, `M` | `pattern` {`pattern`: the regex between slashes, `toSlash`; brackets skipped when looking for the delimiter; `flags`: the flags as written without blanks, `""` for none (the field writes each once, `IM`)} |
 | `N,M`, `N,$` | `range` {`from`, `to`}; `raw` before a `c` without `!` and braces (`2,4c X` prints its text once, at the range end; `2,4{c X}` would print it on every line) |
 | any of the above followed by `!` (blanks allowed) | the same address block with field `not: "TRUE"` (the except box) |
-| `0`, `first~step`, the empty regex `//` (it reuses the last regex; the block would drop the address), `addr,+N`, `addr,~N`, a range with a regex | `raw` (the whole command, `!` included) |
+| `!` without an address (the command runs on no line), `0`, `first~step`, the empty regex `//` (it reuses the last regex; the block would drop the address), `addr,+N`, `addr,~N`, a range with a regex | `raw` (the whole command, `!` included) |
 
 ## Private
 - `type Address` — `{ kind, fields }`, `"none"` or `"raw"`; `fields` holds `not: "TRUE"` for a negated address.

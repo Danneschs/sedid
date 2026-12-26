@@ -149,9 +149,12 @@ class Parser {
 			case "Q":
 				this.skip(" \t");
 				return block(c, { n: this.while(/[0-9]/) });
-			case "v":
+			case "v": {
 				this.skip(" \t");
-				return block("v", { version: this.label() });
+				const version = this.label();
+				// The field keeps only digits and dots, which would make another version of it.
+				return /[^0-9.]/.test(version) ? "raw" : block("v", { version });
+			}
 			default:
 				// Not reached for a script sed accepted; kept whole up to the next separator.
 				this.while(/[^;\n]/);
@@ -180,7 +183,12 @@ class Parser {
 	/** The address before a command, read whole even when the blocks cannot express it; `!` ticks the except box. */
 	private address(): Address {
 		const first = this.point();
-		if (first === null) return "none";
+		if (first === null) {
+			if (this.s[this.i] !== "!") return "none";
+			// `!` alone: the command runs on no line; the blocks have a `!` only with an address.
+			this.while(/[! \t]/);
+			return "raw";
+		}
 		let second: string | null = null;
 		this.skip(" \t");
 		if (this.s[this.i] === ",") {
