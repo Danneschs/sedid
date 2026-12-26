@@ -6,17 +6,19 @@ import s from "./Fireworks.module.css";
 const SHOW = 6500;
 /** Rockets, and the time between two of them in s. */
 const ROCKETS = 12;
-const PAUSE = 0.35;
-/** What a rocket bursts into: every fourth spark is a dog (s/🐱/🐶/), the others are pieces of sed scripts. */
-const SPARKS = 28;
-const DOG = "🐶";
-const PIECES = ["s", "p", "d", "g", "h", "G", "H", "x", "N", "D", "$!d", "{", "}", "/", "-n", "^", "$", ".*"];
-/** Theme colors of the sparks; every burst has one. */
+const PAUSE = 0.32;
+/** Pieces of confetti in a burst, and the theme colors they take. */
+const PIECES = 44;
 const COLORS = ["--sec-1", "--sec-2", "--sec-3", "--sec-4", "--signal", "--stop"];
+/** How fast the air stops a piece of confetti, per s. */
+const DRAG = 1.8;
 
-/** One flying glyph; times in s, lengths in px. A rocket slows down to a stop at the end of its life and bursts. */
-type Glyph = {
-	text: string;
+/**
+ * One flying triangle or square; times in s, lengths in px, angles in radians. A rocket slows down to a stop at the end
+ * of its life and bursts.
+ */
+type Piece = {
+	triangle: boolean;
 	color: string;
 	size: number;
 	x: number;
@@ -24,6 +26,9 @@ type Glyph = {
 	vx: number;
 	vy: number;
 	gravity: number;
+	angle: number;
+	/** Radians per s. */
+	spin: number;
 	age: number;
 	life: number;
 	rocket?: boolean;
@@ -33,48 +38,71 @@ type Glyph = {
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
-/** A cat at the bottom edge, thrown so that it stops in the upper half of the window. */
-function rocket(width: number, height: number): Glyph {
+/** What a rocket and a piece of confetti have in common: a random shape, color and turn. */
+const shape = (colors: string[]) => ({
+	triangle: Math.random() < 0.5,
+	color: pick(colors),
+	angle: between(0, 2 * Math.PI),
+	spin: between(-9, 9),
+	age: 0,
+});
+
+/** A piece at the bottom edge, thrown so that it stops in the upper part of the window. */
+function rocket(width: number, height: number, colors: string[]): Piece {
 	const life = between(0.9, 1.3);
 	const rise = height * between(0.5, 0.85);
 	return {
-		text: "🐱",
-		color: "#000",
-		size: 34,
+		...shape(colors),
+		size: 16,
 		x: width * between(0.12, 0.88),
 		y: height,
 		vx: between(-60, 60),
 		vy: (-2 * rise) / life,
 		gravity: (2 * rise) / life ** 2,
-		age: 0,
 		life,
 		rocket: true,
 	};
 }
 
-/** The sparks of a rocket that burst at x, y. */
-function burst({ x, y }: Glyph, color: string): Glyph[] {
-	return Array.from({ length: SPARKS }, (_, i) => {
-		const angle = (i / SPARKS) * 2 * Math.PI;
-		const speed = between(90, 330);
+/** The confetti of a rocket that burst at x, y. */
+function burst({ x, y }: Piece, colors: string[]): Piece[] {
+	return Array.from({ length: PIECES }, (_, i) => {
+		const direction = (i / PIECES) * 2 * Math.PI;
+		const speed = between(80, 620);
 		return {
-			text: i % 4 ? pick(PIECES) : DOG,
-			color,
-			size: between(17, 27),
+			...shape(colors),
+			size: between(8, 15),
 			x,
 			y,
-			vx: Math.cos(angle) * speed,
-			vy: Math.sin(angle) * speed,
-			gravity: 170,
-			age: 0,
-			life: between(1.1, 2),
+			vx: Math.cos(direction) * speed,
+			vy: Math.sin(direction) * speed,
+			gravity: 260,
+			life: between(1.4, 2.6),
 		};
 	});
 }
 
+/** Draws a piece around its middle. */
+function drawPiece(draw: CanvasRenderingContext2D, { triangle, color, size, x, y, angle }: Piece, alpha: number) {
+	const r = size / 2;
+	draw.save();
+	draw.translate(x, y);
+	draw.rotate(angle);
+	draw.globalAlpha = alpha;
+	draw.fillStyle = color;
+	draw.beginPath();
+	if (triangle) {
+		draw.moveTo(0, -r);
+		draw.lineTo(r, r);
+		draw.lineTo(-r, r);
+	} else draw.rect(-r, -r, size, size);
+	draw.fill();
+	draw.restore();
+}
+
 /**
- * The end of a finished tour: cats fly up over the app and burst into dogs and sed commands, while the caption makes its
- * own substitution. The app under it can be used at once; onDone is called when the show is over or Esc ends it. With
+ * The end of a finished tour: rockets fly up over the app and burst into confetti, triangles and squares, while the
+ * caption makes its own substitution. The app under it can be used at once; onDone is called when the show is over or Esc ends it. With
  * reduced motion only the caption shows.
  */
 export function Fireworks({ onDone }: { onDone?: () => void }) {
@@ -106,16 +134,14 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 			el.width = width * devicePixelRatio;
 			el.height = height * devicePixelRatio;
 			draw.scale(devicePixelRatio, devicePixelRatio);
-			draw.textAlign = "center";
-			draw.textBaseline = "middle";
 		}
 		const theme = getComputedStyle(document.documentElement);
-		const mono = theme.getPropertyValue("--font-mono");
+		const colors = COLORS.map((name) => theme.getPropertyValue(name));
 
 		let last = performance.now();
 		let clock = 0;
 		let launched = 0;
-		let flying: Glyph[] = [];
+		let flying: Piece[] = [];
 		let frame = requestAnimationFrame(function show(now) {
 			// a window in the background gets no frames: go on from where the show stopped, do not jump
 			const dt = Math.min((now - last) / 1000, 0.05);
@@ -124,22 +150,24 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 			fit();
 			if (launched < ROCKETS && clock > launched * PAUSE) {
 				launched++;
-				flying.push(rocket(width, height));
+				flying.push(rocket(width, height, colors));
 			}
-			flying = flying.flatMap((g) => {
-				if (g.age < g.life) return [g];
-				return g.rocket ? burst(g, theme.getPropertyValue(pick(COLORS))) : [];
+			flying = flying.flatMap((p) => {
+				if (p.age < p.life) return [p];
+				return p.rocket ? burst(p, colors) : [];
 			});
 			draw.clearRect(0, 0, width, height);
-			for (const g of flying) {
-				g.age += dt;
-				g.vy += g.gravity * dt;
-				g.x += g.vx * dt;
-				g.y += g.vy * dt;
-				draw.globalAlpha = g.rocket ? 1 : Math.max(0, 1 - (g.age / g.life) ** 2);
-				draw.fillStyle = g.color;
-				draw.font = `600 ${g.size}px ${mono}`;
-				draw.fillText(g.text, g.x, g.y);
+			for (const p of flying) {
+				p.age += dt;
+				p.vy += p.gravity * dt;
+				if (!p.rocket) {
+					p.vx *= 1 - DRAG * dt;
+					p.vy *= 1 - DRAG * dt;
+				}
+				p.x += p.vx * dt;
+				p.y += p.vy * dt;
+				p.angle += p.spin * dt;
+				drawPiece(draw, p, p.rocket ? 1 : Math.max(0, 1 - (p.age / p.life) ** 3));
 			}
 			if (launched < ROCKETS || flying.length) frame = requestAnimationFrame(show);
 		});
