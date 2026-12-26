@@ -1,0 +1,253 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[czech]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,xcolor,listings,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E9C}
+\definecolor{codebg}{HTML}{F3F3F3}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex}{1.5ex}{\Large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex}{1ex}{\large\bfseries\color{accent}}}
+\makeatother
+\newcommand{\code}[1]{\colorbox{codebg}{\ttfamily\small\strut\detokenize{#1}}}
+\lstset{basicstyle=\ttfamily\small, backgroundcolor=\color{codebg}, columns=fullflexible,
+	keepspaces=true, showstringspaces=false, frame=single, rulecolor=\color{codebg}, breaklines=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex}
+\renewcommand{\arraystretch}{1.25}
+\graphicspath{{../presentation/2/res/}}
+
+\begin{document}
+
+\begin{titlepage}
+	\centering
+	\vspace*{4cm}
+	{\Huge\bfseries\color{accent} SEDid\par}
+	\vspace{1em}
+	{\Large Interaktivní debugger a generátor příkazů jazyka \texttt{sed}\par}
+	\vspace{2em}
+	{\large Semestrální práce z předmětu KIV/FJP\par}
+	\vfill
+	{\large Daniel Sibolerski, Jan Gabriel Feřstek\par}
+	\vspace{0.5em}
+	Fakulta aplikovaných věd Západočeské univerzity v Plzni\par
+	\vspace{0.5em}
+	\today
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Zadání a cíl práce}
+\texttt{sed} (Stream EDitor) je turingovsky úplný jazyk pro úpravu proudu textu. Má stručnou, obtížně čitelnou
+syntaxi a jeho vlastní ladicí výpis (\texttt{-{}-debug}) se špatně sleduje. SEDid je webová aplikace, která:
+\begin{enumerate}
+	\item krok po kroku ukazuje, co GNU \texttt{sed} dělá s každým řádkem vstupu,
+	\item umožňuje sestavit skript z vizuálních bloků a přeložit hotový skript zpět na bloky.
+\end{enumerate}
+
+\section{Architektura}
+Aplikace běží celá v prohlížeči (React, TypeScript, Vite), nepotřebuje server.
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 9mm, >={Stealth},
+	box/.style={draw=accent, rounded corners=2pt, align=center, minimum height=11mm, minimum width=30mm, font=\small}]
+	\node[box] (cmd) {příkaz a soubory};
+	\node[box, right=of cmd] (sed) {GNU sed\\(WebAssembly)};
+	\node[box, right=of sed] (trace) {záznam kroků\\(JSON)};
+	\node[box, below=of trace] (ui) {debugger};
+	\node[box, below=of cmd] (blocks) {bloky};
+	\draw[->] (cmd) -- (sed);
+	\draw[->] (sed) -- (trace);
+	\draw[->] (trace) -- (ui);
+	\draw[<->] (cmd) -- node[right, font=\scriptsize] {překlad} (blocks);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Úprava GNU sedu}
+Vlastní interpret by se od skutečného sedu v detailech lišil. Proto překládáme do WebAssembly přímo GNU sed 4.9
+a upravujeme ho patchem (\texttt{sed-wasm/trace.patch}). S proměnnou \texttt{SED\_TRACE} sed nejdříve vypíše
+přeložený program a potom po každém kroku jeden záznam ve formátu JSON: index příkazu, zda byl přeskočen,
+soubor, číslo řádku, pattern space a hold space. Bez proměnné se chová jako původní sed.
+
+\section{Debugger}
+\begin{center}
+	\includegraphics[width=\textwidth]{switch_cat_dog_hold_debugger.png}
+\end{center}
+% TODO: nahradit aktuálním snímkem (panel Program se od prezentace změnil) a popsat ovládání.
+
+\section{Skládačka}
+\begin{center}
+	\includegraphics[width=\textwidth]{puzzle.png}
+\end{center}
+Bloky se překládají na skript a ten se zkontroluje skutečným sedem. Opačný směr zajišťuje vlastní parser,
+který čte skript stejným způsobem jako GNU sed (soubor \texttt{compile.c}).
+
+\subsection{Gramatika čteného jazyka}
+Parser dostává jen skripty, které sed přijal, proto sám chyby nehlásí.
+
+\begin{lstlisting}
+skript    = { oddelovac | prikaz } ;
+oddelovac = " " | tabulator | novy_radek | ";" ;
+prikaz    = "#" text | [ adresa ] ( "{" skript "}" | funkce ) ;
+adresa    = bod [ "," ( bod | "+" cislo | "~" cislo ) ] { "!" } ;
+bod       = "$" | cislo [ "~" cislo ]
+          | "/" regex "/" { "I" | "M" } | "\" d regex d { "I" | "M" } ;
+funkce    = "=" | "d" | "D" | "g" | "G" | "h" | "H" | "n" | "N"
+          | "p" | "P" | "x" | "z" | "F"
+          | "s" d regex d nahrada d { priznak } [ "w" soubor ]
+          | "y" d znaky d znaky d
+          | ( "a" | "i" | "c" ) [ "\" [ novy_radek ] ] text
+          | ":" navesti
+          | ( "b" | "t" | "T" ) [ navesti ]
+          | ( "r" | "R" | "w" | "W" ) soubor
+          | "e" [ prikaz_shellu ]
+          | ( "l" | "q" | "Q" ) [ cislo ]
+          | "v" [ verze ] ;
+priznak   = "g" | "p" | "i" | "I" | "m" | "M" | "e" | cislo ;
+\end{lstlisting}
+\texttt{d} je libovolný oddělovač, v rámci jednoho příkazu stále stejný. Mezery mezi částmi příkazu gramatika
+pro přehlednost vynechává.
+
+\subsection{Co bloky neumí a proč}
+\textbf{Debugger umí všechny zápisy}, protože skript provádí skutečný GNU sed. Omezení se týkají jen převodu
+do bloků. Parser i tyto zápisy celé přečte, ale blok pro ně nemá pole. Takový příkaz se proto uloží do šedého
+bloku \uv{Vlastní kód} přesně tak, jak byl napsán, takže sestavený skript dělá totéž.
+
+Bloky jsme navrhli pro běžné použití: jedno pole na jeden údaj, bez nejednoznačností. Vzácná rozšíření GNU
+sedu by skládačku zesložitila.
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.6cm}>{\raggedright}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
+	\toprule
+	\textbf{Zápis} & \textbf{Proč nejde do bloku} & \textbf{Šlo by to doplnit?} \\
+	\midrule
+	\code{0,/re/} \code{1~2} \code{addr,+N} \code{addr,~N} \code{/a/,/b/}
+	& Pole Od a Do v bloku \uv{Na řádcích} berou jen čísla a \code{$}. Jde o jiné druhy rozsahů, hlavně rozšíření GNU sedu.
+	& Ano, povolit zápisy v polích nebo přidat bloky. \\
+	\code{/re/I} \code{/re/M} & Blok vzoru nemá pole pro příznaky.
+	& Ano, zaškrtávátka jako u \texttt{s}. \\
+	\code{//} & Prázdné pole vzoru znamená \uv{bez adresy}, tedy všechny řádky. \code{//} ale znamená poslední použitý regex.
+	& Těžko, jedno pole by mělo dva významy. \\
+	\code{s///w soubor} & Okénko příznaků má jen g, i, m, e, p a číslo, pro \texttt{w} chybí pole na jméno souboru.
+	& Ano. \\
+	nový řádek ve vzoru nebo náhradě & Pole bloku jsou jednořádková. & Spíše ne. \\
+	\code{pe} & Zaškrtávátka píšou příznaky v pevném pořadí \code{ep}. Přitom \code{pe} (vypíše, pak spustí) a
+	\code{ep} (spustí, pak vypíše) dělají něco jiného. & Šlo, ale je to velmi vzácné. \\
+	\code{y} s jinými escapy & Blok bere znaky doslova a escapuje je sám, jiné escapy by zapsat neuměl. & Vzácný případ. \\
+	\code{a} \code{i} \code{c} s mezerou nebo \texttt{\textbackslash} na začátku, více řádků & Blok píše jednořádkovou formu
+	\code{a text}. Sed v ní úvodní mezery zahodí a pole více řádků neunese. & Začátek ano, více řádků ne. \\
+	\code{2,4c X} & Adresní bloky píšou závorky \code{2,4{c X}}. Uvnitř závorek ale \texttt{c} vypíše text na každém
+	řádku, ne jednou na konci rozsahu. & Ano, výjimkou pro \texttt{c}. \\
+	\texttt{\#n} na 1. řádku & Není to komentář, ale volba \code{-n}. & Ano, snadno jako volbu \code{-n}. \\
+	\bottomrule
+\end{tabularx}
+
+\section{Zajímavosti z řešení}
+\begin{itemize}
+	\item \textbf{Nekonečné cykly:} program \code{:a;ba} by zablokoval prohlížeč, proto sed po limitu kroků skončí.
+	\item \textbf{Příkaz \texttt{e}:} v prohlížeči není shell. Místo výstupu příkazu se vypíše zástupný text
+	\code{$(PRIKAZ)}.
+	\item \textbf{Číslo řádku při více souborech:} na posledním řádku souboru sed už otevře další soubor, aby
+	poznal adresu \code{$}. Jméno souboru proto přebíráme jen u kroku, který opravdu četl řádek.
+\end{itemize}
+
+\section{Testování}\label{sec:testy}
+Automatické testy (Vitest, \texttt{npm test}): 634 testů ve 24 souborech. Testy, lint a build spouští
+GitHub Actions při vydání verze.
+
+\subsection{Ověření, že se sed chová správně}
+Sed jsme nepsali znovu, ale přeložili jsme originální GNU sed 4.9. Chování se přesto mohlo změnit překladem do
+WebAssembly nebo naším patchem, proto ho ověřujeme na několika úrovních.
+
+\begin{description}[style=nextline]
+	\item[Porovnání s nativním GNU sedem (\texttt{nativeSed.test.ts})]
+	Stejný příkaz na stejném vstupu spustíme v našem sedu se zapnutým záznamem kroků a v GNU sedu 4.9
+	nainstalovaném v systému. Musí se shodovat výstup, návratový kód, chybové hlášení i soubory po běhu.
+	Porovnává se 116 případů: všechny příklady z průvodce v obou jazycích a sada zaměřená na adresy, skoky,
+	hold space, práci se soubory a chyby. Všechny se shodují. Bez nativního sedu 4.9 se tato část přeskočí.
+	\item[Běh a záznam kroků (\texttt{runSed}, \texttt{trace}, \texttt{recording})]
+	Kontrolujeme očekávané výstupy, chybová hlášení, limit kroků a stav pattern a hold space po krocích.
+	\item[Skládačka (\texttt{fromScript.test.ts})]
+	Skript převedeme na bloky a zpět a oba skripty spustíme. Musí dát stejný výstup.
+	\item[Vysvětlivky (\texttt{describeSed.test.ts})]
+	Z našeho rozboru regulárního výrazu vygenerujeme texty, které mu mají odpovídat, a sed to musí potvrdit.
+\end{description}
+
+Porovnání s nativním sedem nepokrývá příkaz \texttt{e} (v prohlížeči se jen nahrazuje zástupným textem),
+standardní vstup a limit kroků.
+
+\section{Sestavení a spuštění}
+Potřebný je Node.js 24. Příkazy se spouští ve složce \texttt{app/}:
+\begin{lstlisting}
+npm install
+npm run dev      # vyvojovy server
+npm run build    # produkcni build do dist/
+\end{lstlisting}
+Přeložený sed je součástí repozitáře. Jeho nové sestavení (\texttt{sed-wasm/build.sh}) vyžaduje Podman nebo Docker.
+
+\section{Závěr}
+% TODO: zhodnocení, rozdělení práce, možná rozšíření.
+
+\newpage
+\appendix
+\renewcommand{\arraystretch}{1.05}\small
+\section{Návrh bodového hodnocení}
+Vycházíme ze stupnice pro překladače: základ za 10 bodů a rozšíření po 1 až 3 bodech.
+
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+	\toprule
+	\textbf{Položka} & \textbf{Body} \\
+	\midrule
+	Základ: krokování vpřed i zpět, pattern a hold space, výstup & 10 \\
+	\midrule
+	Vlastní patch GNU sedu 4.9 pro výpis kroků & 3 \\
+	Překlad GNU sedu do WebAssembly, běh v prohlížeči & 2 \\
+	Překlad vizuálních bloků na sed skript & 3 \\
+	Kontrola sestaveného skriptu skutečným sedem & 1 \\
+	Zpětný překlad sed skriptu na bloky (vlastní parser) & 3 \\
+	Slovní vysvětlení příkazů sedu & 2 \\
+	Slovní vysvětlení regulárních výrazů (vlastní parser) & 2 \\
+	Breakpointy, přeskočení cyklu, skoky na návěští & 2 \\
+	Přehrávání a časová osa po cyklech & 1 \\
+	Zvýraznění změn v pattern space & 1 \\
+	Výsledek každého příkazu \texttt{s} přímo v programu & 1 \\
+	Terminál s historií a doplňováním & 2 \\
+	Práce s více soubory včetně souborů z disku & 1 \\
+	Průvodce s animovanými lekcemi & 2 \\
+	Přehled příkazů sedu & 1 \\
+	Přenos příkladů z průvodce do skládačky a debuggeru & 1 \\
+	Sbalovací panely & 1 \\
+	Sdílení odkazem & 1 \\
+	Čeština a angličtina & 1 \\
+	Světlý a tmavý režim & 1 \\
+	Automatický build a release (GitHub Actions) & 1 \\
+	Rozbor příkazové řádky (uvozovky, volby příkazu \texttt{sed}) & 2 \\
+	Adresní bloky (řádek, rozsah, vzor, poslední řádek) s negací & 2 \\
+	Výběr příznaků příkazu \texttt{s} v okénku & 1 \\
+	Nabídka návěští a souborů přímo v blocích & 1 \\
+	Volby \texttt{-n} a \texttt{-E} ve skládačce & 1 \\
+	Rozšířené regulární výrazy (\texttt{-E}) ve vysvětlivkách & 1 \\
+	Zobrazení souboru a čísla řádku u kroku & 1 \\
+	Ukládání souborů v prohlížeči & 1 \\
+	Kopírování výstupu terminálu & 1 \\
+	Klávesové zkratky pro krokování & 1 \\
+	Ochrana před nekonečným cyklem & 1 \\
+	Soubory zapsané sedem se objeví v záložkách & 1 \\
+	Zástupný výstup příkazu \texttt{e} v prohlížeči & 1 \\
+	Licence GPL a zdrojový kód přiložený k buildu & 1 \\
+	Animované přechody mezi sekcemi & 1 \\
+	Barevné skupiny bloků podle druhu příkazu & 1 \\
+	\midrule
+	Automatické testy (kapitola~\ref{sec:testy}) & 3 \\
+	\midrule
+	\textbf{Celkem} & \textbf{64} \\
+	\bottomrule
+\end{tabularx}
+
+\end{document}
