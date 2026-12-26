@@ -69,7 +69,7 @@ export const en: Texts = {
 		},
 		offer: {
 			title: "New here?",
-			text: "A short tour shows you how SEDid works. You can find it later under the question mark in the top bar.",
+			text: "A short tour shows you how SEDid works. Your files stay, only the terminal is cleared. You can find it later under the question mark in the top bar.",
 			start: "Start the tour",
 			dismiss: "Not now",
 		},

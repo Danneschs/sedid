@@ -153,7 +153,7 @@ export const cs = {
 		} satisfies Record<TourScope, [name: string, about: string]>,
 		offer: {
 			title: "Jsi tu poprvé?",
-			text: "Krátká prohlídka ti ukáže, jak se SEDid ovládá. Později ji najdeš pod otazníkem v horní liště.",
+			text: "Krátká prohlídka ti ukáže, jak se SEDid ovládá. Soubory zůstanou, jen terminál se vyprázdní. Později ji najdeš pod otazníkem v horní liště.",
 			start: "Spustit prohlídku",
 			dismiss: "Teď ne",
 		},

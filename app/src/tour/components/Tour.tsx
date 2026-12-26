@@ -105,8 +105,11 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 			if (e.altKey || e.ctrlKey || e.metaKey) return;
 			// the bubbles name these keys, and the browser would reload the page on F5
 			if (["F5", "F9", "F10"].includes(e.key)) e.preventDefault();
-			// a held arrow would run through the whole tour
-			if (e.repeat) return;
+			// a held arrow, or Enter on the focused Next, would run through the whole tour
+			if (e.repeat) {
+				if (e.key === "Enter") e.preventDefault();
+				return;
+			}
 			if (e.key === "ArrowRight") onGo?.(index + 1);
 			else if (e.key === "ArrowLeft" && index > 0) onGo?.(index - 1);
 		}
@@ -132,7 +135,7 @@ export function Tour({ stops, index, onGo, onEnd }: TourProps) {
 				className={`${s.bubble} ${target === null ? s.intro : ""} ${waiting ? s.waiting : ""}`}
 				style={{ left: shown?.left, top: shown?.top }}>
 				{part && (
-					<ul className={s.parts}>
+					<ul className={s.parts} aria-label={t.nav.label}>
 						{TOUR_PARTS.map((p) => (
 							<li key={p} aria-current={p === part || undefined}>
 								{t.tour.scopes[p][0]}

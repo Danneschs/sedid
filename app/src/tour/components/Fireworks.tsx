@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { useTexts } from "../../shared/lang";
 import s from "./Fireworks.module.css";
 
-/** How long the whole show takes, in ms; the caption fades at its end (Fireworks.module.css). */
+/** How long the whole show takes, in ms; it fades at its end (Fireworks.module.css). */
 const SHOW = 6500;
 /** Rockets, and the time between two of them in s. */
 const ROCKETS = 12;
@@ -74,8 +74,8 @@ function burst({ x, y }: Glyph, color: string): Glyph[] {
 
 /**
  * The end of a finished tour: cats fly up over the app and burst into dogs and sed commands, while the caption makes its
- * own substitution. The app under it can be used at once; onDone is called when the show is over. With reduced motion
- * only the caption shows.
+ * own substitution. The app under it can be used at once; onDone is called when the show is over or Esc ends it. With
+ * reduced motion only the caption shows.
  */
 export function Fireworks({ onDone }: { onDone?: () => void }) {
 	const { finale } = useTexts().tour;
@@ -84,32 +84,45 @@ export function Fireworks({ onDone }: { onDone?: () => void }) {
 	const done = useEffectEvent(() => onDone?.());
 	useEffect(() => {
 		const timer = setTimeout(() => done(), SHOW);
-		return () => clearTimeout(timer);
+		const onKey = (e: KeyboardEvent) => e.key === "Escape" && done();
+		window.addEventListener("keydown", onKey);
+		return () => {
+			clearTimeout(timer);
+			window.removeEventListener("keydown", onKey);
+		};
 	}, []);
 
 	useEffect(() => {
 		const el = canvas.current;
 		const draw = el?.getContext("2d");
 		if (!el || !draw || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-		const width = innerWidth;
-		const height = innerHeight;
-		el.width = width * devicePixelRatio;
-		el.height = height * devicePixelRatio;
-		draw.scale(devicePixelRatio, devicePixelRatio);
-		draw.textAlign = "center";
-		draw.textBaseline = "middle";
+		let width = 0;
+		let height = 0;
+		/** Gives the canvas the size of the window; that also resets its drawing state. */
+		function fit() {
+			if (!el || !draw || (width === innerWidth && height === innerHeight)) return;
+			width = innerWidth;
+			height = innerHeight;
+			el.width = width * devicePixelRatio;
+			el.height = height * devicePixelRatio;
+			draw.scale(devicePixelRatio, devicePixelRatio);
+			draw.textAlign = "center";
+			draw.textBaseline = "middle";
+		}
 		const theme = getComputedStyle(document.documentElement);
 		const mono = theme.getPropertyValue("--font-mono");
 
-		const start = performance.now();
-		let last = start;
+		let last = performance.now();
+		let clock = 0;
 		let launched = 0;
 		let flying: Glyph[] = [];
 		let frame = requestAnimationFrame(function show(now) {
 			// a window in the background gets no frames: go on from where the show stopped, do not jump
 			const dt = Math.min((now - last) / 1000, 0.05);
 			last = now;
-			if (launched < ROCKETS && now - start > launched * PAUSE * 1000) {
+			clock += dt;
+			fit();
+			if (launched < ROCKETS && clock > launched * PAUSE) {
 				launched++;
 				flying.push(rocket(width, height));
 			}
