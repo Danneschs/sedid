@@ -11,5 +11,5 @@ Styles for [Tour.md](Tour.md). Tokens: [theme.md](../../theme.md).
 | `.waiting` | `visibility: hidden` until the first position is known |
 | `.intro` | the bubble of a part's intro: 460px wide (at most the window − 24px), more padding, title 28px, text 15.5px |
 | `.parts` | the row of the three parts: `--sunken` pills, the one with `aria-current` filled with `--signal` |
-| `.head` / `.count` | title row / "3 z 16" in small `--graphite` |
+| `.head` / `.count` | title row / "3 z 19" in small `--graphite` |
 | `.buttons` / `.skip` | button row / the end button pushed to the left |
