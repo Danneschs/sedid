@@ -114,7 +114,7 @@ export function Player({
 	const idle = !failed && frame === 0 && !playing;
 
 	return (
-		<div className={s.player}>
+		<div className={s.player} data-tour="example">
 			<div className={s.stage}>
 				{/* Stays mounted after the start, so the veil can fade out (and back in on a return to frame 0) */}
 				{!failed && (

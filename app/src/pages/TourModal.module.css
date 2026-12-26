@@ -1,0 +1,30 @@
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.scope {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	padding: 10px 14px;
+	border: 1px solid var(--rule);
+	border-radius: var(--r-control);
+	background: transparent;
+	text-align: left;
+}
+.scope:hover {
+	border-color: var(--signal);
+	background: var(--signal-soft);
+}
+.scope strong {
+	font-weight: 600;
+}
+.scope span {
+	color: var(--graphite);
+	font-size: 13px;
+}

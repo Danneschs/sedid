@@ -21,7 +21,7 @@ export function StepCard({
 	const t = useTexts();
 	const { step, total, cycle, line, pattern, hold, patternChanged, holdChanged, printed } = snapshot;
 	return (
-		<Panel>
+		<Panel data-tour="step">
 			<p className={s.where}>
 				{[t.hero.stepOf(step, total), t.steps.cycle(cycle), t.hero.line(line)].join(" · ")}
 			</p>
