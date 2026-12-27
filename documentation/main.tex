@@ -154,6 +154,9 @@ kód je uložen na GitHubu.
 \linkbutton{signal}{white}{https://home.zcu.cz/~sibodan/sedid/}{Otevřít SEDid}\hspace{0.8em}%
 \linkbutton{signalsoft}{signal}{https://github.com/Danneschs/sedid}{Zdrojový kód}
 
+\medskip
+Zpracování příkazu zobrazuje následující schéma.
+
 \begin{center}
 \begin{tikzpicture}[node distance=5mm and 9mm, >={Stealth},
 	box/.style={draw=signal, fill=signalsoft, rounded corners=8pt, align=center, minimum height=11mm, minimum width=30mm, font=\small}]
@@ -216,6 +219,8 @@ a zbývající část okna slouží ke krokování:
 
 \keep{0.33}
 \subsection{Ovládání}
+Následující tabulka uvádí ovládací prvky debuggeru a jejich klávesové zkratky.
+
 \begin{tabularx}{\textwidth}{@{}p{3.3cm}p{2.7cm}X@{}}
 	\toprule
 	\rowcolor{signalsoft}\textbf{Akce} & \textbf{Klávesa} & \textbf{Popis} \\
@@ -251,7 +256,7 @@ a rozšířenou syntaxi (\texttt{-E})~\cite{sedmanual}, protože například \co
 ale strom, jehož uzly jsou například text, množina znaků, skupina, alternativa, opakování
 nebo backreference. Větu z něj sestavuje až uživatelské rozhraní,
 a to česky nebo anglicky. Například \code{s/[0-9]\+/X/g} je popsáno jako náhrada jednoho ze znaků 0--9 (jednou nebo
-víckrát) textem \uv{X}, a to u všech výskytů.
+víckrát) textem \uv{X}, a to u všech výskytů. Příklad stromu zobrazuje následující obrázek.
 
 \begin{center}
 \begin{tikzpicture}[>={Stealth}, level distance=10mm, edge from parent/.style={draw=signal, ->},
@@ -273,7 +278,7 @@ víckrát) textem \uv{X}, a to u všech výskytů.
 
 \keep{0.5}
 \section{Puzzle (skládačka)}
-\screenshot{puzzle.png}{Příkaz z předchozího obrázku převedený tlačítkem \uv{Do skládačky}.}
+\screenshot{puzzle.png}{Příkaz z obrázku na začátku kapitoly~\ref{sec:debugger} převedený tlačítkem \uv{Do skládačky}.}
 
 Přetahování a spojování bloků zajišťuje knihovna Blockly~\cite{blockly}, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
 pro každý z 34 příkazů GNU sedu~\cite{sedmanual} a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
@@ -297,8 +302,8 @@ bloku \uv{Vlastní kód} v původní podobě, takže chování sestaveného skri
 Příkaz s volbou, kterou puzzle nepodporuje (např. \code{-i} nebo \code{-z}), se nepřevede.
 
 Puzzle má být jednoduché, bloky jsou proto určeny pro běžné použití: jedno pole pro jeden údaj, bez
-nejednoznačností. Podpora všech zápisů by jej zesložitila. Tabulka uvádí hlavní nepodporované zápisy a důvod, proč
-nebyly doplněny.
+nejednoznačností. Podpora všech zápisů by jej zesložitila. Následující tabulka uvádí hlavní nepodporované zápisy
+a důvod, proč nebyly doplněny.
 
 \begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.3cm}>{\raggedright}X>{\raggedright\arraybackslash}p{5cm}@{}}
 	\toprule
@@ -478,6 +483,8 @@ stojí řídicí znak \texttt{0x1E}):
 \{\detokenize{"e":"cmd","i":2,"skip":false,"f":"vstup.txt","line":1,}\\
 \detokenize{"p":"pes leží na okně","h":"kočka leží na okně"}\}
 \end{tcolorbox}
+
+Význam jednotlivých polí uvádí následující tabulka.
 
 \begin{tabularx}{\textwidth}{@{}p{2.6cm}X@{}}
 	\toprule
