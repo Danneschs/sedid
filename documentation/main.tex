@@ -426,11 +426,10 @@ rozšířit o další vysvětlivky a obsáhlejší návody a postupy (tutoriály
 
 \newpage
 \appendix
-\renewcommand{\arraystretch}{1.2}
 \section{Návrh bodového hodnocení}
 Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné více sekcím jsou uvedeny jako obecné.
 
-\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.9cm}>{\raggedright}Xr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.6cm}>{\raggedright}Xr@{}}
 	\toprule
 	\rowcolor{signalsoft}\textbf{Část} & \textbf{Položka} & \textbf{Body} \\
 	\midrule
@@ -456,10 +455,11 @@ Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné
 	\textbf{Průvodce} & animované lekce s ukázkami & 2 \\
 	 & příručka, přenos příkladů do puzzle a debuggeru & 2 \\
 	\midrule[0.4pt]
-	\textbf{Puzzle (skládačka)} & bloky příkazů a adres, barevné skupiny & 3 \\
+	\textbf{Puzzle (skládačka)} & bloky pro všech 34 příkazů a adresy, vkládání příkazů do adres, volba \uv{kromě}, barevné skupiny & 4 \\
 	 & výběr flagů příkazu \texttt{s}, nabídka labelů a souborů & 2 \\
 	 & převod z puzzle na skript včetně voleb \texttt{-n} a \texttt{-E} & 3 \\
 	 & převod ze skriptu do puzzle vlastním parserem & 4 \\
+	 & zachování nepodporovaných zápisů v bloku \uv{Vlastní kód} & 1 \\
 	 & kontrola sestaveného skriptu skutečným sedem & 1 \\
 	\midrule[0.4pt]
 	\textbf{Prohlídka (tour)} & prohlídka celé aplikace i jednotlivých sekcí & 2 \\
@@ -469,7 +469,7 @@ Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné
 	\textbf{Testy a vydání} & automatické testy (kapitola~\ref{sec:testy}) & 3 \\
 	 & build a release přes GitHub Actions & 1 \\
 	\midrule
-	\textbf{Celkem} & & \textbf{66} \\
+	\textbf{Celkem} & & \textbf{68} \\
 	\bottomrule
 \end{tabularx}
 
