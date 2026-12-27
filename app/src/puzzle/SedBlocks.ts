@@ -64,13 +64,20 @@ const MENU_FIELD = "field_sed_menu";
 // Overriding allowed: Vite's hot reload runs this module again.
 Blockly.registry.register(Blockly.registry.Type.FIELD, MENU_FIELD, MenuField, true);
 
-/** Blockly field JSON of one param: a text input, the s flags popup, a menu (labels, files) or a checkbox. */
+/** Blockly field JSON of one param: a text input, the flags popup, a menu (labels, files) or a checkbox. */
 function paramField(name: string, p: ParamSpec, t: Texts) {
 	switch (p.field) {
 		case "check":
 			return { type: "field_checkbox", name, checked: p.initial ?? "FALSE" };
 		case "flags":
-			return { type: FLAGS_FIELD, name, value: p.initial ?? "", texts: t.puzzle.flags };
+		case "addressFlags":
+			return {
+				type: FLAGS_FIELD,
+				name,
+				value: p.initial ?? "",
+				texts: t.puzzle.flags,
+				address: p.field === "addressFlags",
+			};
 		case "label":
 			// Read on every opening: the labels of the `:` blocks on the block's canvas, the current one kept.
 			return {
@@ -218,9 +225,15 @@ export class SedBlocks {
 		palette.reflow();
 	}
 
-	/** sed script built from the workspace: stacks on separate lines, "" for an empty workspace. */
+	/**
+	 * sed script built from the workspace: stacks on separate lines, "" for an empty workspace. Not workspaceToCode:
+	 * it drops blanks before newlines, which can belong to a text (`a foo  `) or end it (`a foo\ `, else it goes on).
+	 */
 	script(workspace: Blockly.Workspace) {
-		return this.generator.workspaceToCode(workspace).trim();
+		this.generator.init(workspace);
+		const stacks = workspace.getTopBlocks(true).map((b) => this.generator.blockToCode(b) as string);
+		// Only the newline a command that ends its line adds; one before it belongs to the text.
+		return stacks.join("\n").replace(/\n$/, "");
 	}
 
 	/** Sets Blockly's texts and (re)defines every block with the texts of `lang`; does nothing when it is current. */

@@ -9,6 +9,11 @@ describe("parseFlags", () => {
 	it("drops the zero occurrence sed rejects", () => {
 		expect(parseFlags("0p")).toEqual({ flags: ["p"], nth: "" });
 	});
+
+	it("keeps only I and M of an address, in upper case and without a number", () => {
+		expect(parseFlags("MgI2I", true)).toEqual({ flags: ["I", "M"], nth: "" });
+		expect(parseFlags("im", true)).toEqual({ flags: ["I", "M"], nth: "" });
+	});
 });
 
 describe("formatFlags", () => {
@@ -20,6 +25,10 @@ describe("formatFlags", () => {
 
 	it("writes e before p, so the line is printed after the command ran (as the sed manual advises)", () => {
 		expect(formatFlags(["p", "e"], "")).toBe("ep");
+	});
+
+	it("writes the address flags in a fixed order", () => {
+		expect(formatFlags(["M", "I"], "")).toBe("IM");
 	});
 });
 

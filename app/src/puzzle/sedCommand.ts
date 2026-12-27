@@ -15,18 +15,21 @@ export type ParsedCommand =
 /** Long options the puzzle can set, by the short option they stand for. */
 const LONG: Record<string, string> = { "--quiet": "n", "--silent": "n", "--regexp-extended": "E" };
 
+/** sed takes a comment that starts with #n at the very start of the script for -n, whatever follows on the line. */
+const quietComment = (script: string) => script.startsWith("#n");
+
 /** Options left out of the puzzle: they do not change what the script does to a line (-s treats each file apart: its line numbers and $; the puzzle's command runs on one file). */
 const DROPPED = new Set(["-s", "-u", "--separate", "--unbuffered", "--debug"]);
 
 /**
  * The script and options of a sed command line. File arguments are dropped: the puzzle runs on the debugger's tabs.
- * A line that does not start with `sed` is taken as a bare script.
+ * A line that does not start with `sed` is taken as a bare script. #n at the start of the script sets -n too.
  */
 export function parseCommand(line: string): ParsedCommand {
 	const trimmed = line.trim();
 	if (!trimmed) return { refusal: "noScript" };
 	// a bare script is kept as written: blanks may matter (#n counts only at the very start, a text keeps its blanks)
-	if (!/^sed(\s|$)/.test(trimmed)) return { script: line, options: { quiet: false, extended: false } };
+	if (!/^sed(\s|$)/.test(trimmed)) return { script: line, options: { quiet: quietComment(line), extended: false } };
 	const split = splitCommand(trimmed);
 	if ("error" in split)
 		return { refusal: split.error === "empty" || split.error === "notSed" ? "noScript" : split.error };
@@ -66,5 +69,6 @@ export function parseCommand(line: string): ParsedCommand {
 	}
 	if (scripts.length) script = scripts.join("\n");
 	if (script === undefined) return { refusal: "noScript" };
+	options.quiet ||= quietComment(script);
 	return dropped.length ? { script, options, dropped } : { script, options };
 }

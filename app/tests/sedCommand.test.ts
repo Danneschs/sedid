@@ -28,6 +28,15 @@ describe("parseCommand", () => {
 		expect(parseCommand("  #n\np ")).toEqual({ script: "  #n\np ", options: plain });
 	});
 
+	it("takes any comment starting with #n at the very start of the script for the -n option", () => {
+		const quiet = { quiet: true, extended: false };
+		expect(parseCommand("#n\np")).toEqual({ script: "#n\np", options: quiet });
+		expect(parseCommand("sed '#nop\np' f")).toEqual({ script: "#nop\np", options: quiet });
+		expect(parseCommand("sed -e '#n;p' -e p")).toEqual({ script: "#n;p\np", options: quiet });
+		expect(parseCommand("sed -e p -e '#n'")).toEqual({ script: "p\n#n", options: plain });
+		expect(parseCommand("sed ' #n' f")).toEqual({ script: " #n", options: plain });
+	});
+
 	it("leaves out -s, -u and --debug, which do not change the blocks, and names them", () => {
 		expect(parseCommand("sed -su --debug -n p f")).toEqual({
 			script: "p",
