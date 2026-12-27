@@ -254,10 +254,20 @@ a to česky nebo anglicky. Například \code{s/[0-9]\+/X/g} je popsáno jako ná
 víckrát) textem \uv{X}, a to u všech výskytů.
 
 \keep{0.5}
-\subsection{Gramatika regulárních výrazů}
-Parser čte výraz z výpisu programu, který vytvořil sed. Výraz je tedy již zkontrolovaný, parser proto nemusí hlásit chyby
-a každému pravidlu gramatiky odpovídá jedna metoda (rekurzivní sestup). Gramatika je zapsána
-v notaci podobné EBNF:
+\subsection{Gramatika regulárních výrazů}\label{sec:regex}
+GNU sed používá dvě syntaxe regulárních výrazů: základní (BRE), která je výchozí, a rozšířenou (ERE), kterou zapíná volba
+\code{-E}. V ERE mají znaky jako \code{+}, \code{|} nebo \code{(} zvláštní význam samy o sobě, v BRE až po zpětném
+lomítku. Stavba výrazu je až na výjimky uvedené pod gramatikou v obou stejná, postačuje proto jedna gramatika.
+
+Skupiny v závorkách lze do sebe libovolně vnořovat. Konečný automat takové párování závorek rozpoznat neumí, zápis je proto
+popsán bezkontextovou gramatikou a parser používá rekurzivní sestup. Úlohu zásobníku v něm plní volání metod: metoda pro
+\texttt{atom} při otevírací závorce znovu zavolá metodu pro \texttt{alternation}. Prioritu určuje vnoření pravidel:
+nejsilněji váže opakování, slaběji zřetězení a nejslaběji alternativa. Výraz \code{ab|c*} v ERE tedy znamená text \texttt{ab},
+nebo libovolný počet znaků \texttt{c}.
+
+Parser čte výraz z výpisu programu, který vytvořil sed. Výraz je tedy již zkontrolovaný, parser proto nemusí hlásit chyby.
+Čte jej zleva doprava, pravidlo volí podle následujících znaků a nevrací se. Gramatika je zapsána
+v notaci podobné EBNF, složené závorky značí libovolný počet opakování, hranaté nepovinnou část a velká písmena tokeny:
 \begin{terminal}
 regex       = alternation ;
 alternation = sequence { BAR sequence } ;
@@ -270,7 +280,7 @@ atom        = "^" | "$" | "." | newline | set
 set         = "[" [ "^" ] [ "]" ] { class | char "-" char | char } "]" ;
 class       = "[:" name ":]" | "[." name ".]" | "[=" name "=]" ;
 \end{terminal}
-Základní (BRE) a rozšířená (ERE) syntaxe se liší jen zápisem tokenů:
+Zápis tokenů závisí na syntaxi:
 
 \begin{tabularx}{\textwidth}{@{}XXXXXXXX@{}}
 	\toprule
@@ -283,9 +293,9 @@ Základní (BRE) a rozšířená (ERE) syntaxe se liší jen zápisem tokenů:
 \end{tabularx}
 \begin{itemize}[itemsep=0pt]
 	\item \texttt{digit} je 1--9 (backreference), \texttt{special} jeden ze znaků \code{.*[]\/^$+?(){}|} (escapovaný je
-	obyčejný text). Ostatní escapy, například \code{\w}, \code{\b} nebo \code{\<}, parser nevysvětluje a ponechá je
+	obyčejný text, pokud s lomítkem netvoří token z tabulky) a \texttt{char} jakýkoli znak, který neodpovídá jiné možnosti. Ostatní escapy, například \code{\w}, \code{\b} nebo \code{\<}, parser nevysvětluje a ponechá je
 	v původní podobě.
-	\item V BRE je \code{*} na začátku sekvence nebo hned za \code{^} obyčejný znak, \code{^} je kotvou jen na začátku
+	\item V BRE je \code{*} na začátku sekvence nebo hned za kotvou \code{^} obyčejný znak, \code{^} je kotvou jen na začátku
 	sekvence a \code{$} jen na jejím konci (před \texttt{BAR}, \texttt{CLOSE} nebo koncem výrazu). V ERE jsou kotvami vždy.
 	\item Kvantifikátor, před kterým nic není, je text. Za textem o více znacích opakuje jen poslední znak, parser proto
 	text rozdělí.
@@ -329,6 +339,11 @@ Používá rekurzivní sestup a čte skript stejně jako GNU sed (soubor
 
 \keep{0.4}
 \subsection{Gramatika pro převod do puzzle}
+Gramatika popisuje, jak skript čte parser \texttt{fromScript.ts}. Příkaz může ve složených závorkách obsahovat další
+skript, bloky příkazů lze tedy libovolně vnořovat. Stejně jako regulární výrazy (kapitola~\ref{sec:regex}) je proto
+skript popsán bezkontextovou gramatikou a parser používá rekurzivní sestup. Skript čte zleva doprava a nevrací se: nejprve
+přečte adresu, poté podle jediného znaku určí příkaz a podle něj čte jeho argumenty.
+
 Skript je před převodem zkontrolován skutečným sedem, parser proto nemusí hlásit chyby a jeho gramatika je jednodušší než
 u sedu (zápis v notaci podobné EBNF, mezery v příkazech jsou vynechány):
 \begin{terminal}
@@ -349,10 +364,13 @@ function  = "=" | "d" | "D" | "g" | "G" | "h" | "H" | "n" | "N"
 flag      = "g" | "p" | "i" | "I" | "m" | "M" | "e" | number ;
 \end{terminal}
 \begin{itemize}[itemsep=0pt]
-	\item \texttt{d} je oddělovač, nejčastěji \code{/}, v rámci jednoho vzoru adresy nebo jedné funkce stejný.
-	Po znaku \codebox{\textbackslash} a uvnitř hranatých závorek v \texttt{regex} část neukončuje.
+	\item \texttt{d} je oddělovač, nejčastěji \code{/}. Může jím být téměř libovolný znak, například \code{s|a|b|}, v rámci
+	jednoho vzoru adresy nebo jedné funkce však musí být stejný. Tuto shodu gramatika nezachycuje, parser si proto oddělovač
+	pamatuje. Po znaku \codebox{\textbackslash} a uvnitř hranatých závorek v \texttt{regex} oddělovač část neukončuje.
+	\item \texttt{regex} se zde nerozkládá, parser hledá pouze jeho konec. Stavbu výrazu popisuje
+	kapitola~\ref{sec:regex}.
 	\item \texttt{comment} a \texttt{file} sahají do konce řádku. Totéž platí pro \texttt{text} a \texttt{shell\_command},
-	pokud však řádek končí znakem \codebox{\textbackslash}, pokračují na dalším.
+	pokud však řádek končí neescapovaným znakem \codebox{\textbackslash}, pokračují na dalším.
 	\item \texttt{label} a \texttt{version} končí bílým znakem, středníkem, \codebox{\}} nebo \codebox{\#}.
 \end{itemize}
 
