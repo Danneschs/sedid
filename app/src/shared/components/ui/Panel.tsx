@@ -18,14 +18,27 @@ type PanelProps = {
 	onToggle?: () => void;
 	/** The edge the panel collapses towards; the toggle's arrow points there while open, back while collapsed. */
 	side?: "start" | "end";
+	/** Marks the panel for the app tour (tour/stops.ts). */
+	"data-tour"?: string;
 	children: ReactNode;
 };
 
 /** Card of the debugger window: optional header (title + meta, optional collapse toggle) and a body that scrolls by itself. */
-export function Panel({ title, meta, dark, className, collapsed, onToggle, side = "start", children }: PanelProps) {
+export function Panel({
+	title,
+	meta,
+	dark,
+	className,
+	collapsed,
+	onToggle,
+	side = "start",
+	children,
+	"data-tour": tour,
+}: PanelProps) {
 	const t = useTexts();
 	return (
 		<section
+			data-tour={tour}
 			className={`${s.panel} ${dark ? s.dark : ""} ${title ? "" : s.headless} ${collapsed ? s.collapsed : ""} ${className ?? ""}`}>
 			{title && (
 				<header className={s.head}>

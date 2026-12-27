@@ -3,8 +3,8 @@
 Inline SVG icon set: 24×24 viewBox, 2 px round stroke, color from `currentColor`. No CSS module.
 
 - `paths` (private): JSX fragments per icon name.
-- `type IconName` = `close | link | info | restart | stepBack | step | chevron | skipCycle | toBreakpoint | play | pause | plus | open | copy | check | sun | moon`:
-  - close = ×, link = chain links, info = "i" in a circle;
+- `type IconName` = `close | link | info | help | restart | stepBack | step | chevron | skipCycle | toBreakpoint | play | pause | plus | open | copy | check | sun | moon`:
+  - close = ×, link = chain links, info = "i" in a circle, help = "?" in a circle (the app tour in [Grid](../../../Grid.md));
   - debugger controls: restart = bar + left triangle, stepBack = `<`, step = `>`, chevron = `>` (same path; the collapse toggle of [Panel](Panel.md) rotates it), skipCycle = `>>`, toBreakpoint = arrow to a small circle, play = triangle, pause = two bars, plus = +;
   - open = arrow up out of a tray (open files from the computer);
   - copy = two overlapping rounded squares, check = tick (the two states of [CopyButton](CopyButton.md));

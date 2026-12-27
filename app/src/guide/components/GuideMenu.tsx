@@ -28,7 +28,7 @@ export function GuideMenu({ lessons, current }: { lessons: string[]; current: Gu
 	);
 
 	return (
-		<div className={s.menu}>
+		<div className={s.menu} data-tour="lessons">
 			<button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
 				{t.guide.menu.toggle}
 			</button>

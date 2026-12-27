@@ -13,10 +13,11 @@ export const routes = {
 };
 
 /** Sections shown as a modal over the current page (opened from the navbar, no URL). */
-export type ModalId = "puzzle" | "about" | "share";
+export type ModalId = "puzzle" | "about" | "share" | "tour";
 
 /**
  * An example the debugger opens on start, sent by the guide as router state ("Vyzkoušet v debuggeru") or carried by
- * a share link: the files to open, the command to run and (share link) the terminal entries before it.
+ * a share link: the files to open, the command to run and (share link) the terminal entries before it. `tour` = the
+ * example of the app tour: nothing of it is saved, and an empty command only opens the files.
  */
-export type DebuggerState = { command: string; files: SedFile[]; log?: TerminalEntry[] };
+export type DebuggerState = { command: string; files: SedFile[]; log?: TerminalEntry[]; tour?: boolean };

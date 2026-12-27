@@ -1,8 +1,9 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { Icon, type IconName } from "./Icon";
 import s from "./Button.module.css";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+	ref?: Ref<HTMLButtonElement>;
 	children: string;
 	/** primary = filled accent (the main action), soft = pale accent, ghost = transparent until hovered. */
 	variant?: "primary" | "soft" | "ghost";

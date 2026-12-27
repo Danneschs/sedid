@@ -14,6 +14,8 @@ All English UI texts: `export const en: Texts`, the same shape as [cs.md](cs.md)
 | Key | Value |
 |---|---|
 | `startFiles` | one file `input.txt` with `INPUT` |
+| `tour.finale` | sed is hard, `s/hard/fun/`, sed is fun |
+| `tour.command` | `sed '/cat/{h;s/cat/dog/;G}' input.txt` |
 | `terminal.example` | "Type a sed command, e.g.: sed 's/cat/dog/' input.txt" |
 | `guide.exampleFile` | `input.txt` |
 | `guide.lessons` | 8 lessons, same titles/teaching/blocks order as `cs`; examples on `INPUT` with English words: `s/cat/dog/`, `-n '/dog/p'`, `/cat/!d`, `1i Animals:`, `/dog/b;s/$/ !/`; the `l` paragraph uses `é` → `\303\251` as the non-ASCII example |

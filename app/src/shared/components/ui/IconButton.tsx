@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { Icon, type IconName } from "./Icon";
 import s from "./IconButton.module.css";
 
@@ -6,6 +6,7 @@ import s from "./IconButton.module.css";
 const withShortcut = (label: string, shortcut?: string) => (shortcut ? `${label} (${shortcut})` : label);
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+	ref?: Ref<HTMLButtonElement>;
 	icon: IconName;
 	label: string;
 	/** Keyboard shortcut, shown in title. */

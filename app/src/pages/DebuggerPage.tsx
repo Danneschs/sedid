@@ -14,6 +14,7 @@ import { routes, type DebuggerState } from "../routes";
 import { LINK_LIMIT_MB, loadFiles, saveCommand, saveFiles, saveLog, sharedLink } from "../shared/session";
 import type { TerminalEntry } from "../debugger/types";
 import { shareLog } from "../debugger/view";
+import { TOUR_STEP } from "../tour/stops";
 import { useOpenPuzzle } from "../shared/openPuzzle";
 import s from "./DebuggerPage.module.css";
 
@@ -21,7 +22,8 @@ import s from "./DebuggerPage.module.css";
  * Debugger section, route /debugger (default): control bar on top, terminal and files on the left,
  * the current step, program and steps on the right. useDebugger holds the state and runs sed.
  * An example from the guide (router state) or a share link (#/debugger?s=…) opens its files and runs its command; otherwise
- * the tabs saved in localStorage open (the language's startFiles on the first visit). The tabs and the last command are saved.
+ * the tabs saved in localStorage open (the language's startFiles on the first visit). The tabs and the last command are saved,
+ * except while the app tour shows its example here.
  */
 export default function DebuggerPage() {
 	// The puzzle is a modal over any page, so its example can come while the debugger is open: the example is read
@@ -39,28 +41,43 @@ function Debugger() {
 	const location = useLocation();
 	const t = useTexts();
 	const [link] = useState(() => sharedLink(location.search));
-	// at most one of Program and Steps is collapsed, so the other always gets the width; Steps starts collapsed
-	const [collapsed, setCollapsed] = useState<"program" | "steps" | null>("steps");
-	const toggle = (panel: "program" | "steps") => setCollapsed((c) => (c === panel ? null : panel));
 	// terminal and files: open on load, both collapse when a run starts, so the step and the program get the room
 	const [left, setLeft] = useState({ terminal: false, files: false });
 	const toggleLeft = (panel: "terminal" | "files") => setLeft((l) => ({ ...l, [panel]: !l[panel] }));
 	const leftClass =
 		left.terminal && left.files ? s.strip : left.terminal ? s.noTerminal : left.files ? s.noFiles : "";
 	const [example] = useState(() => (location.state as DebuggerState | null) ?? (link === "tooLarge" ? null : link));
+	/** The app tour's example: the user's saved tabs, command and log must stay as they are. */
+	const tour = example?.tour ?? false;
+	// at most one of Program and Steps is collapsed, so the other always gets the width; Steps starts collapsed (the
+	// tour shows it)
+	const [collapsed, setCollapsed] = useState<"program" | "steps" | null>(tour ? null : "steps");
+	const toggle = (panel: "program" | "steps") => setCollapsed((c) => (c === panel ? null : panel));
 	const [startFiles] = useState(() => example?.files ?? loadFiles() ?? t.startFiles);
 	const d = useDebugger(startFiles, example?.command, example?.log, () => setLeft({ terminal: true, files: true }));
 	const { run, files, terminal } = d.view;
-	useEffect(() => saveFiles(files), [files]);
+	useEffect(() => {
+		if (!tour) saveFiles(files);
+	}, [tour, files]);
 	const { command, log } = shareLog(terminal);
-	useEffect(() => saveCommand(command), [command]);
+	useEffect(() => {
+		if (!tour) saveCommand(command);
+	}, [tour, command]);
 	// log is a new array on every render (each step), its entries are not: save only when one of them changes
 	const savedLog = useRef<TerminalEntry[] | null>(null);
 	useEffect(() => {
 		const last = savedLog.current;
 		if (last && last.length === log.length && last.every((e, i) => e === log[i])) return;
 		savedLog.current = log;
-		saveLog(log);
+		if (!tour) saveLog(log);
+	});
+
+	/** The tour's run was moved to the step the tour talks about; only once, the run itself starts at step 1. */
+	const jumped = useRef(false);
+	useEffect(() => {
+		if (!tour || !run || jumped.current) return;
+		jumped.current = true;
+		d.controls.onJump(TOUR_STEP);
 	});
 
 	const openPuzzle = useOpenPuzzle();

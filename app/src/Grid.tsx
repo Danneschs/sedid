@@ -1,7 +1,9 @@
 import {
+	Fragment,
 	lazy,
 	Suspense,
 	useEffect,
+	useRef,
 	useState,
 	type AnchorHTMLAttributes,
 	type ButtonHTMLAttributes,
@@ -12,6 +14,7 @@ import { flushSync } from "react-dom";
 import { Outlet, useHref, useLinkClickHandler, useLocation, useMatch, useNavigate } from "react-router";
 import AboutModal from "./pages/AboutModal";
 import ShareModal from "./pages/ShareModal";
+import TourModal from "./pages/TourModal";
 import type { PuzzleIncoming } from "./pages/PuzzleModal";
 import { routes, type ModalId } from "./routes";
 import { currentScheme, setScheme, type ColorScheme } from "./shared/colorScheme";
@@ -22,6 +25,10 @@ import { isPuzzleLink, readPuzzleLink } from "./shared/session";
 import { IconButton } from "./shared/components/ui/IconButton";
 import { Segmented } from "./shared/components/ui/Segmented";
 import { Sheet, SheetCard } from "./shared/components/ui/Sheet";
+import { Fireworks } from "./tour/components/Fireworks";
+import { Tour } from "./tour/components/Tour";
+import { TourOffer } from "./tour/components/TourOffer";
+import { useTour } from "./tour/useTour";
 import s from "./Grid.module.css";
 
 /** Loads the puzzle's code (Blockly, most of the app's size) once; called on hover so the click usually finds it ready. */
@@ -53,6 +60,23 @@ export default function Grid() {
 	};
 	const openPuzzle = (command: string) => showPuzzle({ command });
 	const close = () => setModal(null);
+	const tour = useTour({
+		openPuzzle,
+		closeModals: close,
+		// unmounted, so the tour's blocks do not stay in the puzzle
+		onEnd: () => {
+			setPuzzleUsed(false);
+			setIncoming(null);
+		},
+	});
+	const helpButton = useRef<HTMLButtonElement>(null);
+	const touring = tour.running !== null;
+	// a tour that ends gives the focus to the button that starts it again; its own dialog is gone by then
+	useEffect(() => {
+		if (!touring) return;
+		const button = helpButton.current;
+		return () => button?.focus();
+	}, [touring]);
 	const { pathname, search } = useLocation();
 	const navigate = useNavigate();
 	// A puzzle link (?p=) opens the puzzle with its command, or says it is broken; the query goes, so a reload does
@@ -84,7 +108,7 @@ export default function Grid() {
 					<code className={s.brandMark}>{t.brand.mark}</code>
 					{t.brand.rest}
 				</h1>
-				<nav aria-label={t.nav.label} className={s.tabs}>
+				<nav aria-label={t.nav.label} className={s.tabs} data-tour="sections">
 					<RouteTab to={routes.guide}>{t.nav.guide}</RouteTab>
 					<RouteTab to={routes.debugger}>{t.nav.debugger}</RouteTab>
 					<NavTab
@@ -98,7 +122,7 @@ export default function Grid() {
 						{t.nav.puzzle}
 					</NavTab>
 				</nav>
-				<div className={s.end}>
+				<div className={s.end} data-tour="tools">
 					<Segmented
 						label={t.lang.label}
 						options={LANGS.map((l) => ({ value: l, label: t.lang[l] }))}
@@ -112,13 +136,23 @@ export default function Grid() {
 						onClick={toggleScheme}
 					/>
 					<IconButton variant="round" icon="link" label={t.nav.share} onClick={() => setModal("share")} />
+					<IconButton
+						ref={helpButton}
+						variant="round"
+						icon="help"
+						label={t.tour.title}
+						onClick={() => setModal("tour")}
+					/>
 					<IconButton variant="round" icon="info" label={t.nav.about} onClick={() => setModal("about")} />
 				</div>
 			</header>
 
 			<div className={s.page}>
 				<OpenPuzzleContext value={openPuzzle}>
-					<Outlet />
+					{/* key: after a tour the page starts afresh, so the debugger opens the user's own tabs again */}
+					<Fragment key={tour.ended}>
+						<Outlet />
+					</Fragment>
 				</OpenPuzzleContext>
 			</div>
 
@@ -130,6 +164,12 @@ export default function Grid() {
 			)}
 			<AboutModal open={modal === "about"} onClose={close} />
 			<ShareModal open={modal === "share"} onClose={close} />
+			<TourModal open={modal === "tour"} onClose={close} onStart={tour.start} />
+			{tour.offered && <TourOffer onStart={() => tour.start("all")} onDismiss={tour.dismiss} />}
+			{tour.running && (
+				<Tour stops={tour.running.stops} index={tour.running.index} onGo={tour.go} onEnd={tour.end} />
+			)}
+			{tour.finished && <Fireworks onDone={tour.celebrated} />}
 		</div>
 	);
 }

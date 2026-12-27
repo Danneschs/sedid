@@ -8,6 +8,7 @@ import {
 	loadFiles,
 	loadLang,
 	loadLog,
+	loadTourSeen,
 	openShareLink,
 	readPuzzleLink,
 	readShareLink,
@@ -16,6 +17,7 @@ import {
 	saveFiles,
 	saveLang,
 	saveLog,
+	saveTourSeen,
 	shareLink,
 	sharedLink,
 } from "../src/shared/session";
@@ -36,6 +38,12 @@ describe("localStorage", () => {
 		});
 	});
 	afterEach(() => vi.unstubAllGlobals());
+
+	it("remembers that the tour was started or turned down", () => {
+		expect(loadTourSeen()).toBe(false);
+		saveTourSeen();
+		expect(loadTourSeen()).toBe(true);
+	});
 
 	it("gives back the saved tabs and command; null and empty when nothing is saved", () => {
 		expect(loadFiles()).toBe(null);

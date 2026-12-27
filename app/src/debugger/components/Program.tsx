@@ -55,6 +55,7 @@ export function Program({
 
 	return (
 		<Panel
+			data-tour="program"
 			title={t.program.title}
 			collapsed={collapsed}
 			onToggle={onToggle}

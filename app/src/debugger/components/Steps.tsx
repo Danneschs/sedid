@@ -54,7 +54,13 @@ export function Steps({
 	}, [current, collapsed]); // expanding remounts the list scrolled to the top
 
 	return (
-		<Panel title={t.zones.steps} meta={t.steps.count(total)} collapsed={collapsed} onToggle={onToggle} side="end">
+		<Panel
+			data-tour="steps"
+			title={t.zones.steps}
+			meta={t.steps.count(total)}
+			collapsed={collapsed}
+			onToggle={onToggle}
+			side="end">
 			<div ref={list}>
 				{cycles.map((cycle) => {
 					const open = expanded.includes(cycle.n);
