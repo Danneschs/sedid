@@ -17,3 +17,5 @@ The program as sed parsed it: labels as headings, commands under a label indente
 - Breakpoints belong to commands, not script lines: one line `1!G;h;$!d` is three commands.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="program"` on the Panel.

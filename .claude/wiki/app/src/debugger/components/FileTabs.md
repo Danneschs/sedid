@@ -27,3 +27,5 @@ Virtual files of the debugger in tabs, with an editor. Visual only: changes go o
 - Many tabs wrap to more rows (see the styles).
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="files"` on the Panel.

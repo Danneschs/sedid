@@ -25,3 +25,5 @@ Skládačka section: a modal over the current page. Opened by the navbar "Sklád
 - Types (private): `ImportError` = a `ParsedCommand` refusal, `{ invalid: string }` or `{ brokenLink: true }`; `Converted` = `{ load: WorkspaceState; options: PuzzleOptions; dropped?: string[] } | { error: ImportError }`.
 - `show(text, result)`: sets `dropped` (`[]` for an error); an error opens the import row with `text` and the error; otherwise sets `options` and `load` and closes the row. `importCommand(incoming: PuzzleIncoming)` = `toBlocks(command).then(show)`, or for `{ brokenLink }` the error `{ brokenLink: true }` with an empty text, for the latest request only (see `request`).
 - An effect on `incoming` runs `importCommand(incoming)` for every new object (also the first one, when the modal mounts): its blocks replace the canvas, or the import row opens with the command and why it failed.
+
+Tour marks ([tour/stops](../tour/stops.md)): `data-tour="import"` on the "Z příkazu sed…" button, `data-tour="result"` on the result `<section>`.

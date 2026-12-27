@@ -16,3 +16,5 @@ All steps of the run grouped by sed cycle. Visual only. Styles: [Steps.module.md
 - The cycles sit in one wrapper `<div>` (ref). An effect on `current` and `collapsed` (expanding remounts the list scrolled to the top; also on mount) scrolls the Panel body (the wrapper's parent) just enough to show the current step's row (`[aria-current="step"]`): its `scrollTop` moves to the row's top when the row is above, or so the row's bottom meets the bottom edge when it is below; nothing when visible or when there is no such row (its cycle is not in `expanded`). Instant, no smooth scroll. `scrollIntoView` is not used because it also scrolls `overflow: hidden` ancestors and the page.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="steps"` on the Panel.

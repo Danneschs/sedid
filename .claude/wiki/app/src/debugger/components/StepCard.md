@@ -24,3 +24,5 @@ The current step of the run: where sed is (and, when given, the line the cycle r
    - Long content wraps and scrolls inside the box.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="step"` on the Panel.

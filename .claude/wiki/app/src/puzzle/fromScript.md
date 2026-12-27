@@ -24,7 +24,7 @@ Turns a sed script into puzzle blocks: Blockly JSON state that `Blockly.serializ
 | `r`/`R`/`w`/`W` file | {`file`}: rest of the line |
 | `l`/`q`/`Q` [n] | {`n`}: the digits |
 | `v` [version] | {`version`}: read like a label; `raw` with characters other than digits and dots (the field would drop them) |
-| anything else | `raw` up to the next `;` or newline (not reached for a script sed accepted) |
+| anything else | `raw` up to the next `;` or newline; of the scripts sed accepts only `!#…` and `!}` get here |
 
 Addresses (`address()`, `point()`): read whole even when kept as `raw`; blanks are skipped where GNU skips them: around the range comma (`1 , 3`), around `~` and after `+` (`2 ~ 3`, `2,+ 1`), before and between the regex flags (`/x/ I M`).
 

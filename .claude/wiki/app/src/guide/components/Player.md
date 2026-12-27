@@ -48,3 +48,5 @@ Only when `frame` is exactly one more than the frame shown before (a step back, 
 - The effect cleanup calls every stop and cancels the `<ins>` fades, so a newer frame or unmount removes copies still in the air. Flights with an empty text or a missing element are skipped.
 
 Private helpers: `plain(text)` (one `same` segment, none when empty; for the hold space), `one(el)` (one-item target list), `Space` (label + box).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="example"` on the `.player` div.

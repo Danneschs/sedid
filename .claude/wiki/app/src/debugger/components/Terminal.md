@@ -18,3 +18,5 @@ sed's command line in the debugger: earlier commands with what sed printed, then
 - Side effect: whenever `entries` or `collapsed` change (expanding remounts the screen), the screen scrolls to the bottom so the prompt stays in view.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour mark ([tour/stops](../../tour/stops.md)): `data-tour="terminal"` on the Panel.

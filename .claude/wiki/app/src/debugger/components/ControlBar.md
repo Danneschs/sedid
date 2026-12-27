@@ -34,3 +34,5 @@ Second bar of the debugger page, under the navbar. Visual only: every action is 
 - Both ranges are controlled: without `onSpeed`/`onJump` they do not change.
 
 Used by [../../pages/DebuggerPage.md](../../pages/DebuggerPage.md).
+
+Tour marks ([tour/stops](../../tour/stops.md)): `data-tour="controls"` on the toolbar, `data-tour="timeline"` on the step slider with its text (`.progress`).
