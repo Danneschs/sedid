@@ -1,0 +1,505 @@
+% přeložit: latexmk main.tex (LuaLaTeX, viz .latexmkrc)
+% !LW recipe = latexmk (latexmkrc)
+\documentclass[11pt,a4paper]{article}
+\usepackage[czech]{babel}
+\usepackage{fontspec,microtype}
+\usepackage[margin=2.4cm,bottom=1.9cm,headheight=22pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,colortbl,enumitem,fancyhdr,needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{luavlna} % jednopísmenná slova nezůstanou na konci řádku
+% uvozovky z písma dokumentu, výchozí \uv je bere z Computer Modern
+\AtBeginDocument{\renewcommand{\uv}[1]{„#1“}}
+
+% Písma a barvy webu (app/src/theme.css, světlý režim). Fontsource dělí písmo na latin a latin-ext,
+% proto je latin-ext doplněný jako náhradní písmo.
+\directlua{
+	for name, file in pairs({lex = "lexend-latin-ext-400", lexb = "lexend-latin-ext-600",
+		mono = "ibm-plex-mono-latin-ext-400", monob = "ibm-plex-mono-latin-ext-600"}) do
+		luaotfload.add_fallback(name, {"[fonts/" .. file .. ".ttf]:mode=node;"})
+	end
+}
+\setmainfont{lexend-latin-400.ttf}[Path=fonts/, RawFeature={fallback=lex},
+	BoldFont=lexend-latin-600.ttf, BoldFeatures={RawFeature={fallback=lexb}},
+	ItalicFont=lexend-latin-400.ttf, ItalicFeatures={RawFeature={fallback=lex}}]
+\setsansfont{lexend-latin-400.ttf}[Path=fonts/, RawFeature={fallback=lex},
+	BoldFont=lexend-latin-600.ttf, BoldFeatures={RawFeature={fallback=lexb}}]
+\setmonofont{ibm-plex-mono-latin-400.ttf}[Path=fonts/, Scale=0.92, RawFeature={fallback=mono},
+	BoldFont=ibm-plex-mono-latin-600.ttf, BoldFeatures={RawFeature={fallback=monob}}]
+
+\definecolor{ink}{HTML}{16191F}
+\definecolor{graphite}{HTML}{525C68}
+\definecolor{rule}{HTML}{D3D9E1}
+\definecolor{sunken}{HTML}{EDF0F4}
+\definecolor{signal}{HTML}{1D4EA0}
+\definecolor{signalsoft}{HTML}{E3EBF8}
+\definecolor{termbg}{HTML}{16191F}
+\definecolor{termink}{HTML}{E6E9EE}
+\color{ink}
+\arrayrulecolor{rule}
+
+% značka z horní lišty webu
+\newcommand{\brand}{\rotatebox{3}{\tcbox[on line, colback=signal, colframe=signal, coltext=white, arc=0.28em,
+	boxrule=0pt, boxsep=0pt, left=0.25em, right=0.25em, top=0.18em, bottom=0.18em]{\ttfamily\bfseries\strut SED}}%
+	\kern0.1em{\bfseries id}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.8ex}{1.3ex}{\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.1ex}{0.9ex}{\large\bfseries}}
+\renewcommand\@seccntformat[1]{\tcbox[on line, colback=signalsoft, colframe=signalsoft, coltext=signal,
+	arc=4pt, boxrule=0pt, boxsep=0pt, left=5pt, right=5pt, top=3pt, bottom=3pt]{\csname the#1\endcsname}\hspace{0.7em}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\brand}
+\fancyhead[R]{\small\color{graphite} Dokumentace semestrální práce}
+\fancyfoot[C]{\small\color{graphite}\thepage}
+\renewcommand{\headrule}{{\color{rule}\hrule height 0.6pt}}
+
+% \code vysází text doslova, \codebox bere příkazy LaTeXu (pro samotnou závorku nebo zpětné lomítko);
+% \smash, aby rámeček nerozhazoval řádkování
+\newcommand{\codebox}[1]{\mbox{\smash{\tcbox[on line, colback=sunken, colframe=sunken, arc=3pt, boxrule=0pt,
+	boxsep=0pt, left=3pt, right=3pt, top=1.2pt, bottom=1.2pt]{\ttfamily\small\vphantom{(j}#1}}}}
+\newcommand{\code}[1]{\codebox{\detokenize{#1}}}
+% blok jako terminál na webu
+\newtcblisting{terminal}{listing only, colback=termbg, colframe=termbg, coltext=termink, arc=8pt, boxrule=0pt,
+	left=10pt, right=10pt, top=2pt, bottom=2pt, before skip=6pt, after skip=6pt,
+	listing options={basicstyle=\ttfamily\footnotesize\color{termink}, columns=fullflexible, keepspaces=true,
+		showstringspaces=false, breaklines=true}}
+\newcommand{\screenshot}[2]{\begin{tcolorbox}[colback=rule, colframe=rule, sharp corners,
+	boxrule=0pt, boxsep=0pt, left=1pt, right=1pt, top=1pt, bottom=1pt, before skip=5pt, after skip=3pt]
+	\includegraphics[width=\linewidth]{#1}\end{tcolorbox}
+	{\centering\small\color{graphite} #2\par}\vspace{4pt}}
+% klávesa
+\newcommand{\key}[1]{\mbox{\smash{\tcbox[on line, colback=white, colframe=rule, arc=3pt, boxrule=0.6pt,
+	boxsep=0pt, left=3pt, right=3pt, top=0.6pt, bottom=0.6pt]{\small\vphantom{(j}#1}}}}
+
+% odkaz jako tlačítko na webu: \linkbutton{barva pozadí}{barva textu}{adresa}{text}
+\newcommand{\linkbutton}[4]{\href{#3}{\tcbox[on line, colback=#1, colframe=#1, coltext=#2, arc=9pt, boxrule=0pt,
+	boxsep=0pt, left=11pt, right=10pt, top=4.5pt, bottom=2.5pt]{\small\bfseries\strut #4\hspace{0.5em}›}}}
+
+% \keep{x}: když na stránce zbývá míň než x její výšky, začne nová, aby se kapitola nerozdělila
+\newcommand{\keep}[1]{\Needspace{#1\textheight}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7ex}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label=\color{signal}\textbullet}
+\graphicspath{{img/}}
+
+\begin{document}
+
+\begin{titlepage}
+	\centering
+	\vspace*{4cm}
+	{\fontsize{52}{60}\selectfont\brand\par}
+	\vspace{2em}
+	{\Large Interaktivní debugger a generátor příkazů jazyka \texttt{sed}\par}
+	\vspace{2em}
+	{\color{graphite} Semestrální práce z předmětu KIV/FJP\par}
+	\vfill
+	{\large\bfseries Daniel Sibolerski, Jan Gabriel Feřstek\par}
+	\vspace{0.7em}
+	{\color{graphite} Fakulta aplikovaných věd Západočeské univerzity v Plzni\par
+	\vspace{0.3em}
+	\today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Motivace}
+\texttt{sed} (Stream EDitor) je turingovsky úplný jazyk pro úpravu proudu textu. Práce s ním je však nepřehledná.
+Skript tvoří shluk jednopísmenných příkazů a sed zobrazí pouze výsledek, nikoli cestu k němu. Dostatečně přehledný
+není ani jeho ladicí výpis (\texttt{-{}-debug}).
+
+Cílem aplikace SEDid je tyto nedostatky odstranit a práci s jazykem \texttt{sed} usnadnit. Jedná se o webovou aplikaci, která:
+\begin{enumerate}
+	\item krok po kroku zobrazuje, jak GNU \texttt{sed} zpracovává jednotlivé řádky vstupu: aktuální příkaz, obsah obou
+	pamětí (pattern space a hold space) a právě prováděné změny, a to vpřed i zpět,
+	\item umožňuje sestavit skript v puzzle (skládačce) z vizuálních bloků a převést do něj i existující skript,
+	\item poskytuje základní vysvětlení příkazů a výrazů.
+\end{enumerate}
+
+\section{Architektura}
+Aplikace běží výhradně v prohlížeči (React, TypeScript, Vite). Nevyžaduje serverovou část, postačuje jí hosting
+statických souborů. Skripty a soubory uživatele se nikam neodesílají. Aplikace je nasazena na univerzitním webu, zdrojový
+kód je uložen na GitHubu.
+
+\vspace{3pt}
+\linkbutton{signal}{white}{https://home.zcu.cz/~sibodan/sedid/}{Otevřít SEDid}\hspace{0.8em}%
+\linkbutton{signalsoft}{signal}{https://github.com/Danneschs/sed-id}{Zdrojový kód}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 9mm, >={Stealth},
+	box/.style={draw=signal, fill=signalsoft, rounded corners=8pt, align=center, minimum height=11mm, minimum width=30mm, font=\small}]
+	\node[box] (cmd) {příkaz a soubory};
+	\node[box, right=of cmd] (sed) {GNU sed\\(WebAssembly)};
+	\node[box, right=of sed] (trace) {záznam kroků\\(JSON)};
+	\node[box, below=of trace] (ui) {debugger};
+	\node[box, below=of cmd] (blocks) {puzzle\\(skládačka)};
+	\draw[->] (cmd) -- (sed);
+	\draw[->] (sed) -- (trace);
+	\draw[->] (trace) -- (ui);
+	\draw[<->] (cmd) -- node[right, font=\scriptsize] {překlad} (blocks);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Úprava GNU sedu}
+Aplikace musí skripty spouštět přímo v prohlížeči. Nabízejí se dvě možnosti: vlastní interpret, nebo překlad
+existujícího GNU sedu do WebAssembly. Aplikace používá překlad GNU sedu 4.9, protože vlastní interpret by se od něj
+v detailech lišil a debugger by poté zobrazoval jiné chování, než jaké sed skutečně má.
+
+Sed však sám neposkytuje záznam svého běhu v podobě, kterou by aplikace mohla dále zpracovat. Je proto doplněn o malou
+úpravu (\texttt{sed-wasm/trace.patch}), která po každém kroku zapíše provedený příkaz, číslo řádku a obsah obou pamětí.
+Zpracování textu úprava nemění, až na dvě výjimky: běh je ukončen po 20\,000 příkazech a výstup příkazu \texttt{e}
+nahrazuje placeholder, protože v prohlížeči není k dispozici shell.
+
+GNU sed je šířen pod licencí GPL ve verzi 3 nebo novější. Ta vyžaduje, aby byl i program obsahující upravený sed šířen
+pod stejnou licencí a se zdrojovým kódem. Celý \mbox{SEDid} je proto vydán pod licencí GPL-3.0-or-later a k nasazené
+aplikaci je přiložen text licence (\texttt{licenses.txt}) i zdrojový kód (\texttt{source.tar.gz}).
+
+\keep{0.35}
+\subsection{Od příkazu ke krokům}
+Převod příkazu zadaného v terminálu na jednotlivé kroky zajišťují čtyři navazující části:
+\begin{enumerate}
+	\item \textbf{Lexer} (\texttt{shell.ts}). Prochází příkaz znak po znaku a rozděluje jej na argumenty podle pravidel
+	shellu: text v apostrofech nemění, jinde zpracovává escapování. Pipes, redirecty a proměnné odmítá
+	s chybou, protože aplikace nemá shell.
+	\item \textbf{Běh sedu} (\texttt{runSed.ts}). Pro každé spuštění vzniká nová instance WebAssembly modulu, jednotlivé
+	běhy se proto vzájemně neovlivňují. Do jejího virtuálního souborového systému se zkopírují otevřené soubory a sed se spustí
+	s argumenty z lexeru. Po skončení běhu se soubory načtou zpět, proto je podporována i volba \code{-i} a příkaz \code{w}.
+	\item \textbf{Parser záznamu} (\texttt{trace.ts}). Sed zapisuje záznamy kroků ve formátu JSON do stdout mezi svůj
+	běžný výstup. Každý záznam (příloha~\ref{sec:zaznam}) začíná řídicím znakem \texttt{0x1E}, zbylý text je výpis
+	programu, nebo výstup kroku.
+	\item \textbf{Procházení stavů} (\texttt{recording.ts}). Ze záznamů vzniká pole stavů, jeden pro každý krok. Stav
+	obsahuje pattern space a hold space, změny, číslo řádku a výstup vypsaný do dané chvíle. Kroky jsou zároveň seskupeny
+	do cyklů. Debugger poté pouze mění index v~tomto poli, krok zpět je proto stejně snadný jako krok vpřed.
+\end{enumerate}
+
+\section{Debugger}\label{sec:debugger}
+\screenshot{debugger.png}{Příkaz \texttt{sed '/kočka/\{h;s/kočka/pes/;G\}' vstup.txt} zastavený na breakpointu u náhrady.}
+
+Příkaz se zadává do terminálu stejně jako v systému. Po spuštění se terminál a soubory sbalí k levému okraji
+a zbývající část okna slouží ke krokování:
+\begin{itemize}
+	\item \textbf{Karta kroku} v horní části zobrazuje právě provedený příkaz, jeho slovní vysvětlení a obě paměti po jeho
+	provedení. Změněná paměť je zvýrazněna.
+	\item \textbf{Program} zobrazuje celý skript, každý příkaz na samostatném řádku. U vzorů a nahrazování uvádí také
+	slovní popis a u příkazu \texttt{s} i výsledek v aktuálním cyklu.
+	\item \textbf{Kroky} (ve výchozím stavu sbalené) tvoří seznam po cyklech se štítky změn, kliknutím lze na krok přejít.
+\end{itemize}
+
+\keep{0.33}
+\subsection{Ovládání}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{2.7cm}X@{}}
+	\toprule
+	\rowcolor{signalsoft}\textbf{Akce} & \textbf{Klávesa} & \textbf{Popis} \\
+	\midrule
+	Spustit & \key{Ctrl} \key{Enter} & Spustí zadaný příkaz, jinak zopakuje poslední. \\
+	Od začátku & & Vrátí se na první krok. \\
+	Krok & \key{F10} & Posune se o jeden krok vpřed. \\
+	Krok zpět & \key{Shift} \key{F10} & Posune se o jeden krok zpět. \\
+	Přeskoč cyklus & & Přejde na začátek dalšího cyklu. \\
+	Breakpoint & \key{F9} & Zapne nebo vypne breakpoint, lze i kliknutím. \\
+	Běž na breakpoint & \key{F5} & Přejde na další breakpoint, jinak na konec. \\
+	Přehrát & & Krokuje automaticky, rychlost určuje posuvník. \\
+	Timeline & & Posuvník přes celý běh, kratší běh dělí na cykly. \\
+	\bottomrule
+\end{tabularx}
+
+Terminál spouští příkaz klávesou \key{Enter} a podporuje procházení historie šipkami nahoru a dolů, doplnění jména souboru klávesou \key{Tab}, vložení nového
+řádku zkratkou \key{Shift} \key{Enter} a příkaz \code{clear}.
+
+\subsection{Soubory a sdílení}
+Sed pracuje se soubory, webová stránka však k souborům na disku volný přístup nemá. Vstupní soubory jsou proto
+záložky přímo v aplikaci, které lze upravovat, přejmenovat nebo načíst z disku. Jejich obsah se ukládá v prohlížeči
+(\texttt{localStorage}). Změny provedené sedem se do záložek zapisují.
+
+Tlačítko \uv{Sdílet odkazem} vytvoří odkaz se soubory, výpisem terminálu a posledním příkazem, který se po otevření
+automaticky spustí. Aplikace nemá server, na který by bylo možné data uložit, proto jsou v komprimované podobě součástí
+samotného odkazu za znakem \texttt{\#}. Odkaz může obsahovat nejvýše 1~MB nekomprimovaných dat.
+
+\subsection{Slovní vysvětlení}
+Regulární výrazy jsou ve skriptech obtížně čitelné, aplikace je proto popisuje slovy. Výraz je k tomu nejprve nutné
+rozložit na části, což zajišťuje vlastní rekurzivní parser (\texttt{describe.ts}). Rozlišuje základní
+a rozšířenou syntaxi (\texttt{-E}), protože například \code{+} a \code{\+} v nich mají prohozený význam. Výsledkem není věta,
+ale strom, jehož uzly jsou například text, množina znaků, skupina, alternativa, opakování
+nebo backreference. Větu z něj sestavuje až uživatelské rozhraní,
+a to česky nebo anglicky. Například \code{s/[0-9]\+/X/g} je popsáno jako náhrada jednoho ze znaků 0--9 (jednou nebo
+víckrát) textem \uv{X}, a to u všech výskytů.
+
+\keep{0.5}
+\section{Puzzle (skládačka)}
+\screenshot{puzzle.png}{Příkaz z předchozího obrázku převedený tlačítkem \uv{Do skládačky}.}
+
+Přetahování a spojování bloků zajišťuje knihovna Blockly, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
+pro každý z 34 příkazů GNU sedu a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
+něž se adresa vztahuje. Volba \uv{kromě} adresu neguje. Barva bloku odpovídá druhu příkazu.
+
+\textbf{Z puzzle na skript.} Každý blok generuje svou část skriptu. Sestavit lze i neplatný skript, výsledek proto průběžně
+kontroluje sed a při chybě se zobrazí jeho hlášení. Hotový příkaz lze zkopírovat, sdílet odkazem nebo
+otevřít v debuggeru.
+
+\textbf{Ze skriptu do puzzle.} Opačný směr Blockly nenabízí, převod proto zajišťuje vlastní parser (\texttt{fromScript.ts}).
+Používá rekurzivní sestup a čte skript stejně jako GNU sed (soubor \texttt{compile.c}). Příkaz lze vložit přes
+\uv{Z příkazu sed\ldots} nebo přenést z debuggeru či průvodce.
+
+\keep{0.4}
+\subsection{Gramatika pro převod do puzzle}
+Skript je před převodem zkontrolován skutečným sedem, parser proto nemusí hlásit chyby a jeho gramatika je jednodušší než
+u sedu (mezery v příkazech jsou vynechány):
+\begin{terminal}
+script    = { separator | command } ;
+separator = " " | tab | newline | ";" ;
+command   = "#" comment | [ address ] [ "!" ] ( "{" script "}" | function ) ;
+address   = point [ "," ( point | "+" number | "~" number ) ] ;
+point     = "$" | number [ "~" number ]
+          | "/" regex "/" { "I" | "M" } | "\" d regex d { "I" | "M" } ;
+function  = "=" | "d" | "D" | "g" | "G" | "h" | "H" | "n" | "N"
+          | "p" | "P" | "x" | "z" | "F"
+          | "s" d regex d replacement d { flag } [ "w" file ]
+          | "y" d chars d chars d
+          | ( "a" | "i" | "c" ) [ "\" [ newline ] ] text
+          | ":" label | ( "b" | "t" | "T" ) [ label ]
+          | ( "r" | "R" | "w" | "W" ) file | "e" [ shell_command ]
+          | ( "l" | "q" | "Q" ) [ number ] | "v" [ version ] ;
+flag      = "g" | "p" | "i" | "I" | "m" | "M" | "e" | number ;
+\end{terminal}
+\begin{itemize}[itemsep=0pt]
+	\item \texttt{d} je oddělovač, nejčastěji \code{/}, v rámci jednoho vzoru adresy nebo jedné funkce stejný.
+	Po znaku \codebox{\textbackslash} a uvnitř hranatých závorek v \texttt{regex} část neukončuje.
+	\item \texttt{comment} a \texttt{file} sahají do konce řádku. Totéž platí pro \texttt{text} a \texttt{shell\_command},
+	pokud však řádek končí znakem \codebox{\textbackslash}, pokračují na dalším.
+	\item \texttt{label} a \texttt{version} končí bílým znakem, středníkem, \codebox{\}} nebo \codebox{\#}.
+\end{itemize}
+
+\keep{0.75}
+\subsection{Omezení puzzle a jejich důvody}
+\textbf{Debugger podporuje všechny zápisy}, protože skript provádí skutečný GNU sed. Omezení se týkají pouze převodu
+do puzzle. Parser i nepodporovaný zápis přečte celý, blok pro něj však nemá pole. Takový příkaz se proto uloží do šedého
+bloku \uv{Vlastní kód} v původní podobě, takže chování sestaveného skriptu zůstává stejné.
+Příkaz s volbou, kterou puzzle nepodporuje (např. \code{-i} nebo \code{-z}), se nepřevede.
+
+Puzzle má být jednoduché, bloky jsou proto určeny pro běžné použití: jedno pole pro jeden údaj, bez
+nejednoznačností. Podpora všech zápisů by jej zesložitila. U každého zápisu je proto v tabulce uveden
+odhad, jak vhodné by bylo jej doplnit: 0 znamená nevhodné, 10 snadné a bez zesložitění. Zápisy
+s hodnocením 8 a vyšším puzzle podporuje, tabulka obsahuje hlavní ze zbylých.
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.3cm}>{\raggedright}X>{\raggedleft\bfseries}p{0.45cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+	\toprule
+	\rowcolor{signalsoft}\textbf{Zápis} & \textbf{Důvod omezení} & \multicolumn{2}{l@{}}{\textbf{Vhodnost doplnění (0--10)}} \\
+	\midrule
+	\code{0,/re/} \code{1~2} \code{addr,+N} \code{addr,~N} \code{/a/,/b/}
+	& V bloku \uv{Na řádcích} přijímá pole Od jen číslo a pole Do číslo nebo \code{$}. Kromě \code{/a/,/b/} jde o rozšíření GNU sedu.
+	& 6 & Pole Od a Do by musela přijímat i vzory, nebo by přibylo více bloků. \\
+	\midrule[0.4pt]
+	\code{//} & Prázdné pole vzoru znamená \uv{bez adresy}, tedy všechny řádky. \code{//} však znamená poslední použitý regex.
+	& 2 & Jedno pole by mělo dva významy, nebo by musel přibýt zvláštní blok. \\
+	\midrule[0.4pt]
+	\code{s///w soubor} & Okno flagů obsahuje jen g, i, m, e, p a číslo, pro \texttt{w} chybí pole na jméno souboru.
+	& 7 & Postačí přidat pole, za příkazem však musí následovat nový řádek. \\
+	\midrule[0.4pt]
+	skutečný konec řádku ve vzoru nebo náhradě & Pole bloku jsou jednořádková. Zápis \code{\n} je podporován. & 5 & Bylo by možné jej přepsat na \code{\n}, skript by se však lišil od zadaného. \\
+	\midrule[0.4pt]
+	\code{pe} & Checkboxy zapisují flagy v pevném pořadí \code{ep}. Zápisy \code{pe} (vypíše, poté spustí) a
+	\code{ep} (spustí, poté vypíše) však mají odlišný význam. & 3 & Okno by muselo umožnit i volbu pořadí flagů. Zápis je velmi vzácný. \\
+	\midrule[0.4pt]
+	\code{y} s escapy kromě \code{\\}, \code{\/} a \code{\n} & Blok přijímá znaky doslova a escapuje je sám, jiné escapy zapsat neumožňuje. & 4 & Bylo by možné vložit přímo znak, například tabulátor však není v poli vidět. \\
+	\midrule[0.4pt]
+	\code{a} \code{i} \code{c} s mezerou nebo \texttt{\textbackslash} na začátku, více řádků & Blok zapisuje jednořádkovou formu
+	\code{a text}. Sed v ní úvodní mezery odstraní a pole více řádků nepojme. & 3 & Začátek by bylo možné zapsat přes \codebox{a\textbackslash}, pro více řádků je potřeba jiný druh pole. \\
+	\midrule[0.4pt]
+	\code{2,4c X} & Adresní bloky zapisují závorky: \codebox{2,4\{c X}, nový řádek a \codebox{\}}. V nich však \texttt{c} vypíše text na každém
+	řádku, nikoli jednou na konci. & 4 & Závorky by bylo možné vynechat, ale jen je-li \texttt{c} v bloku samo. \\
+	\bottomrule
+\end{tabularx}
+
+\keep{0.52}
+\section{Průvodce}
+Průvodce vysvětluje sed od základů v osmi lekcích: čtení vstupu, výpis a \code{-n}, adresy, nahrazování, mazání a úpravy
+textu, více řádků najednou, hold space a skoky. Předem připravené animace by se mohly od skutečného chování sedu lišit.
+Každou ukázku proto provádí stejný sed jako v debuggeru a přehrávač pouze zobrazuje jeho kroky.
+Ukázku lze tlačítky otevřít v debuggeru nebo v puzzle.
+
+Druhou část průvodce tvoří příručka: přepínače, adresy, příkazy, flagy příkazu \texttt{s} a regulární výrazy.
+
+\screenshot{guide.png}{Ukázka z lekce o hold space: výpis řádků souboru v opačném pořadí.}
+
+\section{Funkce a uživatelské rozhraní}
+Aplikace se dělí na tři sekce: průvodce, debugger a puzzle. Přepíná se mezi nimi záložkami v horní liště. Uživatelské
+rozhraní je navrženo jako čisté a moderní, nabízí světlý a tmavý režim a je dostupné v češtině i angličtině.
+
+Aplikace obsahuje řadu funkcí, které nejlépe představuje interaktivní prohlídka (tour) přímo v aplikaci. Postupně zvýrazňuje
+jednotlivé prvky a vysvětluje, k čemu slouží. Lze ji spustit pro celou aplikaci, nebo jen pro jednu sekci. Nabídne se při
+první návštěvě, později ji otevírá otazník v horní liště. Jejím účelem je usnadnit orientaci novému uživateli i tomu, kdo
+s podobným nástrojem nikdy nepracoval.
+
+\vspace{3pt}
+\linkbutton{signal}{white}{https://home.zcu.cz/~sibodan/sedid/\#/debugger?tour}{Spustit prohlídku}
+
+\screenshot{tour.png}{Prohlídka aplikace: vysvětlení panelu Program.}
+
+\section{Zajímavosti z řešení}
+\begin{itemize}
+	\item \textbf{Nekonečné cykly:} program \code{:a;ba} by zablokoval prohlížeč, sed je proto ukončen po 20\,000
+	příkazech včetně přeskočených. Kroky provedené do té doby lze běžně procházet. Limit platí i pro běžný skript nad dlouhým souborem.
+	\item \textbf{Příkaz \texttt{e}:} v prohlížeči není k dispozici shell. Místo výstupu se vypíše placeholder
+	\code{$(PRIKAZ)}.
+	\item \textbf{Jméno souboru při více souborech:} na posledním řádku souboru sed již otevírá další soubor, aby
+	rozpoznal adresu \code{$}. Jméno souboru se proto přebírá pouze z kroku, který skutečně čte řádek.
+\end{itemize}
+
+\subsection{Známá omezení}
+\begin{itemize}
+	\item Terminál spouští vždy pouze jeden příkaz \texttt{sed}. Stdin je prázdný, data musí být uložena v souboru.
+	\item Běh je ukončen také v případě, že výstup včetně záznamu kroků přesáhne 32~MB.
+	\item Vstup nesmí obsahovat řídicí znak \texttt{0x1E}, protože odděluje záznamy kroků.
+	\item Slovní vysvětlení vychází z výpisu programu, který poskytuje sed a ve kterém je náhrada příkazu \texttt{s} bez
+	escapování. Doslovný znak \code{\&} je proto popsán jako celá shoda. Samotný běh to neovlivňuje.
+\end{itemize}
+
+\keep{0.45}
+\section{Testování}\label{sec:testy}
+Aplikaci ověřuje 673 automatických testů (Vitest, \texttt{npm test}) v~25 souborech. Testy, lint a build spouští
+GitHub Actions při vydání verze.
+
+\subsection{Ověření správného chování sedu}
+Základem aplikace je GNU sed 4.9. Jeho chování však může změnit překlad do WebAssembly nebo úprava
+pro záznam kroků, proto se ověřuje na několika úrovních.
+
+\begin{description}[style=nextline]
+	\item[Porovnání s nativním GNU sedem (\texttt{nativeSed.test.ts})]
+	Stejný příkaz se na stejném vstupu spustí v přeloženém sedu se zapnutým záznamem kroků a v GNU sedu 4.9
+	nainstalovaném v systému. Musí se shodovat výstup, exit code, chybové hlášení i soubory po běhu.
+	Porovnává se 116 případů: všechny příklady z průvodce v obou jazycích a sada zaměřená na adresy, skoky,
+	hold space, práci se soubory a chyby. Všechny se shodují. Bez nativního sedu 4.9 se tato část přeskočí.
+	\item[Běh a záznam kroků (\texttt{runSed}, \texttt{trace}, \texttt{recording})]
+	Kontrolují se výstupy, chybová hlášení, limit kroků a obsah obou pamětí.
+	\item[Puzzle (\texttt{fromScript.test.ts})]
+	Skript se převede do puzzle a zpět a oba skripty se spustí. Jejich výstup se musí shodovat.
+	\item[Vysvětlivky (\texttt{describeSed.test.ts})]
+	Z rozboru výrazu se vygenerují texty a sed musí potvrdit, že mu odpovídají.
+\end{description}
+
+Porovnání s nativním sedem nepokrývá příkazy \texttt{e}, \texttt{r}, \texttt{R}, \texttt{W} a \texttt{v}, stdin a limit kroků.
+
+\keep{0.2}
+\section{Sestavení a spuštění}
+Sestavení vyžaduje Node.js 22 (od verze 22.22.2) nebo 24 (od verze 24.15). Příkazy se spouštějí ve složce \texttt{app/}:
+\begin{terminal}
+npm install
+npm run dev      # dev server
+npm run build    # production build do dist/
+\end{terminal}
+Přeložený sed je v repozitáři, znovu jej sestaví \texttt{sed-wasm/build.sh} (Podman nebo Docker).
+
+\section{Použité knihovny a zdroje}
+Uživatelské rozhraní používá knihovny React a React Router, puzzle knihovnu Blockly. Sestavení a kontrolu kódu zajišťují
+TypeScript, Vite, Vitest, oxlint a Prettier, překlad GNU sedu do WebAssembly nástroj Emscripten. Vysvětlení příkazů
+a regulárních výrazů vychází z \href{https://www.gnu.org/software/sed/manual/}{\color{signal}manuálu GNU sedu}.
+
+Při vývoji aplikace, psaní testů a přípravě této dokumentace je využíván AI asistent Claude (nástroj Claude Code)
+společnosti Anthropic.
+
+\section{Rozdělení práce}
+\begin{itemize}
+	\item \textbf{Jan Gabriel Feřstek:} debugger, průvodce a překlad GNU sedu do WebAssembly.
+	\item \textbf{Daniel Sibolerski:} puzzle, struktura projektu, repozitář na GitHubu, licence a prezentace projektu.
+\end{itemize}
+Dokumentace je společným dílem obou autorů.
+
+\section{Závěr}
+Aplikace splňuje stanovené cíle: zobrazuje běh sedu po krocích, převádí puzzle na skript i zpět a příkazy
+vysvětluje slovy. Klíčová je volba přeložit GNU sed místo tvorby vlastního interpretu. Debugger proto přijímá
+celý jazyk a shodu s nativní verzí lze ověřit.
+
+Převod skriptu do puzzle komplikuje syntaxe sedu, která obsahuje řadu výjimek: libovolné oddělovače, text příkazů
+\code{a}, \code{i} a \code{c} sahající až do konce řádku nebo složené závorky, které mění význam příkazu \code{c}. Nepodporované
+zápisy proto zůstávají jako vlastní kód a chování skriptu se převodem nemění.
+
+Další vývoj by mohl doplnit zejména zápis do souboru u příkazu \texttt{s} a další druhy rozsahů.
+
+\newpage
+\appendix
+\renewcommand{\arraystretch}{1.2}
+\section{Návrh bodového hodnocení}
+Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné více sekcím jsou uvedeny jako obecné.
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.9cm}>{\raggedright}Xr@{}}
+	\toprule
+	\rowcolor{signalsoft}\textbf{Část} & \textbf{Položka} & \textbf{Body} \\
+	\midrule
+	\textbf{Obecné} & překlad GNU sedu 4.9 do WebAssembly & 3 \\
+	 & vlastní patch sedu pro záznam kroků & 3 \\
+	 & ochrana před nekonečným cyklem, placeholder místo výstupu příkazu \texttt{e} & 1 \\
+	 & slovní popis příkazů sedu & 2 \\
+	 & slovní popis regulárních výrazů vlastním parserem & 3 \\
+	 & sdílení odkazem & 2 \\
+	 & čeština a angličtina & 2 \\
+	 & světlý a tmavý režim, animované přechody & 2 \\
+	\midrule[0.4pt]
+	\textbf{Debugger} & krokování vpřed i zpět po jednotlivých příkazech & 5 \\
+	 & breakpointy, přeskočení cyklu, zobrazení cíle skoků na~label & 2 \\
+	 & přehrávání, posuvník přes celý běh (timeline), klávesové zkratky & 2 \\
+	 & pattern space a hold space v každém kroku & 4 \\
+	 & výstup do aktuálního kroku, zvýraznění změn, sbalovací panely & 3 \\
+	 & výsledek každého příkazu \texttt{s} přímo v panelu Program & 1 \\
+	 & terminál: rozdělení příkazu na argumenty podle pravidel shellu & 3 \\
+	 & terminál: historie, doplňování, kopírování výstupu & 2 \\
+	 & vstupní soubory: více záložek, načtení z disku, zápis změn & 2 \\
+	\midrule[0.4pt]
+	\textbf{Průvodce} & animované lekce s ukázkami & 2 \\
+	 & příručka, přenos příkladů do puzzle a debuggeru & 2 \\
+	\midrule[0.4pt]
+	\textbf{Puzzle (skládačka)} & bloky příkazů a adres, barevné skupiny & 3 \\
+	 & výběr flagů příkazu \texttt{s}, nabídka labelů a souborů & 2 \\
+	 & převod z puzzle na skript včetně voleb \texttt{-n} a \texttt{-E} & 3 \\
+	 & převod ze skriptu do puzzle vlastním parserem & 4 \\
+	 & kontrola sestaveného skriptu skutečným sedem & 1 \\
+	\midrule[0.4pt]
+	\textbf{Prohlídka (tour)} & prohlídka celé aplikace i jednotlivých sekcí & 2 \\
+	\midrule[0.4pt]
+	\textbf{Licence} & licence GPL, zdrojový kód a licence knihoven u nasazené aplikace & 1 \\
+	\midrule[0.4pt]
+	\textbf{Testy a vydání} & automatické testy (kapitola~\ref{sec:testy}) & 3 \\
+	 & build a release přes GitHub Actions & 1 \\
+	\midrule
+	\textbf{Celkem} & & \textbf{66} \\
+	\bottomrule
+\end{tabularx}
+
+\newpage
+\section{Ukázka záznamu kroku}\label{sec:zaznam}
+Upravený sed zapíše po každém kroku jeden záznam ve formátu JSON. Následující záznam vznikne po provedení příkazu
+\code{s/kočka/pes/} ve skriptu \code{/kočka/{h;s/kočka/pes/;G}} na prvním řádku souboru (zde je rozdělen na dva řádky, před ním
+stojí řídicí znak \texttt{0x1E}):
+
+\begin{tcolorbox}[colback=termbg, colframe=termbg, coltext=termink, arc=8pt, boxrule=0pt, left=10pt, right=10pt, top=5pt,
+	bottom=5pt, before skip=6pt, after skip=8pt]
+\ttfamily\footnotesize
+\{\detokenize{"e":"cmd","i":2,"skip":false,"f":"vstup.txt","line":1,}\\
+\detokenize{"p":"pes leží na okně","h":"kočka leží na okně"}\}
+\end{tcolorbox}
+
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}X@{}}
+	\toprule
+	\rowcolor{signalsoft}\textbf{Pole} & \textbf{Význam} \\
+	\midrule
+	\texttt{e} & druh kroku: \texttt{read} (načtení řádku), \texttt{cmd} (příkaz), \texttt{end} (konec cyklu) \\
+	\texttt{i} & pořadí příkazu ve skriptu, počítáno od nuly \\
+	\texttt{skip} & \texttt{true}, pokud adresa příkazu řádku neodpovídá a příkaz se neprovede \\
+	\texttt{f}, \texttt{line} & soubor a číslo řádku \\
+	\texttt{p}, \texttt{h} & obsah pattern space a hold space po provedení kroku \\
+	\bottomrule
+\end{tabularx}
+
+\medskip
+Stejný krok zobrazuje obrázek na začátku kapitoly~\ref{sec:debugger}.
+
+\end{document}
