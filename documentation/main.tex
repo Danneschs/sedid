@@ -358,7 +358,8 @@ Druhou část průvodce tvoří příručka: přepínače, adresy, příkazy, fl
 \subsection{Známá omezení}
 \begin{itemize}
 	\item Terminál spouští vždy pouze jeden příkaz \texttt{sed}. Stdin je prázdný, data musí být uložena v souboru.
-	\item Běh je ukončen také v případě, že výstup včetně záznamu kroků přesáhne 32~MB.
+	\item Běh je ukončen také v případě, že výstup včetně záznamu kroků přesáhne 32~MB, protože se celý uchovává
+	v paměti prohlížeče.
 	\item Vstup nesmí obsahovat řídicí znak \texttt{0x1E}, protože odděluje záznamy kroků.
 	\item Slovní vysvětlení vychází z výpisu programu, který poskytuje sed a ve kterém je náhrada příkazu \texttt{s} bez
 	escapování. Doslovný znak \code{\&} je proto popsán jako celá shoda. Samotný běh to neovlivňuje.
@@ -418,7 +419,8 @@ Převod skriptu do puzzle komplikuje syntaxe sedu, která obsahuje řadu výjime
 \code{a}, \code{i} a \code{c} sahající až do konce řádku nebo složené závorky, které mění význam příkazu \code{c}. Nepodporované
 zápisy proto zůstávají jako vlastní kód a chování skriptu se převodem nemění.
 
-Další vývoj by mohl doplnit zejména zápis do souboru u příkazu \texttt{s} a další druhy rozsahů.
+Další vývoj by mohl doplnit zejména zápis do souboru u příkazu \texttt{s} a další druhy rozsahů. Průvodce by bylo možné
+rozšířit o další vysvětlivky a obsáhlejší návody a postupy (tutoriály).
 
 \printbibliography[heading=bibintoc, title={Literatura}]
 
@@ -433,7 +435,7 @@ Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné
 	\rowcolor{signalsoft}\textbf{Část} & \textbf{Položka} & \textbf{Body} \\
 	\midrule
 	\textbf{Obecné} & překlad GNU sedu 4.9 do WebAssembly & 3 \\
-	 & vlastní patch sedu pro záznam kroků & 3 \\
+	 & úprava zdrojového kódu sedu (v jazyce C), která zapisuje kroky & 3 \\
 	 & ochrana před nekonečným cyklem, placeholder místo výstupu příkazu \texttt{e} & 1 \\
 	 & slovní popis příkazů sedu & 2 \\
 	 & slovní popis regulárních výrazů vlastním parserem & 3 \\
@@ -442,10 +444,10 @@ Body jsou rozděleny podle uživatelského rozhraní aplikace. Funkce společné
 	 & světlý a tmavý režim, animované přechody & 2 \\
 	\midrule[0.4pt]
 	\textbf{Debugger} & krokování vpřed i zpět po jednotlivých příkazech & 5 \\
-	 & breakpointy, přeskočení cyklu, zobrazení cíle skoků na~label & 2 \\
+	 & breakpointy, přeskočení cyklu, zobrazení, kam vedou skoky (příkazy \texttt{b}, \texttt{t} a~\texttt{T}) & 2 \\
 	 & přehrávání, posuvník přes celý běh (timeline), klávesové zkratky & 2 \\
-	 & pattern space a hold space v každém kroku & 4 \\
-	 & výstup do aktuálního kroku, zvýraznění změn, sbalovací panely & 3 \\
+	 & zobrazení obsahu pattern space a hold space v každém kroku & 4 \\
+	 & zobrazení výstupu vypsaného do aktuálního kroku, zvýraznění změn, sbalovací panely & 3 \\
 	 & výsledek každého příkazu \texttt{s} přímo v panelu Program & 1 \\
 	 & terminál: rozdělení příkazu na argumenty podle pravidel shellu & 3 \\
 	 & terminál: historie, doplňování, kopírování výstupu & 2 \\
