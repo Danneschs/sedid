@@ -7,7 +7,8 @@ import type { SedFile } from "./sed/types";
 
 /**
  * localStorage keys: the debugger's tabs, the command of its last run and the terminal entries before it (both for the
- * share link), the UI language, the color scheme (index.html reads that one too, before the first paint).
+ * share link), the UI language, the color scheme (index.html reads that one too, before the first paint), whether the
+ * tour was offered.
  */
 const KEYS = {
 	files: "sed-id:files",
@@ -15,6 +16,7 @@ const KEYS = {
 	log: "sed-id:log",
 	lang: "sed-id:lang",
 	scheme: "sed-id:theme",
+	tour: "sed-id:tour",
 };
 
 /** Route query of a share link before its data: #/debugger?s=… */
@@ -140,6 +142,12 @@ export const saveLang = (lang: string) => void write(KEYS.lang, lang);
 
 /** Saves the color scheme chosen in the navbar. */
 export const saveScheme = (scheme: string) => void write(KEYS.scheme, scheme);
+
+/** Whether the tour was started or turned down before, so it is not offered again. */
+export const loadTourSeen = () => read(KEYS.tour) !== null;
+
+/** Remembers that the tour was started or turned down. */
+export const saveTourSeen = () => void write(KEYS.tour, "seen");
 
 /** Most data a share link may carry, in MB before compression: keeps a crafted link from blowing up into a huge page. */
 export const LINK_LIMIT_MB = 1;

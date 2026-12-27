@@ -176,7 +176,11 @@ export default function PuzzleModal({
 					</form>
 				) : (
 					<div className={s.import}>
-						<Button variant="ghost" size="sm" onClick={() => setImporting({ text: "", error: null })}>
+						<Button
+							data-tour="import"
+							variant="ghost"
+							size="sm"
+							onClick={() => setImporting({ text: "", error: null })}>
 							{t.puzzle.import.open}
 						</Button>
 						{dropped.length > 0 && <p className={s.note}>{t.puzzle.import.dropped(dropped.join(", "))}</p>}
@@ -190,7 +194,7 @@ export default function PuzzleModal({
 						load={load}
 					/>
 				</div>
-				<section className={s.result} aria-label={t.puzzle.result}>
+				<section className={s.result} aria-label={t.puzzle.result} data-tour="result">
 					<div className={s.head}>
 						<h3>{t.puzzle.result}</h3>
 						<Checkbox checked={options.quiet} onChange={(quiet) => setOptions({ ...options, quiet })}>

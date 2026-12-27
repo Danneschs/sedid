@@ -80,7 +80,11 @@
 @media (max-width: 720px) {
 	.bar {
 		grid-template-columns: 1fr auto;
+		column-gap: 12px;
 		padding-bottom: 4px;
+	}
+	.end {
+		gap: 4px;
 	}
 	.tabs {
 		grid-row: 2;

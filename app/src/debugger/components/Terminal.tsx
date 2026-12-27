@@ -65,6 +65,7 @@ export function Terminal({
 
 	return (
 		<Panel
+			data-tour="terminal"
 			dark
 			title={t.terminal.title}
 			collapsed={collapsed}

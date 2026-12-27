@@ -4,6 +4,7 @@ import type { Lesson, RefExample, RefRow, RefTopic } from "./guide/types";
 import type { Command, Group } from "./shared/sed/commands";
 import type { ShellError } from "./shared/sed/shell";
 import type { DebugCommand, SedFile } from "./shared/sed/types";
+import type { StopId, TourScope } from "./tour/stops";
 
 /** Czech plural: 1 krok, 2–4 kroky, 0 and 5+ kroků. */
 function plural(n: number, one: string, few: string, many: string) {
@@ -136,6 +137,111 @@ export const cs = {
 		/** The color scheme button: names the scheme a click switches to. */
 		toLight: "Světlý režim",
 		toDark: "Tmavý režim",
+	},
+
+	/** The tour of the app: the choice modal (navbar help icon), the offer on the first visit and the bubbles. */
+	tour: {
+		title: "Prohlídka aplikace",
+		close: "Zavřít",
+		text: "Prohlídka postupně zvýrazní části aplikace a vysvětlí, k čemu jsou. Běží na vlastní ukázce: tvoje soubory zůstanou, jen se vyprázdní terminál a zavře rozkrokovaný příkaz.",
+		/** What the tour goes through: [name, what is in it]. */
+		scopes: {
+			all: ["Celá aplikace", "Všechny části za sebou."],
+			debugger: ["Debugger", "Terminál, soubory a krokování příkazu."],
+			puzzle: ["Skládačka", "Skládání příkazu z bloků."],
+			guide: ["Průvodce SEDem", "Lekce, ukázky a příručka."],
+		} satisfies Record<TourScope, [name: string, about: string]>,
+		offer: {
+			title: "Jsi tu poprvé?",
+			text: "Krátká prohlídka ti ukáže, jak se SEDid ovládá. Soubory zůstanou, jen terminál se vyprázdní. Později ji najdeš pod otazníkem v horní liště.",
+			start: "Spustit prohlídku",
+			dismiss: "Teď ne",
+		},
+		position: (n: number, total: number) => `${n} z ${total}`,
+		skip: "Ukončit",
+		back: "Zpět",
+		next: "Další",
+		done: "Hotovo",
+		/** The example of the tour; it runs on startFiles, and its step TOUR_STEP (tour/stops.ts) is the substitution. */
+		command: "sed '/kočka/{h;s/kočka/pes/;G}' vstup.txt",
+		/** The end of the tour, over the fireworks: a text, the substitution and what sed makes of it (tour.test.ts runs it). */
+		finale: { before: "sed je těžký", command: "s/těžký/hračka/", after: "sed je hračka" },
+		/** The bubble of every stop: [title, text]. */
+		stops: {
+			debuggerIntro: ["Debugger", "Teď jsme v debuggeru. Tady spustíš příkaz sed a projdeš ho krok po kroku."],
+			puzzleIntro: [
+				"Skládačka",
+				"Teď jsme ve skládačce. Skript tu složíš z bloků a nemusíš si pamatovat zápis příkazů.",
+			],
+			guideIntro: [
+				"Průvodce SEDem",
+				"Teď jsme v průvodci. Lekce tě naučí sed od začátku, příručka připomene zápis.",
+			],
+			sections: [
+				"Tři části aplikace",
+				"Průvodce SEDem učí jazyk sed od začátku, Debugger ukazuje příkaz krok po kroku a ve Skládačce příkaz složíš z bloků.",
+			],
+			terminal: [
+				"Terminál",
+				"Sem napiš příkaz sed jako v systému, Enter ho spustí. Šipky nahoru a dolů vrací předchozí příkazy, Tab doplní jméno souboru.",
+			],
+			files: [
+				"Vstupní soubory",
+				"Text, se kterým sed pracuje. Můžeš ho rovnou upravit, otevřít soubory z počítače nebo záložku dvojklikem přejmenovat. Prohlížeč si soubory pamatuje.",
+			],
+			controls: [
+				"Krokování",
+				"Příkaz se spustil a dá se procházet: krok vpřed (F10), krok zpět (Shift+F10), další cyklus nebo další breakpoint (F5). Přehrávání krokuje samo, posuvník vedle něj mění rychlost.",
+			],
+			timeline: [
+				"Celý běh",
+				"Posuvníkem skočíš na kterýkoli krok. Každý úsek je jeden cyklus: sed v něm zpracuje jeden řádek vstupu.",
+			],
+			step: [
+				"Aktuální krok",
+				"Co sed právě udělal a co je potom v pattern space a hold space. Paměť, která se změnila, je označená.",
+			],
+			program: [
+				"Program",
+				"Celý skript, každý příkaz na vlastním řádku a vzory vysvětlené slovy. Kliknutím vlevo od příkazu nebo klávesou F9 přidáš breakpoint.",
+			],
+			steps: [
+				"Kroky",
+				"Seznam všech kroků po cyklech, štítky říkají, co se v kroku změnilo. Kliknutím na krok na něj skočíš. Jinak je panel na začátku sbalený.",
+			],
+			blocks: [
+				"Nabídka bloků",
+				"Každý příkaz sedu má svůj blok, barva znamená skupinu příkazů. Bloky se odsud přetahují na plochu.",
+			],
+			canvas: [
+				"Skript z bloků",
+				"Bloky se skládají pod sebe. Blok s adresou drží uvnitř příkazy, které platí jen pro vybrané řádky. Blok smažeš klávesou Delete nebo přetažením do koše.",
+			],
+			import: [
+				"Z příkazu na bloky",
+				"Tady vložíš hotový příkaz sed a skládačka ho převede na bloky. Co bloky neumí, zůstane jako vlastní kód.",
+			],
+			result: [
+				"Výsledný příkaz",
+				"Příkaz složený z bloků, průběžně ho kontroluje skutečný sed. Můžeš ho zkopírovat, poslat jako odkaz nebo vyzkoušet v debuggeru.",
+			],
+			lessons: [
+				"Lekce a příručka",
+				"Lekce vedou od prvního příkazu až po skoky. Pod nimi je příručka: přepínače, adresy, příkazy a regulární výrazy.",
+			],
+			example: [
+				"Ukázka v lekci",
+				"Přehraj ji, nebo ji projdi po krocích: text se přesouvá mezi vstupem, pamětí a výstupem. Tlačítka vpravo ji otevřou ve skládačce nebo v debuggeru.",
+			],
+			reference: [
+				"Příručka",
+				"U každého příkazu je zápis a krátké vysvětlení, u většiny i ukázka se vstupem a výstupem.",
+			],
+			tools: [
+				"Nastavení a sdílení",
+				"Jazyk, světlý nebo tmavý režim, odkaz na tvoje soubory s příkazem, tahle prohlídka a O programu s klávesovými zkratkami.",
+			],
+		} satisfies Record<StopId, [title: string, text: string]>,
 	},
 
 	placeholder: "Připravujeme.",
@@ -496,7 +602,7 @@ export const cs = {
 		settings: "Nastavení dílku",
 		noSelection: "Vyber dílek na ploše a tady ho nastavíš.",
 		dropHere: "Sem zapadne dílek",
-		/** s flags in the flags popup of an s block. */
+		/** Flags in the flags popup of an s block; a pattern address offers i and m (written I, M). */
 		flags: {
 			g: "všechny výskyty na řádku",
 			i: "nerozlišovat velká a malá písmena",

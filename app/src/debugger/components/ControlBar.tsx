@@ -119,7 +119,7 @@ export function ControlBar({
 		: null;
 
 	return (
-		<div role="toolbar" aria-label={tb.stepping} className={s.bar}>
+		<div role="toolbar" aria-label={tb.stepping} className={s.bar} data-tour="controls">
 			<Button variant="primary" icon="play" shortcut={tb.runKey} disabled={busy} aria-busy={busy} onClick={onRun}>
 				{busy ? tb.running : tb.run}
 			</Button>
@@ -165,7 +165,7 @@ export function ControlBar({
 					onChange={(e) => onSpeed?.(Number(e.target.value))}
 				/>
 			</div>
-			<div className={s.progress}>
+			<div className={s.progress} data-tour="timeline">
 				{/* The native range sits on top (keyboard, screen readers); the pieces under it are only drawn */}
 				<div className={s.track}>
 					<div className={s.pieces} aria-hidden="true">

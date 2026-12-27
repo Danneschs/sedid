@@ -79,7 +79,7 @@ export function FileTabs({
 	}
 
 	return (
-		<Panel className={s.files} title={t.files.title} collapsed={collapsed} onToggle={onToggle}>
+		<Panel data-tour="files" className={s.files} title={t.files.title} collapsed={collapsed} onToggle={onToggle}>
 			<div className={s.tabs} role="tablist" aria-label={t.files.label}>
 				{files.map((f) => (
 					<span key={f.name} className={`${s.tab} ${f.name === file?.name ? s.on : ""}`}>

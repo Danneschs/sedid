@@ -30,7 +30,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
 - `paramField(name, p: ParamSpec, t: Texts)` — Blockly field JSON of one param by `p.field`:
   - `"text"` (default): `field_input` (`text` = `initial ?? ''`, spellcheck off);
   - `"check"`: `field_checkbox` (`checked` = `initial ?? 'FALSE'`; the field value is `"TRUE"`/`"FALSE"`);
-  - `"flags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags }`;
+  - `"flags"`, `"addressFlags"`: `{ type: FLAGS_FIELD, name, value: initial ?? '', texts: t.puzzle.flags, address: <field is "addressFlags"> }`;
   - `"label"`: `MENU_FIELD` whose options function (run on every opening, `this` = the field) gives `[t.puzzle.jumpToEnd, '']` then `menuOptions(<getFieldValue('name') of every sed_: block on the block's workspace>, current value)`; the default value is `''` (jump to the end);
   - `"file"`: `MENU_FIELD` over `menuOptions(<names of loadFiles(), or of t.startFiles when null or empty>, current value)`; the default value is the first file.
 
@@ -51,7 +51,7 @@ The only module that talks to Blockly (`blockly/core`, no library blocks). Turns
   - `blockStyles`: one style per group that has blocks (from `blocks`) (style name = `Group`), `colourPrimary` = token `--g-<group>`. Only used groups, because Blockly rejects an empty color (a group without a token).
   - `componentStyles`: workspace bg `--surface`, flyout bg `--sunken` (opacity 1), scrollbar `--rule-strong` (all scrollbars are hidden by CSS in [BlocklyWorkspace.module.md](BlocklyWorkspace.module.md)).
   - `fontStyle`: family `--font-ui`, weight 500, size 11.
-- `script(workspace: Blockly.Workspace): string` — `workspaceToCode(...).trim()`: top-level stacks on separate lines (Blockly joins them with `\n`), `""` for an empty workspace; disabled blocks skipped by Blockly.
+- `script(workspace: Blockly.Workspace): string` — `blockToCode` of every top-level stack, joined with `\n`, without the one newline at the end that a command ending its line adds; `""` for an empty workspace; disabled blocks skipped by Blockly. Not `workspaceToCode`, which drops blanks before newlines: they can belong to a text (`a foo  `) or end it (`a foo\ `: without the blank the text would go on with the next line).
 - private `defineBlock(entry, lang)` (`t = texts[lang]`, `code = spec.codeLabel ?? key`):
   - Block JSON generated from the spec: `message0` = `%1 %2 %3 <p.label(t)> %4 <p.label(t)> %5 …`; `args0` = `codeLabel(code)`, `SEPARATOR`, a `field_label` with `name(t)` and class `sedName`, then `paramField(key, p, t)` per param (`name` = param key) (code first, so the codes line up in a column in the block box); `previousStatement`/`nextStatement: null` (stacks with any statement block); `style` = `group`; `tooltip` = `<code>: <explain(t)>`.
   - With `spec.body`: `message1` = `input_statement` `BODY`, `message2` = `codeLabel('}')` (closing row).

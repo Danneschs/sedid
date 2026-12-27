@@ -57,6 +57,109 @@ export const en: Texts = {
 		toDark: "Dark mode",
 	},
 
+	tour: {
+		title: "App tour",
+		close: "Close",
+		text: "The tour highlights the parts of the app one by one and explains what they are for. It runs its own example: your files stay, only the terminal is cleared and the command you are stepping through closes.",
+		scopes: {
+			all: ["The whole app", "All parts, one after another."],
+			debugger: ["Debugger", "The terminal, the files and stepping through a command."],
+			puzzle: ["Puzzle", "Building a command from blocks."],
+			guide: ["SED Guide", "Lessons, examples and the reference."],
+		},
+		offer: {
+			title: "New here?",
+			text: "A short tour shows you how SEDid works. Your files stay, only the terminal is cleared. You can find it later under the question mark in the top bar.",
+			start: "Start the tour",
+			dismiss: "Not now",
+		},
+		position: (n, total) => `${n} of ${total}`,
+		skip: "End",
+		back: "Back",
+		next: "Next",
+		done: "Done",
+		command: "sed '/cat/{h;s/cat/dog/;G}' input.txt",
+		finale: { before: "sed is hard", command: "s/hard/fun/", after: "sed is fun" },
+		stops: {
+			debuggerIntro: [
+				"Debugger",
+				"Now we are in the debugger. Here you run a sed command and go through it step by step.",
+			],
+			puzzleIntro: [
+				"Puzzle",
+				"Now we are in the puzzle. Here you build a script from blocks, with no syntax to remember.",
+			],
+			guideIntro: [
+				"SED Guide",
+				"Now we are in the guide. The lessons teach sed from the beginning, the reference reminds you of the syntax.",
+			],
+			sections: [
+				"Three parts of the app",
+				"The SED Guide teaches sed from the beginning, the Debugger shows a command step by step, and in the Puzzle you build a command from blocks.",
+			],
+			terminal: [
+				"Terminal",
+				"Type a sed command here as you would in a shell, Enter runs it. The up and down arrows bring back earlier commands, Tab completes a file name.",
+			],
+			files: [
+				"Input files",
+				"The text sed works on. You can edit it right here, open files from your computer, or rename a tab with a double click. The browser remembers the files.",
+			],
+			controls: [
+				"Stepping",
+				"The command has run and you can go through it: a step forward (F10), a step back (Shift+F10), the next cycle or the next breakpoint (F5). Playback steps by itself, the slider next to it sets the speed.",
+			],
+			timeline: [
+				"The whole run",
+				"The slider jumps to any step. Every piece is one cycle: sed processes one line of the input in it.",
+			],
+			step: [
+				"Current step",
+				"What sed has just done and what is in the pattern space and the hold space after it. The space that changed is marked.",
+			],
+			program: [
+				"Program",
+				"The whole script, every command on its own line and the patterns explained in words. A click to the left of a command or the F9 key adds a breakpoint.",
+			],
+			steps: [
+				"Steps",
+				"All steps grouped by cycle, the tags say what a step changed. A click on a step jumps to it. Outside the tour the panel starts collapsed.",
+			],
+			blocks: [
+				"Block box",
+				"Every sed command has its block, the color stands for a group of commands. Drag the blocks from here to the canvas.",
+			],
+			canvas: [
+				"A script of blocks",
+				"Blocks go one under another. A block with an address holds the commands that run only on the chosen lines. Delete a block with the Delete key or by dragging it to the bin.",
+			],
+			import: [
+				"From a command to blocks",
+				"Paste a finished sed command here and the puzzle turns it into blocks. What the blocks cannot express stays as custom code.",
+			],
+			result: [
+				"The resulting command",
+				"The command built from the blocks, checked by the real sed as you go. You can copy it, send it as a link or try it in the debugger.",
+			],
+			lessons: [
+				"Lessons and reference",
+				"The lessons go from the first command to jumps. Below them is the reference: options, addresses, commands and regular expressions.",
+			],
+			example: [
+				"An example in a lesson",
+				"Play it, or go through it step by step: the text moves between the input, the memory and the output. The buttons on the right open it in the puzzle or in the debugger.",
+			],
+			reference: [
+				"Reference",
+				"Every command has its syntax and a short explanation, most of them also an example with its input and output.",
+			],
+			tools: [
+				"Settings and sharing",
+				"The language, the light or dark mode, a link to your files with the command, this tour, and About with the keyboard shortcuts.",
+			],
+		},
+	},
+
 	placeholder: "Coming soon.",
 	tryInDebugger: "Try in the debugger",
 	toPuzzle: "Open in the puzzle",
