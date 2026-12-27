@@ -6,13 +6,16 @@ Interaktivní debugger a generátor příkazů jazyka `sed`. Webová aplikace uk
 
 Autoři: Daniel Sibolerski, Jan Gabriel Feřstek.
 
+Při vývoji aplikace, psaní testů a přípravě dokumentace byl využit [AI asistent Claude (nástroj Claude Code) společnosti Anthropic](https://claude.com/product/claude-code).
+
 ## Struktura repozitáře
 
 | Složka | Obsah |
 |---|---|
 | `app/` | webová aplikace (React, TypeScript, Vite) |
 | `sed-wasm/` | sestavení GNU sed 4.9 do WebAssembly s výpisem kroků pro debugger |
-| `pres1/` | prezentace (Beamer) |
+| `documentation/` | dokumentace projektu (LuaLaTeX, `main.tex` + přeložený `main.pdf`) |
+| `presentation/` | prezentace (Beamer) |
 | `.claude/` | pravidla projektu a wiki s popisem kódu |
 
 ## Aplikace (`app/`)
@@ -33,11 +36,15 @@ Příkazy se spouští ve složce `app/`:
 |---|---|
 | `main.tsx`, `App.tsx`, `routes.ts` | start aplikace s routerem, všechny cesty, seznam cest |
 | `Grid.tsx` | obal celé aplikace: horní lišta se sekcemi, místo pro stránku, modální okna |
-| `pages/` | jedna sekce = jeden soubor: Průvodce, Debugger, Skládačka, O programu, Sdílet odkazem |
+| `pages/` | jedna sekce = jeden soubor: Průvodce, Debugger, Skládačka, O programu, Sdílet odkazem, Prohlídka |
 | `theme.css` | design tokeny (barvy, písmo, tvary, rozestupy, pohyb), písma, reset, fokus |
 | `cs.ts`, `en.ts` | všechny texty rozhraní česky a anglicky (přepínač CZ/EN v horní liště), tabulka příkazů sedu |
-| `shared/` | co používají aspoň dvě sekce: komponenty (tlačítko s ikonou, ikony, seznam zkratek, modální okno), příkazy sedu po skupinách |
-| `shared/sed/` | přeložený GNU sed (`sed.wasm`, `sed.mjs`) a jeho typy |
+| `shared/` | co používají aspoň dvě sekce: obecné komponenty (`components/ui/`), jazyk, uložené záložky a odkazy na sdílení, barevný režim |
+| `shared/sed/` | přeložený GNU sed (`sed.wasm`, `sed.mjs`) a jeho běh: rozdělení příkazu, čtení záznamu, kroky, vysvětlení příkazů a regulárních výrazů |
+| `debugger/` | debugger: stav a logika, terminál, soubory, panely krokování |
+| `guide/` | průvodce: lekce, přehrávač ukázek, příručka |
+| `puzzle/` | skládačka: bloky Blockly, bloky → skript, skript → bloky |
+| `tour/` | interaktivní prohlídka aplikace |
 
 ## GNU sed ve WebAssembly (`sed-wasm/`)
 

@@ -6,13 +6,16 @@ An interactive debugger and command generator for the `sed` language. The web ap
 
 Authors: Daniel Sibolerski, Jan Gabriel Feřstek.
 
+The app, its tests and the documentation were developed with the help of [the AI assistant Claude (the Claude Code tool) by Anthropic](https://claude.com/product/claude-code).
+
 ## Repository structure
 
 | Folder | Contents |
 |---|---|
 | `app/` | the web app (React, TypeScript, Vite) |
 | `sed-wasm/` | build of GNU sed 4.9 to WebAssembly with a step trace for the debugger |
-| `pres1/` | presentation (Beamer) |
+| `documentation/` | project documentation in Czech (LuaLaTeX, `main.tex` + built `main.pdf`) |
+| `presentation/` | presentations (Beamer) |
 | `.claude/` | project rules and a wiki describing the code |
 
 ## App (`app/`)
@@ -33,11 +36,15 @@ Commands are run in the `app/` folder:
 |---|---|
 | `main.tsx`, `App.tsx`, `routes.ts` | app start with the router, all routes, list of paths |
 | `Grid.tsx` | wrapper of the whole app: top bar with the sections, place for the page, modal windows |
-| `pages/` | one section = one file: Guide, Debugger, Puzzle, About, Share by link |
+| `pages/` | one section = one file: Guide, Debugger, Puzzle, About, Share by link, Tour |
 | `theme.css` | design tokens (colours, type, shapes, spacing, motion), fonts, reset, focus |
 | `cs.ts`, `en.ts` | all UI texts in Czech and English (CZ/EN switch in the top bar), table of sed commands |
-| `shared/` | what at least two sections use: components (icon button, icons, shortcut list, modal window), sed commands by group |
-| `shared/sed/` | compiled GNU sed (`sed.wasm`, `sed.mjs`) and its types |
+| `shared/` | what at least two sections use: generic components (`components/ui/`), language, saved tabs and share links, color scheme |
+| `shared/sed/` | compiled GNU sed (`sed.wasm`, `sed.mjs`) and its run: command line split, trace parsing, steps, explanations of commands and regexes |
+| `debugger/` | the debugger: state and logic, terminal, files, stepping panels |
+| `guide/` | the guide: lessons, example player, reference |
+| `puzzle/` | the puzzle: Blockly blocks, block → script, script → blocks |
+| `tour/` | the interactive tour of the app |
 
 ## GNU sed in WebAssembly (`sed-wasm/`)
 
