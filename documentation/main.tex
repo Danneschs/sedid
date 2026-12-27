@@ -120,7 +120,7 @@
 \section{Motivace}
 \texttt{sed} (Stream EDitor) je jazyk pro úpravu proudu textu. Práce s ním je však nepřehledná.
 Skript tvoří shluk jednopísmenných příkazů a sed zobrazí pouze výsledek, nikoli cestu k němu. Dostatečně přehledný
-není ani jeho ladicí výpis (\texttt{-{}-debug})~\cite{sedmanual}.
+není ani jeho ladicí výpis (\texttt{-{}-debug}).
 
 Cílem aplikace \textbf{SEDid} je tyto nedostatky odstranit a práci s jazykem \texttt{sed} usnadnit. Jedná se o webovou aplikaci, která:
 \begin{enumerate}
@@ -146,7 +146,7 @@ s podobným nástrojem nikdy nepracoval.
 
 \keep{0.45}
 \section{Architektura}
-Aplikace běží výhradně v prohlížeči (React, TypeScript~\cite{typescript}, Vite). Nevyžaduje serverovou část, postačuje jí hosting
+Aplikace běží výhradně v prohlížeči (React, TypeScript, Vite). Nevyžaduje serverovou část, postačuje jí hosting
 statických souborů. Skripty a soubory uživatele se nikam neodesílají. Aplikace je nasazena na univerzitním webu, zdrojový
 kód je uložen na GitHubu.
 
@@ -280,8 +280,8 @@ víckrát) textem \uv{X}, a to u všech výskytů. Příklad stromu zobrazuje n�
 \section{Puzzle (skládačka)}
 \screenshot{puzzle.png}{Příkaz z obrázku na začátku kapitoly~\ref{sec:debugger} převedený tlačítkem \uv{Do skládačky}.}
 
-Přetahování a spojování bloků zajišťuje knihovna Blockly~\cite{blockly}, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
-pro každý z 34 příkazů GNU sedu~\cite{sedmanual} a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
+Přetahování a spojování bloků zajišťuje knihovna Blockly, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
+pro každý z 34 příkazů GNU sedu a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
 něž se adresa vztahuje. Volba \uv{kromě} adresu neguje. Barva bloku odpovídá druhu příkazu.
 
 \textbf{Z puzzle na skript.} Každý blok generuje svou část skriptu. Sestavit lze i neplatný skript, výsledek proto průběžně
@@ -310,7 +310,7 @@ a důvod, proč nebyly doplněny.
 	\rowcolor{signalsoft}\textbf{Zápis} & \textbf{Důvod omezení} & \textbf{Proč nebyl doplněn} \\
 	\midrule
 	\code{0,/re/} \code{1~2} \code{addr,+N} \code{addr,~N} \code{/a/,/b/}
-	& V bloku \uv{Na řádcích} přijímá pole Od jen číslo a pole Do číslo nebo \code{$}. Kromě \code{/a/,/b/} jde o rozšíření GNU sedu~\cite{sedmanual}.
+	& V bloku \uv{Na řádcích} přijímá pole Od jen číslo a pole Do číslo nebo \code{$}. Kromě \code{/a/,/b/} jde o rozšíření GNU sedu.
 	& Pole Od a Do by musela přijímat i vzory, nebo by přibylo více bloků. \\
 	\midrule[0.4pt]
 	\code{//} & Prázdné pole vzoru znamená \uv{bez adresy}, tedy všechny řádky. \code{//} však znamená poslední použitý regex.
