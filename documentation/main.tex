@@ -120,9 +120,9 @@
 \section{Motivace}
 \texttt{sed} (Stream EDitor) je jazyk pro úpravu proudu textu. Práce s ním je však nepřehledná.
 Skript tvoří shluk jednopísmenných příkazů a sed zobrazí pouze výsledek, nikoli cestu k němu. Dostatečně přehledný
-není ani jeho ladicí výpis (\texttt{-{}-debug}).
+není ani jeho ladicí výpis (\texttt{-{}-debug})~\cite{sedmanual}.
 
-Cílem aplikace SEDid je tyto nedostatky odstranit a práci s jazykem \texttt{sed} usnadnit. Jedná se o webovou aplikaci, která:
+Cílem aplikace \textbf{SEDid} je tyto nedostatky odstranit a práci s jazykem \texttt{sed} usnadnit. Jedná se o webovou aplikaci, která:
 \begin{enumerate}
 	\item krok po kroku zobrazuje, jak GNU \texttt{sed} zpracovává jednotlivé řádky vstupu: aktuální příkaz, obsah obou
 	pamětí (pattern space a hold space) a právě prováděné změny, a to vpřed i zpět,
@@ -146,7 +146,7 @@ s podobným nástrojem nikdy nepracoval.
 
 \keep{0.45}
 \section{Architektura}
-Aplikace běží výhradně v prohlížeči (React, TypeScript, Vite). Nevyžaduje serverovou část, postačuje jí hosting
+Aplikace běží výhradně v prohlížeči (React, TypeScript~\cite{typescript}, Vite). Nevyžaduje serverovou část, postačuje jí hosting
 statických souborů. Skripty a soubory uživatele se nikam neodesílají. Aplikace je nasazena na univerzitním webu, zdrojový
 kód je uložen na GitHubu.
 
@@ -180,7 +180,7 @@ Zpracování textu úprava nemění, až na dvě výjimky: běh je ukončen po 2
 nahrazuje placeholder, protože v prohlížeči není k dispozici shell.
 
 GNU sed je šířen pod licencí GPL ve verzi 3 nebo novější~\cite{gpl3}. Ta vyžaduje, aby byl i program obsahující upravený sed šířen
-pod stejnou licencí a se zdrojovým kódem. Celý \mbox{SEDid} je proto vydán pod licencí GPL-3.0-or-later a k nasazené
+pod stejnou licencí a se zdrojovým kódem. Celý \mbox{\textbf{SEDid}} je proto vydán pod licencí GPL-3.0-or-later a k nasazené
 aplikaci je přiložen text licence (\texttt{licenses.txt}) i zdrojový kód (\texttt{source.tar.gz}).
 
 \keep{0.35}
@@ -204,7 +204,7 @@ Převod příkazu zadaného v terminálu na jednotlivé kroky zajišťují čty�
 \section{Debugger}\label{sec:debugger}
 \screenshot{debugger.png}{Příkaz \texttt{sed '/kočka/\{h;s/kočka/pes/;G\}' vstup.txt} zastavený na breakpointu u náhrady.}
 
-Příkaz se zadává do terminálu stejně jako v systému. Po spuštění se terminál a soubory sbalí k levému okraji
+Příkaz se zadává do simulovaného terminálu, který je součástí aplikace. Po spuštění se terminál a soubory sbalí k levému okraji
 a zbývající část okna slouží ke krokování:
 \begin{itemize}
 	\item \textbf{Karta kroku} v horní části zobrazuje právě provedený příkaz, jeho slovní vysvětlení a obě paměti po jeho
@@ -253,45 +253,6 @@ nebo backreference. Větu z něj sestavuje až uživatelské rozhraní,
 a to česky nebo anglicky. Například \code{s/[0-9]\+/X/g} je popsáno jako náhrada jednoho ze znaků 0--9 (jednou nebo
 víckrát) textem \uv{X}, a to u všech výskytů.
 
-\keep{0.5}
-\subsection{Gramatika regulárních výrazů}
-Parser čte výraz z výpisu programu, který vytvořil sed. Výraz je tedy již zkontrolovaný, parser proto nemusí hlásit chyby
-a každému pravidlu gramatiky odpovídá jedna metoda (rekurzivní sestup). Gramatika je zapsána
-v notaci podobné EBNF:
-\begin{terminal}
-regex       = alternation ;
-alternation = sequence { BAR sequence } ;
-sequence    = { atom { quantifier } } ;
-quantifier  = "*" | PLUS | QMARK
-            | LBRACE ( number [ "," [ number ] ] | "," [ number ] ) RBRACE ;
-atom        = "^" | "$" | "." | newline | set
-            | OPEN alternation CLOSE
-            | "\" digit | "\" special | "\" other | char ;
-set         = "[" [ "^" ] [ "]" ] { class | char "-" char | char } "]" ;
-class       = "[:" name ":]" | "[." name ".]" | "[=" name "=]" ;
-\end{terminal}
-Základní (BRE) a rozšířená (ERE) syntaxe se liší jen zápisem tokenů:
-
-\begin{tabularx}{\textwidth}{@{}XXXXXXXX@{}}
-	\toprule
-	\rowcolor{signalsoft}\textbf{Token} & \texttt{BAR} & \texttt{OPEN} & \texttt{CLOSE} & \texttt{PLUS} & \texttt{QMARK}
-	& \texttt{LBRACE} & \texttt{RBRACE} \\
-	\midrule
-	BRE & \code{\|} & \code{\(} & \code{\)} & \code{\+} & \code{\?} & \code{\{} & \code{\}} \\
-	ERE (\texttt{-E}) & \code{|} & \code{(} & \code{)} & \code{+} & \code{?} & \codebox{\{} & \codebox{\}} \\
-	\bottomrule
-\end{tabularx}
-\begin{itemize}[itemsep=0pt]
-	\item \texttt{digit} je 1--9 (backreference), \texttt{special} jeden ze znaků \code{.*[]\/^$+?(){}|} (escapovaný je
-	obyčejný text). Ostatní escapy, například \code{\w}, \code{\b} nebo \code{\<}, parser nevysvětluje a ponechá je
-	v původní podobě.
-	\item V BRE je \code{*} na začátku sekvence nebo hned za \code{^} obyčejný znak, \code{^} je kotvou jen na začátku
-	sekvence a \code{$} jen na jejím konci (před \texttt{BAR}, \texttt{CLOSE} nebo koncem výrazu). V ERE jsou kotvami vždy.
-	\item Kvantifikátor, před kterým nic není, je text. Za textem o více znacích opakuje jen poslední znak, parser proto
-	text rozdělí.
-	\item Prázdný výraz (\code{//}) znamená poslední použitý regex, strom pro něj nevzniká.
-\end{itemize}
-
 \begin{center}
 \begin{tikzpicture}[>={Stealth}, level distance=10mm, edge from parent/.style={draw=signal, ->},
 	box/.style={draw=signal, fill=signalsoft, rounded corners=6pt, align=center, minimum height=6mm, font=\small},
@@ -314,8 +275,8 @@ Základní (BRE) a rozšířená (ERE) syntaxe se liší jen zápisem tokenů:
 \section{Puzzle (skládačka)}
 \screenshot{puzzle.png}{Příkaz z předchozího obrázku převedený tlačítkem \uv{Do skládačky}.}
 
-Přetahování a spojování bloků zajišťuje knihovna Blockly, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
-pro každý z 34 příkazů GNU sedu a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
+Přetahování a spojování bloků zajišťuje knihovna Blockly~\cite{blockly}, pravidla pro převod na skript jsou vlastní. Puzzle obsahuje blok
+pro každý z 34 příkazů GNU sedu~\cite{sedmanual} a adresní bloky (řádek, rozsah, vzor, poslední řádek), do kterých se vkládají příkazy, na
 něž se adresa vztahuje. Volba \uv{kromě} adresu neguje. Barva bloku odpovídá druhu příkazu.
 
 \textbf{Z puzzle na skript.} Každý blok generuje svou část skriptu. Sestavit lze i neplatný skript, výsledek proto průběžně
@@ -324,42 +285,14 @@ otevřít v debuggeru.
 
 \textbf{Ze skriptu do puzzle.} Opačný směr Blockly nenabízí, převod proto zajišťuje vlastní parser (\texttt{fromScript.ts}).
 Používá rekurzivní sestup a čte skript stejně jako GNU sed (soubor
-\texttt{compile.c}~\cite{sedcompile}). Příkaz lze vložit přes
+\texttt{compile.c}~\cite{sedcompile}). Skript je před převodem zkontrolován skutečným sedem, parser proto nemusí
+hlásit chyby. Příkaz lze vložit přes
 \uv{Z příkazu sed\ldots} nebo přenést z debuggeru či průvodce.
-
-\keep{0.4}
-\subsection{Gramatika pro převod do puzzle}
-Skript je před převodem zkontrolován skutečným sedem, parser proto nemusí hlásit chyby a jeho gramatika je jednodušší než
-u sedu (zápis v notaci podobné EBNF, mezery v příkazech jsou vynechány):
-\begin{terminal}
-script    = { separator | command } ;
-separator = " " | tab | newline | ";" ;
-command   = "#" comment | [ address ] [ "!" ] ( "{" script "}" | function ) ;
-address   = point [ "," ( point | "+" number | "~" number ) ] ;
-point     = "$" | number [ "~" number ]
-          | "/" regex "/" { "I" | "M" } | "\" d regex d { "I" | "M" } ;
-function  = "=" | "d" | "D" | "g" | "G" | "h" | "H" | "n" | "N"
-          | "p" | "P" | "x" | "z" | "F"
-          | "s" d regex d replacement d { flag } [ "w" file ]
-          | "y" d chars d chars d
-          | ( "a" | "i" | "c" ) [ "\" [ newline ] ] text
-          | ":" label | ( "b" | "t" | "T" ) [ label ]
-          | ( "r" | "R" | "w" | "W" ) file | "e" [ shell_command ]
-          | ( "l" | "q" | "Q" ) [ number ] | "v" [ version ] ;
-flag      = "g" | "p" | "i" | "I" | "m" | "M" | "e" | number ;
-\end{terminal}
-\begin{itemize}[itemsep=0pt]
-	\item \texttt{d} je oddělovač, nejčastěji \code{/}, v rámci jednoho vzoru adresy nebo jedné funkce stejný.
-	Po znaku \codebox{\textbackslash} a uvnitř hranatých závorek v \texttt{regex} část neukončuje.
-	\item \texttt{comment} a \texttt{file} sahají do konce řádku. Totéž platí pro \texttt{text} a \texttt{shell\_command},
-	pokud však řádek končí znakem \codebox{\textbackslash}, pokračují na dalším.
-	\item \texttt{label} a \texttt{version} končí bílým znakem, středníkem, \codebox{\}} nebo \codebox{\#}.
-\end{itemize}
 
 \keep{0.75}
 \subsection{Omezení puzzle a jejich důvody}
-\textbf{Debugger podporuje všechny zápisy}, protože skript provádí skutečný GNU sed. Omezení se týkají pouze převodu
-do puzzle. Parser i nepodporovaný zápis přečte celý, blok pro něj však nemá pole. Takový příkaz se proto uloží do šedého
+\textbf{Debugger přijme každý platný skript sedu}, protože jej provádí skutečný GNU sed. Následující omezení se týkají
+pouze převodu do puzzle. Parser i nepodporovaný zápis přečte celý, blok pro něj však nemá pole. Takový příkaz se proto uloží do šedého
 bloku \uv{Vlastní kód} v původní podobě, takže chování sestaveného skriptu zůstává stejné.
 Příkaz s volbou, kterou puzzle nepodporuje (např. \code{-i} nebo \code{-z}), se nepřevede.
 
@@ -372,7 +305,7 @@ nebyly doplněny.
 	\rowcolor{signalsoft}\textbf{Zápis} & \textbf{Důvod omezení} & \textbf{Proč nebyl doplněn} \\
 	\midrule
 	\code{0,/re/} \code{1~2} \code{addr,+N} \code{addr,~N} \code{/a/,/b/}
-	& V bloku \uv{Na řádcích} přijímá pole Od jen číslo a pole Do číslo nebo \code{$}. Kromě \code{/a/,/b/} jde o rozšíření GNU sedu.
+	& V bloku \uv{Na řádcích} přijímá pole Od jen číslo a pole Do číslo nebo \code{$}. Kromě \code{/a/,/b/} jde o rozšíření GNU sedu~\cite{sedmanual}.
 	& Pole Od a Do by musela přijímat i vzory, nebo by přibylo více bloků. \\
 	\midrule[0.4pt]
 	\code{//} & Prázdné pole vzoru znamená \uv{bez adresy}, tedy všechny řádky. \code{//} však znamená poslední použitý regex.
