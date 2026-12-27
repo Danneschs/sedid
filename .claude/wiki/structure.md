@@ -169,11 +169,11 @@ app/
     puzzle/                      Skládačka section only
       blockSpec.ts               types of a block spec (params, code), defineBlock helper, blockType, BODY_INPUT
       blockSpecs.ts              the one table of puzzle commands (all 34) and the extra blocks (addresses line, range, pattern, last with an except box; custom code raw)
-      fieldMenus.ts              s flags text (parseFlags, formatFlags) and dropdown options (menuOptions)
+      fieldMenus.ts              flags text of s and of a /regex/ address (parseFlags, formatFlags) and dropdown options (menuOptions)
       scriptCheck.ts             checkScript / useScriptCheck: sed's error for the built script (parsed by sed-wasm without input, -E passed on)
-      sedCommand.ts              parseCommand: sed command line → script + PuzzleOptions (-n, -E), or a refusal
+      sedCommand.ts              parseCommand: sed command line → script + PuzzleOptions (-n, also from #n at the start; -E), or a refusal
       fromScript.ts              blocksFromScript: sed script → Blockly JSON state, custom code blocks for the rest
-      FlagsField.ts / .module.css  Blockly field: s flags popup with checkboxes and the occurrence number
+      FlagsField.ts / .module.css  Blockly field: flags popup (s, /regex/ address) with checkboxes, for s also the occurrence number
       SedBlocks.ts               class wrapping Blockly: registers generator + blocks per language (setLanguage), toolbox, fixed-zoom resizable flyout, grid, theme, script; shellCommand (with -n/-E)
       BlocklyWorkspace.tsx / .module.css  React host of the Blockly workspace + block box divider, onChange(script), load(state)
         types.ts                 SedFile, SourceLine, DebugCommand, StepEvent, StepTag, Step, Cycle, Snapshot, StepState, Recording

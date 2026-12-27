@@ -40,6 +40,14 @@ describe("address blocks", () => {
 		expect(reload(block("pattern", { pattern: "", not: "TRUE" }, undefined, block("d", {})))).toBe("{d}");
 	});
 
+	it("write the flags of a pattern after it, only those an address takes", () => {
+		const pattern = (fields: Record<string, string>) => reload(block("pattern", fields, undefined, block("d", {})));
+		expect(pattern({ pattern: "a", flags: "MI" })).toBe("/a/IM{d}");
+		expect(pattern({ pattern: "a", flags: "I", not: "TRUE" })).toBe("/a/I!{d}");
+		expect(pattern({ pattern: "a", flags: "gi2" })).toBe("/a/I{d}");
+		expect(pattern({ pattern: "", flags: "I" })).toBe("{d}");
+	});
+
 	it("keep a pattern valid when it holds backslashes", () => {
 		// a lone backslash at the end becomes a literal one; an escaped / stays as typed
 		expect(reload(block("pattern", { pattern: "a\\" }, undefined, block("p", {})))).toBe("/a\\\\/{p}");
@@ -60,5 +68,14 @@ describe("address blocks", () => {
 		expect(reload(block("line", { n: "" }, undefined, inner))).toBe("{s/a/b/;p}");
 		expect(reload(block("range", { from: "", to: "4" }, undefined, inner))).toBe("{s/a/b/;p}");
 		expect(reload(block("range", { from: "2", to: "" }, undefined, inner))).toBe("2{s/a/b/;p}");
+	});
+});
+
+describe("the label field", () => {
+	it("drops what ends a label in sed", () => {
+		sedBlocks.setLanguage("cs");
+		const label = new Blockly.Workspace().newBlock("sed_:");
+		label.setFieldValue("a b\tc;d}e#f", "name");
+		expect(label.getFieldValue("name")).toBe("abcdef");
 	});
 });

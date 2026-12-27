@@ -602,7 +602,7 @@ export const cs = {
 		settings: "Nastavení dílku",
 		noSelection: "Vyber dílek na ploše a tady ho nastavíš.",
 		dropHere: "Sem zapadne dílek",
-		/** s flags in the flags popup of an s block. */
+		/** Flags in the flags popup of an s block; a pattern address offers i and m (written I, M). */
 		flags: {
 			g: "všechny výskyty na řádku",
 			i: "nerozlišovat velká a malá písmena",

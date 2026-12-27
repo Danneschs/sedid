@@ -25,11 +25,12 @@ const PLAIN = new Set("=dDgGhHnNpPxzF");
 
 /**
  * Blocks of a valid sed script (sed has parsed it: see scriptCheck), as Blockly JSON state; "" gives no blocks.
- * A command the blocks cannot express (e.g. with `!`, `first~step`, `/re/I`, `s///w file`, multi-line text) becomes
- * one custom code block holding its text as written, address included, so the built script does the same.
+ * A command the blocks cannot express (e.g. with `first~step`, a range with a regex, `s///w file`, multi-line text)
+ * becomes one custom code block holding its text as written, address included, so the built script does the same.
+ * A `#n` line at the very start is left out: it is the -n option (parseCommand). With more text it stays a comment.
  */
 export function blocksFromScript(script: string): WorkspaceState {
-	const blocks = new Parser(script).list(false);
+	const blocks = new Parser(script.replace(/^#n[ \t]*(\n|$)/, "")).list(false);
 	const stack = chain(blocks);
 	return { blocks: { languageVersion: 0, blocks: stack ? [{ ...stack, x: ORIGIN, y: ORIGIN }] : [] } };
 }
@@ -79,10 +80,7 @@ class Parser {
 		const start = this.i;
 		const raw = () => block("raw", { code: this.s.slice(start, this.i) });
 		if (this.s[this.i] === "#") {
-			const text = this.toEol(++this.i);
-			// "#n" at the very start of the script is the -n option when the line ends there; kept as written either way
-			if (start === 0 && text.startsWith("n")) return raw();
-			return block("#", { text: text.replace(/^ /, "") });
+			return block("#", { text: this.toEol(this.i + 1).replace(/^ /, "") });
 		}
 		const address = this.address();
 		this.skip(" \t");
@@ -126,7 +124,7 @@ class Parser {
 			case "a":
 			case "i":
 			case "c":
-				return this.text(c);
+				return this.text(c, "text");
 			case ":":
 				this.skip(" \t");
 				return block(":", { name: this.label() });
@@ -143,44 +141,55 @@ class Parser {
 				return block(c, { file: this.toEol(this.i) });
 			case "e":
 				this.skip(" \t");
-				return block("e", { command: this.toEol(this.i) });
+				// Without a command, e runs the pattern space.
+				if (this.i >= this.s.length || this.s[this.i] === "\n") return block("e", { command: "" });
+				return this.text("e", "command");
 			case "l":
 			case "q":
 			case "Q":
 				this.skip(" \t");
 				return block(c, { n: this.while(/[0-9]/) });
-			case "v":
+			case "v": {
 				this.skip(" \t");
-				return block("v", { version: this.while(/[^\s;}]/) });
+				const version = this.label();
+				// The field keeps only digits and dots, which would make another version of it.
+				return /[^0-9.]/.test(version) ? "raw" : block("v", { version });
+			}
 			default:
-				// Not reached for a script sed accepted; kept whole up to the next separator.
+				// shortcut: of the scripts sed accepts only `!#…` and `!}` get here, cut at the next separator; read them
+				// properly if anyone ever writes them.
 				this.while(/[^;\n]/);
 				return "raw";
 		}
 	}
 
-	/** Text of a, i or c: a one-liner, or one line after `a\`; more lines or leading blanks are kept as custom code. */
-	private text(c: string): BlockState | "raw" {
+	/**
+	 * Block of a, i, c or e with its text in `field`: a one-liner, or one line after `a\`. The text ends at a newline
+	 * without a backslash before it; more lines or leading blanks are kept as custom code.
+	 */
+	private text(c: string, field: string): BlockState | "raw" {
 		this.skip(" \t");
-		if (this.s[this.i] === "\\") {
-			this.i++;
-			if (this.s[this.i] === "\n") this.i++;
+		let start = this.i;
+		if (this.s[start] === "\\") {
+			// GNU takes the character after this backslash as it is, also another backslash.
+			start += this.s[start + 1] === "\n" ? 2 : 1;
+			this.i += 2;
 		}
-		let line = this.toEol(this.i);
+		while (this.i < this.s.length && this.s[this.i] !== "\n") this.i += this.s[this.i] === "\\" ? 2 : 1;
+		const text = this.s.slice(start, this.i);
 		// The block writes `a text`, which drops a leading backslash or blanks of the text.
-		if (line && !/^[\s\\]/.test(line) && !line.endsWith("\\")) return block(c, { text: line });
-		// A line ending in \ goes on with the next one: the block holds one line without leading blanks.
-		while (line.endsWith("\\") && this.i < this.s.length) {
-			this.i++;
-			line = this.toEol(this.i);
-		}
-		return "raw";
+		return !text || /^[\s\\]|\n|\\$/.test(text) ? "raw" : block(c, { [field]: text });
 	}
 
 	/** The address before a command, read whole even when the blocks cannot express it; `!` ticks the except box. */
 	private address(): Address {
 		const first = this.point();
-		if (first === null) return "none";
+		if (first === null) {
+			if (this.s[this.i] !== "!") return "none";
+			// `!` alone: the command runs on no line; the blocks have a `!` only with an address.
+			this.while(/[! \t]/);
+			return "raw";
+		}
 		let second: string | null = null;
 		this.skip(" \t");
 		if (this.s[this.i] === ",") {
@@ -204,8 +213,8 @@ class Parser {
 			if (line.test(first)) return found("line", { n: first });
 			if (first === "$") return found("last", {});
 			// An empty regex (//) reuses the last one; the block would drop the address instead.
-			if (first.startsWith("/") && first !== "/") return found("pattern", { pattern: first.slice(1) });
-			return "raw";
+			const regex = /^([IM]*)\/(.+)$/s.exec(first);
+			return regex ? found("pattern", { pattern: regex[2], flags: regex[1] }) : "raw";
 		}
 		if (line.test(first) && (line.test(second) || second === "$"))
 			return found("range", { from: first, to: second });
@@ -213,8 +222,8 @@ class Parser {
 	}
 
 	/**
-	 * One address point: a number (maybe first~step), $, a regex (with I/M flags) or, after a comma, +N / ~N.
-	 * A plain regex comes back as "/" + its text with the / delimiter (a custom delimiter is turned into /).
+	 * One address point: a number (maybe first~step), $, a regex (with I/M flags) or, after a comma, +N / ~N; GNU
+	 * skips blanks inside it. A regex comes back as its flags + "/" + its text (a custom delimiter is turned into /).
 	 */
 	private point(second = false): string | null {
 		const c = this.s[this.i];
@@ -222,22 +231,21 @@ class Parser {
 			this.i++;
 			return "$";
 		}
-		if (/[0-9]/.test(c ?? "") || (second && (c === "+" || c === "~"))) {
-			if (!/[0-9]/.test(c)) this.i++;
-			const n = this.while(/[0-9]/);
-			if (this.s[this.i] === "~") {
-				this.i++;
-				return `${n}~${this.while(/[0-9]/)}`;
-			}
-			return /[0-9]/.test(c) ? n : `${c}${n}`;
+		const n = this.while(/[0-9]/);
+		if (n) this.skip(" \t");
+		const sign = this.s[this.i];
+		if ((sign === "~" && (n || second)) || (sign === "+" && !n && second)) {
+			this.i++;
+			this.skip(" \t");
+			return `${n}${sign}${this.while(/[0-9]/)}`;
 		}
+		if (n) return n;
 		if (c === "/" || c === "\\") {
 			this.i++;
 			const d = c === "/" ? "/" : this.s[this.i++];
 			const re = this.part(d, true);
-			const flags = this.while(/[IM]/);
-			// With flags (I, M) it is no "/" point, so it stays custom code: the pattern block has none.
-			return flags ? `${flags}${re}` : `/${toSlash(re, d)}`;
+			const flags = this.while(/[IM \t]/).replace(/[ \t]/g, "");
+			return `${flags}/${toSlash(re, d)}`;
 		}
 		return null;
 	}
@@ -252,9 +260,9 @@ class Parser {
 		return this.s.slice(start, this.i++);
 	}
 
-	/** Label of :, b, t, T: up to whitespace, `;` or `}`. */
+	/** Label of :, b, t, T (and the version of v): up to a blank, newline, `;`, `}` or `#` (as keepLabel in blockSpecs). */
 	private label() {
-		return this.while(/[^\s;}]/);
+		return this.while(/[^ \t\n;}#]/);
 	}
 
 	/** Text from `from` to the end of the line (the newline is left for the separator skip). */
