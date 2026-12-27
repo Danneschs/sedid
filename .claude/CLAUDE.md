@@ -1,4 +1,4 @@
-# sed-id — project instructions
+# sedid — project instructions
 
 SEDid: interactive debugger and command generator for the `sed` language. The project structure is described in the wiki (`.claude/wiki/structure.md`), not here.
 

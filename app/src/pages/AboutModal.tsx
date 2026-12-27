@@ -10,7 +10,7 @@ import { APP_VERSION } from "../shared/version";
 const LINKS = {
 	licenses: "licenses.txt",
 	source: "source.tar.gz",
-	repo: "https://github.com/Danneschs/sed-id",
+	repo: "https://github.com/Danneschs/sedid",
 	manual: "https://www.gnu.org/software/sed/manual/",
 };
 

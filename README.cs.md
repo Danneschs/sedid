@@ -55,5 +55,5 @@ Vysvětlení příkazů a regulárních výrazů vychází z [manuálu GNU sedu]
 
 - Plný text licence: [LICENSE](LICENSE).
 - Na webu aplikace, ve stejné složce jako aplikace: `licenses.txt` (licence knihoven a fontů, plný text GPL) a `source.tar.gz` (zdrojový kód nasazené verze).
-- Repozitář: https://github.com/Danneschs/sed-id
+- Repozitář: https://github.com/Danneschs/sedid
 - Jak vznikne upravený sed (`sed.wasm`, `sed.mjs`), viz [GNU sed ve WebAssembly](#gnu-sed-ve-webassembly-sed-wasm).

@@ -55,5 +55,5 @@ The explanations of commands and regular expressions are based on the [GNU sed m
 
 - Full license text: [LICENSE](LICENSE).
 - On the app's website, in the same folder as the app: `licenses.txt` (licenses of the libraries and fonts, full GPL text) and `source.tar.gz` (source code of the deployed version).
-- Repository: https://github.com/Danneschs/sed-id
+- Repository: https://github.com/Danneschs/sedid
 - How the modified sed (`sed.wasm`, `sed.mjs`) is built: see [GNU sed in WebAssembly](#gnu-sed-in-webassembly-sed-wasm).

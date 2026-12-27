@@ -9,7 +9,7 @@ index f96fbca..28e773a 100644
 -    along with this program; If not, see <https://www.gnu.org/licenses/>. */
 +    along with this program; If not, see <https://www.gnu.org/licenses/>.
 +
-+    Modified for SEDid (https://github.com/Danneschs/sed-id) by Daniel
++    Modified for SEDid (https://github.com/Danneschs/sedid) by Daniel
 +    Sibolerski and Jan Gabriel Feřstek, December 2026: keeps label names
 +    when SED_TRACE is set. */
  
@@ -36,7 +36,7 @@ index 485bca7..4d6b5b7 100644
 -    along with this program; If not, see <https://www.gnu.org/licenses/>. */
 +    along with this program; If not, see <https://www.gnu.org/licenses/>.
 +
-+    Modified for SEDid (https://github.com/Danneschs/sed-id) by Daniel
++    Modified for SEDid (https://github.com/Danneschs/sedid) by Daniel
 +    Sibolerski and Jan Gabriel Feřstek, November–December 2026: step trace
 +    for the debugger (SED_TRACE); in the WebAssembly build the commands of
 +    `e' and s///e are not run, a placeholder stands for their output. */

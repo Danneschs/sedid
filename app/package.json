@@ -8,7 +8,7 @@
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"postbuild": "generate-license-file --ci --overwrite && npm run source-archive",
-		"source-archive": "if git -C .. rev-parse --git-dir >/dev/null 2>&1; then git -C .. diff --quiet HEAD || echo 'warning: uncommitted changes are not in dist/source.tar.gz (it holds the last commit)'; git -C .. archive --format=tar.gz --prefix=sed-id/ -o app/dist/source.tar.gz HEAD; else echo 'not a git checkout: dist/source.tar.gz skipped'; fi",
+		"source-archive": "if git -C .. rev-parse --git-dir >/dev/null 2>&1; then git -C .. diff --quiet HEAD || echo 'warning: uncommitted changes are not in dist/source.tar.gz (it holds the last commit)'; git -C .. archive --format=tar.gz --prefix=sedid/ -o app/dist/source.tar.gz HEAD; else echo 'not a git checkout: dist/source.tar.gz skipped'; fi",
 		"lint": "oxlint",
 		"preview": "vite preview",
 		"format": "prettier --write .",

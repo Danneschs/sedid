@@ -18,7 +18,7 @@ debugger, 2026) is sed-wasm/trace.patch in the source code.
 Corresponding source code:
 - source.tar.gz next to this file (the whole repository, including
   sed-wasm/trace.patch and sed-wasm/build.sh, which builds sed.wasm)
-- repository: https://github.com/Danneschs/sed-id
+- repository: https://github.com/Danneschs/sedid
 - original GNU sed: https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz
 
 -----------------------------------------------------------------------------

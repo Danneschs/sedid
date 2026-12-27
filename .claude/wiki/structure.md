@@ -1,4 +1,4 @@
-# sed-id — structure
+# sedid — structure
 
 Entry point of the LLM-oriented wiki for the whole repo. One page per code file, at the **same path relative to the repo root** with the extension replaced by `.md` (`app/src/x/y.tsx` → `.claude/wiki/app/src/x/y.md`, `app/src/x/y.module.css` → `.claude/wiki/app/src/x/y.module.md`).
 
@@ -62,7 +62,7 @@ Repo root files:
 - `npm run dev` → Vite dev server: [app/index.md](app/index.md) → [app/src/main.md](app/src/main.md) → [app/src/App.md](app/src/App.md). `/` redirects to `/debugger`.
 - `npm run build` → `tsc -b && vite build` (only `index.html` is a build input; [app/vite.config.md](app/vite.config.md)). Type-checks all of `src/`. npm then runs `postbuild`:
     - `generate-license-file --ci --overwrite` (config `app/.glf.json`) → `dist/licenses.txt`: license texts of all production dependencies (incl. the `@fontsource` fonts, OFL-1.1), then `app/license-notice.txt` (SEDid copyright, GPL notice, modified GNU sed, where the source is), then the root `LICENSE` (GPL v3);
-    - `npm run source-archive` → `dist/source.tar.gz` = `git archive --prefix=sed-id/ HEAD` of the whole repo (the last commit; prints a warning when the tree has uncommitted changes, skips with a message outside a git checkout).
+    - `npm run source-archive` → `dist/source.tar.gz` = `git archive --prefix=sedid/ HEAD` of the whole repo (the last commit; prints a warning when the tree has uncommitted changes, skips with a message outside a git checkout).
 - `npm test` → `vitest run` (tests in `app/tests/`).
 - `npm run lint` → `oxlint`.
 - `npm run format` → `prettier --write .` (reformats the app; `npx prettier --check .` verifies).
