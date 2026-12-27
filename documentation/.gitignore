@@ -1,1 +1,6 @@
 *.listing
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*-SAVE-ERROR

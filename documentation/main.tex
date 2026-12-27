@@ -9,6 +9,10 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{tcolorbox}
 \tcbuselibrary{listings}
+\usepackage{csquotes}
+\usepackage[backend=biber, style=iso-numeric]{biblatex} % ČSN ISO 690
+\addbibresource{references.bib}
+\AtBeginBibliography{\sloppy} % dlouhé názvy a adresy se jinak nevejdou do řádku
 \usepackage[hidelinks]{hyperref}
 \usepackage{luavlna} % jednopísmenná slova nezůstanou na konci řádku
 % uvozovky z písma dokumentu, výchozí \uv je bere z Computer Modern
@@ -114,7 +118,7 @@
 \newpage
 
 \section{Motivace}
-\texttt{sed} (Stream EDitor) je turingovsky úplný jazyk pro úpravu proudu textu. Práce s ním je však nepřehledná.
+\texttt{sed} (Stream EDitor) je jazyk pro úpravu proudu textu. Práce s ním je však nepřehledná.
 Skript tvoří shluk jednopísmenných příkazů a sed zobrazí pouze výsledek, nikoli cestu k němu. Dostatečně přehledný
 není ani jeho ladicí výpis (\texttt{-{}-debug}).
 
@@ -167,7 +171,7 @@ kód je uložen na GitHubu.
 
 \subsection{Úprava GNU sedu}
 Aplikace musí skripty spouštět přímo v prohlížeči. Nabízejí se dvě možnosti: vlastní interpret nebo překlad
-existujícího GNU sedu do WebAssembly. Aplikace používá překlad GNU sedu 4.9, protože vlastní interpret by se od něj
+existujícího GNU sedu~\cite{gnused} do WebAssembly. Aplikace používá překlad GNU sedu 4.9~\cite{sedcompile}, protože vlastní interpret by se od něj
 v detailech lišil a debugger by poté zobrazoval jiné chování, než jaké sed skutečně má.
 
 Sed však sám neposkytuje záznam svého běhu v podobě, kterou by aplikace mohla dále zpracovat. Je proto doplněn o malou
@@ -175,7 +179,7 @@ Sed však sám neposkytuje záznam svého běhu v podobě, kterou by aplikace mo
 Zpracování textu úprava nemění, až na dvě výjimky: běh je ukončen po 20\,000 příkazech a výstup příkazu \texttt{e}
 nahrazuje placeholder, protože v prohlížeči není k dispozici shell.
 
-GNU sed je šířen pod licencí GPL ve verzi 3 nebo novější. Ta vyžaduje, aby byl i program obsahující upravený sed šířen
+GNU sed je šířen pod licencí GPL ve verzi 3 nebo novější~\cite{gpl3}. Ta vyžaduje, aby byl i program obsahující upravený sed šířen
 pod stejnou licencí a se zdrojovým kódem. Celý \mbox{SEDid} je proto vydán pod licencí GPL-3.0-or-later a k nasazené
 aplikaci je přiložen text licence (\texttt{licenses.txt}) i zdrojový kód (\texttt{source.tar.gz}).
 
@@ -243,11 +247,68 @@ samotného odkazu za znakem \texttt{\#}. Odkaz může obsahovat nejvýše 1~MB n
 \subsection{Slovní vysvětlení}
 Regulární výrazy jsou ve skriptech obtížně čitelné, aplikace je proto popisuje slovy. Výraz je k tomu nejprve nutné
 rozložit na části, což zajišťuje vlastní rekurzivní parser (\texttt{describe.ts}). Rozlišuje základní
-a rozšířenou syntaxi (\texttt{-E}), protože například \code{+} a \code{\+} v nich mají prohozený význam. Výsledkem není věta,
+a rozšířenou syntaxi (\texttt{-E})~\cite{sedmanual}, protože například \code{+} a \code{\+} v nich mají prohozený význam. Výsledkem není věta,
 ale strom, jehož uzly jsou například text, množina znaků, skupina, alternativa, opakování
 nebo backreference. Větu z něj sestavuje až uživatelské rozhraní,
 a to česky nebo anglicky. Například \code{s/[0-9]\+/X/g} je popsáno jako náhrada jednoho ze znaků 0--9 (jednou nebo
 víckrát) textem \uv{X}, a to u všech výskytů.
+
+\keep{0.5}
+\subsection{Gramatika regulárních výrazů}
+Parser čte výraz z výpisu programu, který vytvořil sed. Výraz je tedy již zkontrolovaný, parser proto nemusí hlásit chyby
+a každému pravidlu gramatiky odpovídá jedna metoda (rekurzivní sestup). Gramatika je zapsána
+v notaci podobné EBNF:
+\begin{terminal}
+regex       = alternation ;
+alternation = sequence { BAR sequence } ;
+sequence    = { atom { quantifier } } ;
+quantifier  = "*" | PLUS | QMARK
+            | LBRACE ( number [ "," [ number ] ] | "," [ number ] ) RBRACE ;
+atom        = "^" | "$" | "." | newline | set
+            | OPEN alternation CLOSE
+            | "\" digit | "\" special | "\" other | char ;
+set         = "[" [ "^" ] [ "]" ] { class | char "-" char | char } "]" ;
+class       = "[:" name ":]" | "[." name ".]" | "[=" name "=]" ;
+\end{terminal}
+Základní (BRE) a rozšířená (ERE) syntaxe se liší jen zápisem tokenů:
+
+\begin{tabularx}{\textwidth}{@{}XXXXXXXX@{}}
+	\toprule
+	\rowcolor{signalsoft}\textbf{Token} & \texttt{BAR} & \texttt{OPEN} & \texttt{CLOSE} & \texttt{PLUS} & \texttt{QMARK}
+	& \texttt{LBRACE} & \texttt{RBRACE} \\
+	\midrule
+	BRE & \code{\|} & \code{\(} & \code{\)} & \code{\+} & \code{\?} & \code{\{} & \code{\}} \\
+	ERE (\texttt{-E}) & \code{|} & \code{(} & \code{)} & \code{+} & \code{?} & \codebox{\{} & \codebox{\}} \\
+	\bottomrule
+\end{tabularx}
+\begin{itemize}[itemsep=0pt]
+	\item \texttt{digit} je 1--9 (backreference), \texttt{special} jeden ze znaků \code{.*[]\/^$+?(){}|} (escapovaný je
+	obyčejný text). Ostatní escapy, například \code{\w}, \code{\b} nebo \code{\<}, parser nevysvětluje a ponechá je
+	v původní podobě.
+	\item V BRE je \code{*} na začátku sekvence nebo hned za \code{^} obyčejný znak, \code{^} je kotvou jen na začátku
+	sekvence a \code{$} jen na jejím konci (před \texttt{BAR}, \texttt{CLOSE} nebo koncem výrazu). V ERE jsou kotvami vždy.
+	\item Kvantifikátor, před kterým nic není, je text. Za textem o více znacích opakuje jen poslední znak, parser proto
+	text rozdělí.
+	\item Prázdný výraz (\code{//}) znamená poslední použitý regex, strom pro něj nevzniká.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>={Stealth}, level distance=10mm, edge from parent/.style={draw=signal, ->},
+	box/.style={draw=signal, fill=signalsoft, rounded corners=6pt, align=center, minimum height=6mm, font=\small},
+	level 1/.style={sibling distance=31mm}, level 3/.style={sibling distance=22mm}]
+	\node[box] {sekvence}
+		child {node[box] {začátek}}
+		child {node[box] {opakování 0--$\infty$}
+			child {node[box] {skupina}
+				child {node[box] {nebo}
+					child {node[box] {text \texttt{ab}}}
+					child {node[box] {text \texttt{c}}}}}}
+		child {node[box] {text \texttt{x}}}
+		child {node[box] {konec}};
+\end{tikzpicture}
+
+{\small\color{graphite} Strom výrazu \code{^\(ab\|c\)*x$} v základní syntaxi.\par}
+\end{center}
 
 \keep{0.5}
 \section{Puzzle (skládačka)}
@@ -262,13 +323,14 @@ kontroluje sed a při chybě se zobrazí jeho hlášení. Hotový příkaz lze z
 otevřít v debuggeru.
 
 \textbf{Ze skriptu do puzzle.} Opačný směr Blockly nenabízí, převod proto zajišťuje vlastní parser (\texttt{fromScript.ts}).
-Používá rekurzivní sestup a čte skript stejně jako GNU sed (soubor \texttt{compile.c}). Příkaz lze vložit přes
+Používá rekurzivní sestup a čte skript stejně jako GNU sed (soubor
+\texttt{compile.c}~\cite{sedcompile}). Příkaz lze vložit přes
 \uv{Z příkazu sed\ldots} nebo přenést z debuggeru či průvodce.
 
 \keep{0.4}
 \subsection{Gramatika pro převod do puzzle}
 Skript je před převodem zkontrolován skutečným sedem, parser proto nemusí hlásit chyby a jeho gramatika je jednodušší než
-u sedu (mezery v příkazech jsou vynechány):
+u sedu (zápis v notaci podobné EBNF, mezery v příkazech jsou vynechány):
 \begin{terminal}
 script    = { separator | command } ;
 separator = " " | tab | newline | ";" ;
@@ -401,11 +463,12 @@ Přeložený sed je v repozitáři, znovu jej sestaví \texttt{sed-wasm/build.sh
 
 \section{Použité knihovny a zdroje}
 Uživatelské rozhraní používá knihovny React a React Router, puzzle knihovnu Blockly. Sestavení a kontrolu kódu zajišťují
-TypeScript, Vite, Vitest, oxlint a Prettier, překlad GNU sedu do WebAssembly nástroj Emscripten. Vysvětlení příkazů
-a regulárních výrazů vychází z \href{https://www.gnu.org/software/sed/manual/}{\color{signal}manuálu GNU sedu}.
+TypeScript, Vite, Vitest, oxlint a Prettier, překlad GNU sedu do WebAssembly nástroj Emscripten.
+Vysvětlení příkazů a regulárních výrazů vychází z manuálu GNU sedu~\cite{sedmanual}.
 
 Při vývoji aplikace, psaní testů a přípravě této dokumentace byl využit
-\href{https://claude.com/product/claude-code}{\color{signal}AI asistent Claude (nástroj Claude Code) společnosti Anthropic}.
+\href{https://claude.com/product/claude-code}{\color{signal}AI asistent Claude (nástroj Claude Code) společnosti
+Anthropic}.
 
 \keep{0.25}
 \section{Závěr}
@@ -418,6 +481,8 @@ Převod skriptu do puzzle komplikuje syntaxe sedu, která obsahuje řadu výjime
 zápisy proto zůstávají jako vlastní kód a chování skriptu se převodem nemění.
 
 Další vývoj by mohl doplnit zejména zápis do souboru u příkazu \texttt{s} a další druhy rozsahů.
+
+\printbibliography[heading=bibintoc, title={Literatura}]
 
 \newpage
 \appendix
